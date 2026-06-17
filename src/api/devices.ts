@@ -19,6 +19,10 @@ export const devicesApi = {
       params: { from, to },
     }),
 
+  /** 최신 센서 데이터 1건 조회 — 30초 폴링으로 현재값 카드 갱신 */
+  getLatestSensor: (id: string) =>
+    client.get<{ success: boolean; data: SensorDataPoint | null }>(`/devices/${id}/sensor/latest`),
+
   getSettings: (id: string) =>
     client.get<{ success: boolean; data: DeviceSettings }>(`/devices/${id}/settings`),
 

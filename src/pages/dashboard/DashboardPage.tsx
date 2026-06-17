@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/stores/authStore'
 import { devicesApi } from '@/api/devices'
-import type { Device, SensorDataPoint } from '@/types'
+import type { Device, DeviceSettings, SensorDataPoint } from '@/types'
 import { Card, CardBody } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { SensorCardSkeleton } from '@/components/ui/Skeleton'
@@ -75,7 +75,10 @@ export default function DashboardPage() {
 
   const [devices, setDevices] = useState<Device[]>([])
   const [selected, setSelected] = useState<Device | null>(null)
+  const [settings, setSettings] = useState<DeviceSettings | null>(null)
   const [sensorData, setSensorData] = useState<SensorDataPoint[]>([])
+  // 현재값 카드용 — 30초 폴링으로 갱신. sensorData 배열 끝과 분리
+  const [latest, setLatest] = useState<SensorDataPoint | null>(null)
   const [loading, setLoading] = useState(true)
   const [watering, setWatering] = useState(false)
   // LED/팬 제어 상태: null = 최초(알 수 없음), true = ON, false = OFF
@@ -86,6 +89,9 @@ export default function DashboardPage() {
   const [activeChart, setActiveChart] = useState<
     'temperature' | 'humidity' | 'soilMoisture' | 'light'
   >('soilMoisture')
+
+  const latestTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const chartTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   /** 마운트 시 기기 목록 조회 */
   useEffect(() => {
@@ -99,15 +105,51 @@ export default function DashboardPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  /** 선택 기기 변경 시 최근 6시간 센서 데이터 조회 */
+  /**
+   * 선택 기기 변경 시:
+   * 1) 최신 센서 1건 + 6h 차트 + 설정을 병렬 조회
+   * 2) 30초마다 latest 폴링 (현재값 카드)
+   * 3) 5분마다 6h 차트 재조회
+   */
   useEffect(() => {
-    if (!selected) return
-    devicesApi
-      .getSensorData(selected.id, hoursAgo(6), new Date().toISOString())
-      .then((res) => setSensorData((res.data.data ?? []).reverse()))
-  }, [selected])
+    if (latestTimerRef.current) clearInterval(latestTimerRef.current)
+    if (chartTimerRef.current) clearInterval(chartTimerRef.current)
 
-  const latest = sensorData[sensorData.length - 1]
+    if (!selected) return
+
+    const fetchLatest = () =>
+      devicesApi
+        .getLatestSensor(selected.id)
+        .then((res) => setLatest(res.data.data ?? null))
+        .catch(() => {
+          /* 폴링 실패 시 조용히 무시 */
+        })
+
+    const fetchChart = () =>
+      devicesApi
+        .getSensorData(selected.id, hoursAgo(6), new Date().toISOString())
+        .then((res) => setSensorData((res.data.data ?? []).reverse()))
+        .catch(() => {})
+
+    const fetchSettings = () =>
+      devicesApi
+        .getSettings(selected.id)
+        .then((res) => setSettings(res.data.data ?? null))
+        .catch(() => {})
+
+    // 기기 선택 즉시 병렬 조회
+    Promise.allSettled([fetchLatest(), fetchChart(), fetchSettings()])
+
+    // 30초마다 현재값 갱신
+    latestTimerRef.current = setInterval(fetchLatest, 30_000)
+    // 5분마다 차트 갱신
+    chartTimerRef.current = setInterval(fetchChart, 5 * 60_000)
+
+    return () => {
+      if (latestTimerRef.current) clearInterval(latestTimerRef.current)
+      if (chartTimerRef.current) clearInterval(chartTimerRef.current)
+    }
+  }, [selected])
 
   /**
    * 즉시 물주기 명령 전송.
@@ -283,8 +325,7 @@ export default function DashboardPage() {
                   {SENSOR_CARDS.map(
                     ({ key, label, unit, valueColor, activeBg, activeBorder, warn }) => {
                       const val = latest[key]
-                      // settings의 임계값을 warn 함수에 전달 — 없으면 기본 조건 사용
-                      const isWarn = typeof val === 'number' && warn(val)
+                      const isWarn = typeof val === 'number' && warn(val, settings)
                       const isActive = activeChart === key
 
                       return (
