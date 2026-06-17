@@ -4,21 +4,12 @@ interface CardProps {
   accent?: 'primary' | 'success' | 'warning' | 'danger'
 }
 
-const accentBorder: Record<string, string> = {
-  primary: 'border-l-4 border-l-[#2563EB]',
-  success: 'border-l-4 border-l-[#16A34A]',
-  warning: 'border-l-4 border-l-[#D97706]',
-  danger: 'border-l-4 border-l-[#DC2626]',
-}
-
-export function Card({ children, className = '', accent }: CardProps) {
-  return (
-    <div
-      className={`bg-white border border-slate-200 rounded-xl shadow-sm ${accent ? accentBorder[accent] : ''} ${className}`}
-    >
-      {children}
-    </div>
-  )
+/**
+ * 공용 카드 컴포넌트 — 심플/클린 섹션 스타일.
+ * 양옆 선 없음. 상하 구분만 section-divider로 처리.
+ */
+export function Card({ children, className = '' }: CardProps) {
+  return <div className={`py-1 ${className}`}>{children}</div>
 }
 
 export function CardHeader({
@@ -28,7 +19,14 @@ export function CardHeader({
   children: React.ReactNode
   className?: string
 }) {
-  return <div className={`px-5 py-4 border-b border-slate-100 ${className}`}>{children}</div>
+  return (
+    <div
+      style={{ paddingBottom: '10px', marginBottom: '2px' }}
+      className={`border-b border-gray-200 ${className}`}
+    >
+      {children}
+    </div>
+  )
 }
 
 export function CardBody({
@@ -38,9 +36,13 @@ export function CardBody({
   children: React.ReactNode
   className?: string
 }) {
-  return <div className={`px-5 py-4 ${className}`}>{children}</div>
+  return (
+    <div style={{ padding: '8px 0' }} className={className}>
+      {children}
+    </div>
+  )
 }
 
 export function CardTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-semibold text-slate-900">{children}</h3>
+  return <h3 className="text-base font-bold text-gray-800 tracking-tight">{children}</h3>
 }

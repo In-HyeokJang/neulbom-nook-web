@@ -7,8 +7,8 @@ import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
 
 /**
- * 로그인 페이지.
- * 모바일: 중앙 카드 / 데스크톱: 좌측 브랜딩 + 우측 폼 2분할 레이아웃.
+ * 로그인 페이지 — 봄 초록 테마, 화면 중앙 단일 카드.
+ * 농부 사용자를 위해 입력창/버튼 크기를 충분히 크게 유지한다.
  */
 export default function LoginPage() {
   const { login } = useAuth()
@@ -33,91 +33,61 @@ export default function LoginPage() {
   }
 
   return (
-    // 전체 화면 — 모바일: 중앙 정렬 / 데스크톱: 2분할 flex
-    <div className="min-h-screen flex">
-      {/* ── 좌측 브랜딩 패널 (데스크톱만, md 이상) ── */}
-      <div className="hidden md:flex md:w-1/2 lg:w-2/5 bg-slate-900 flex-col justify-between p-12">
-        {/* 상단 로고 */}
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">🌱</span>
-          <span className="text-white text-xl font-semibold">Nook</span>
+    /* 전체 화면: 연초록 배경, 수직/수평 중앙 */
+    <div className="min-h-[100dvh] bg-[#f0fdf4] flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-[420px]">
+        {/* 로고 + 서비스 소개 */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-white border-2 border-green-200 rounded-2xl mb-5 text-3xl shadow-sm">
+            🌱
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Nook</h1>
+          <p className="text-base text-gray-500 mt-1">스마트팜 모니터링 · 제어</p>
         </div>
 
-        {/* 중앙 카피 */}
-        <div>
-          <h1 className="text-3xl font-bold text-white leading-tight mb-4">
-            내 식물이
-            <br />더 건강하게 자라도록
-          </h1>
-          <p className="text-slate-400 text-base leading-relaxed">
-            온도, 습도, 토양 수분을 실시간으로 모니터링하고
-            <br />
-            자동으로 물을 줍니다.
-          </p>
+        {/* 로그인 카드 */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-[0_2px_12px_rgba(0,0,0,0.06)] px-8 py-8">
+          <h2 className="text-lg font-bold text-gray-900 mb-6">로그인</h2>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <Input
+              id="email"
+              label="이메일"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="farm@example.com"
+              required
+              autoComplete="email"
+            />
+            <Input
+              id="password"
+              label="비밀번호"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              autoComplete="current-password"
+            />
+
+            {error && <Alert variant="error">{error}</Alert>}
+
+            <Button type="submit" loading={loading} className="w-full" size="lg">
+              로그인
+            </Button>
+          </form>
         </div>
 
-        {/* 하단 카피 */}
-        <p className="text-slate-500 text-sm">© 2025 Neulbom. All rights reserved.</p>
-      </div>
+        {/* 회원가입 링크 */}
+        <p className="text-center text-base text-gray-500 mt-6">
+          계정이 없으신가요?{' '}
+          <Link to="/signup" className="text-green-700 hover:text-green-800 font-semibold">
+            회원가입
+          </Link>
+        </p>
 
-      {/* ── 우측 폼 영역 (항상 표시) ── */}
-      <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 px-6 py-12">
-        <div className="w-full max-w-sm">
-          {/* 모바일에서만 보이는 로고 */}
-          <div className="md:hidden text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-green-100 rounded-2xl mb-3 text-2xl">
-              🌱
-            </div>
-            <h1 className="text-xl font-semibold text-slate-900">Nook</h1>
-            <p className="text-sm text-slate-500 mt-1">스마트팜 관리 서비스</p>
-          </div>
-
-          {/* 데스크톱 타이틀 */}
-          <div className="hidden md:block mb-8">
-            <h2 className="text-2xl font-bold text-slate-900">로그인</h2>
-            <p className="text-sm text-slate-500 mt-1">계정에 접속하세요</p>
-          </div>
-
-          {/* 로그인 폼 */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <Input
-                id="email"
-                label="이메일"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="user@example.com"
-                required
-                autoComplete="email"
-              />
-              <Input
-                id="password"
-                label="비밀번호"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                autoComplete="current-password"
-              />
-
-              {/* 에러 메시지 */}
-              {error && <Alert variant="error">{error}</Alert>}
-
-              <Button type="submit" loading={loading} className="w-full mt-1" size="lg">
-                로그인
-              </Button>
-            </form>
-          </div>
-
-          <p className="text-center text-sm text-slate-500 mt-5">
-            계정이 없으신가요?{' '}
-            <Link to="/signup" className="text-blue-600 hover:underline font-medium">
-              회원가입
-            </Link>
-          </p>
-        </div>
+        <p className="text-center text-sm text-gray-400 mt-6">© 2025 Neulbom Inc.</p>
       </div>
     </div>
   )

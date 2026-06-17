@@ -1,34 +1,39 @@
 @import 'tailwindcss';
 
 @theme {
-  /* ─── 색상 팔레트 (Databricks 스타일) ─────────────────────── */
-  --color-bg: #ffffff;
-  --color-surface: #f8fafc;
-  --color-surface2: #f1f5f9;
+  /* ─── 봄/초록 팔레트 ─────────────────────────────────── */
+  --color-primary: #16a34a; /* green-600 — 주요 액션 */
+  --color-primary-hover: #15803d; /* green-700 — hover */
+  --color-primary-dark: #14532d; /* green-900 — pressed */
+  --color-primary-light: #dcfce7; /* green-100 — 연배경 */
+  --color-primary-xlight: #f0fdf4; /* green-50  — 페이지 배경 */
 
-  --color-text: #0f172a;
-  --color-text-sub: #475569;
-  --color-text-hint: #94a3b8;
+  --color-bg: #f0fdf4;
+  --color-surface: #ffffff;
+  --color-surface2: #f7fef9;
 
-  --color-border: #e2e8f0;
-  --color-border-focus: #2563eb;
+  --color-text: #111827; /* gray-900 */
+  --color-text-sub: #6b7280; /* gray-500 */
+  --color-text-hint: #9ca3af; /* gray-400 */
 
-  /* 중요도별 포인트 색상 */
-  --color-primary: #2563eb; /* 정보 / 온라인 */
-  --color-success: #16a34a; /* 성공 / 정상 */
-  --color-warning: #d97706; /* 주의 / 임박 */
-  --color-danger: #dc2626; /* 위험 / 오프라인 */
+  --color-border: #e5e7eb; /* gray-200 */
+  --color-border-green: #bbf7d0; /* green-200 */
+  --color-border-focus: #16a34a;
+
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #2563eb;
 
   /* 차트 색상 */
-  --color-chart-blue: #2563eb;
   --color-chart-green: #16a34a;
+  --color-chart-blue: #2563eb;
   --color-chart-amber: #d97706;
   --color-chart-red: #dc2626;
-  --color-chart-purple: #7c3aed;
 
   /* 반경 */
-  --radius-card: 0.75rem;
-  --radius-btn: 0.5rem;
+  --radius-card: 1rem;
+  --radius-btn: 0.625rem;
 }
 
 * {
@@ -44,18 +49,42 @@ html {
 }
 
 body {
-  background-color: var(--color-surface);
+  background-color: var(--color-bg);
   color: var(--color-text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+  font-family:
+    'DM Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
 }
 
 #root {
-  min-height: 100svh;
+  min-height: 100dvh;
 }
 
-/* 스크롤바 (WebKit) */
+/* ─── 텍스트 요소 기본 상하 여백 4px ─── */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+dt,
+dd,
+li,
+label,
+th,
+td {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+/* ─── 스크롤바 (WebKit) ─── */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -66,4 +95,7 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--color-border);
   border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
 }

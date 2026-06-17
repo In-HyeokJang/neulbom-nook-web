@@ -1,5 +1,5 @@
 interface EmptyStateProps {
-  icon?: string // 이모지 아이콘
+  icon?: string
   title: string
   description?: string
   action?: React.ReactNode
@@ -7,14 +7,16 @@ interface EmptyStateProps {
 
 /**
  * 데이터가 없을 때 보여주는 빈 상태 컴포넌트.
- * "등록된 기기가 없습니다" 같은 빈 목록 UI를 공통화.
+ * 농부 사용자가 쉽게 다음 행동을 할 수 있도록 안내 문구와 액션 버튼을 크게 표시한다.
  */
 export default function EmptyState({ icon = '📭', title, description, action }: EmptyStateProps) {
   return (
-    <div className="text-center py-12">
-      <p className="text-3xl mb-3">{icon}</p>
-      <p className="text-sm font-medium text-slate-600 mb-1">{title}</p>
-      {description && <p className="text-xs text-slate-400 mb-5">{description}</p>}
+    <div className="flex flex-col items-center justify-center text-center py-10 w-full">
+      <p className="text-5xl mb-4">{icon}</p>
+      <p className="text-lg font-semibold text-gray-700 mb-2">{title}</p>
+      {description && (
+        <p className="text-base text-gray-400 mb-6 max-w-xs leading-relaxed">{description}</p>
+      )}
       {action && <div className="flex justify-center">{action}</div>}
     </div>
   )

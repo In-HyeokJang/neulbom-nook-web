@@ -8,52 +8,65 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { SensorCardSkeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import Button from '@/components/ui/Button'
-import PageHeader from '@/components/ui/PageHeader'
 import EmptyState from '@/components/ui/EmptyState'
 import SensorChart from '@/components/charts/SensorChart'
 import { hoursAgo, formatDateTime } from '@/utils/date'
 import { parseApiError } from '@/utils/apiError'
 
 /**
- * 센서 카드 메타 정보.
- * accent: 중요도에 따른 카드 강조색
- * warn: 경고 조건 함수 (해당 값이 위험 범위면 amber 표시)
+ * 센서 카드 메타 정의.
+ * 각 센서의 표시 정보 + 경고 조건을 정의한다.
  */
 const SENSOR_CARDS = [
   {
     key: 'temperature' as const,
     label: '온도',
     unit: '°C',
-    accent: 'danger' as const,
+    emoji: '🌡️',
+    valueColor: 'text-red-600',
+    activeBg: 'bg-red-50',
+    activeBorder: 'border-red-300',
     warn: (v: number) => v > 35,
   },
   {
     key: 'humidity' as const,
     label: '습도',
     unit: '%',
-    accent: 'primary' as const,
+    emoji: '💧',
+    valueColor: 'text-blue-600',
+    activeBg: 'bg-blue-50',
+    activeBorder: 'border-blue-300',
     warn: () => false,
   },
   {
     key: 'soilMoisture' as const,
     label: '토양 수분',
     unit: '%',
-    accent: 'success' as const,
+    emoji: '🌱',
+    valueColor: 'text-green-700',
+    activeBg: 'bg-green-50',
+    activeBorder: 'border-green-400',
     warn: (v: number) => v < 30,
   },
   {
     key: 'light' as const,
     label: '조도',
     unit: 'lux',
-    accent: 'warning' as const,
+    emoji: '☀️',
+    valueColor: 'text-amber-600',
+    activeBg: 'bg-amber-50',
+    activeBorder: 'border-amber-300',
     warn: () => false,
   },
 ]
 
 /**
  * 대시보드 페이지.
- * 등록된 기기의 실시간 센서 현황과 6시간 트렌드 차트를 제공.
+ * 선택된 기기의 실시간 센서 현황(온도·습도·토양수분·조도) + 6시간 트렌드 차트.
  * 기기가 여러 개면 상단 탭으로 전환 가능.
+ *
+ * ※ 물주기: ESP32 기기로 즉시 물주기 명령 전송.
+ *    자동 급수 스케줄은 [기기 관리 → 설정]에서 설정.
  */
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -68,7 +81,7 @@ export default function DashboardPage() {
     'temperature' | 'humidity' | 'soilMoisture' | 'light'
   >('soilMoisture')
 
-  // 마운트 시 기기 목록 조회
+  /** 마운트 시 기기 목록 조회 */
   useEffect(() => {
     devicesApi
       .list()
@@ -80,7 +93,7 @@ export default function DashboardPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  // 선택 기기 변경 시 최근 6시간 센서 데이터 조회
+  /** 선택 기기 변경 시 최근 6시간 센서 데이터 조회 */
   useEffect(() => {
     if (!selected) return
     devicesApi
@@ -90,13 +103,17 @@ export default function DashboardPage() {
 
   const latest = sensorData[sensorData.length - 1]
 
-  /** 즉시 물주기 명령 전송 (5초 쿨다운) */
+  /**
+   * 즉시 물주기 명령 전송.
+   * 5초 동안 중복 클릭 방지.
+   * 자동 급수 스케줄은 기기 설정 페이지에서 조정 가능.
+   */
   const handleWater = async () => {
     if (!selected || watering) return
     setWatering(true)
     try {
       await devicesApi.sendCommand(selected.id, 'water', 5)
-      showToast('물주기 명령을 전송했습니다.', 'success')
+      showToast('💧 물주기 명령을 전송했습니다.', 'success')
     } catch (err) {
       showToast(parseApiError(err, '물주기 명령 전송에 실패했습니다.'), 'error')
     } finally {
@@ -106,32 +123,34 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-6">
-        <div className="h-7 bg-slate-100 rounded w-48 animate-pulse" />
+      <div className="flex flex-col gap-5">
+        <div className="h-8 bg-green-100 rounded-xl w-56 animate-pulse" />
         <SensorCardSkeleton />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* 페이지 헤더 */}
-      <PageHeader
-        title={`안녕하세요, ${user?.nickname} 님 👋`}
-        subtitle="오늘의 식물 현황을 확인하세요"
-      />
+    <div className="flex flex-col gap-12">
+      {/* ── 인사 헤더 ── */}
+      <div className="pb-8 border-b border-gray-200">
+        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
+          안녕하세요, {user?.nickname} 님
+        </h1>
+        <p className="text-base text-gray-500 mt-2">오늘의 식물 현황을 확인하세요</p>
+      </div>
 
-      {/* 기기 없을 때 빈 상태 */}
+      {/* ── 기기 없음 ── */}
       {devices.length === 0 ? (
         <Card>
           <CardBody>
             <EmptyState
               icon="📟"
               title="등록된 기기가 없습니다"
-              description="ESP32 기기를 등록하면 센서 데이터를 볼 수 있습니다"
+              description="ESP32 기기를 등록하면 온도·습도·토양수분 데이터를 실시간으로 볼 수 있습니다"
               action={
                 <Link to="/devices/register">
-                  <Button size="sm">첫 기기 등록하기</Button>
+                  <Button size="lg">첫 기기 등록하기</Button>
                 </Link>
               }
             />
@@ -139,21 +158,23 @@ export default function DashboardPage() {
         </Card>
       ) : (
         <>
-          {/* 기기 선택 탭 (2개 이상일 때) */}
+          {/* ── 기기 선택 탭 (2개 이상일 때) ── */}
           {devices.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto pb-1">
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
               {devices.map((d) => (
                 <button
                   key={d.id}
                   onClick={() => setSelected(d)}
-                  className={`flex-shrink-0 flex items-center gap-1.5 text-sm font-medium px-4 py-2 rounded-full border transition-all ${
+                  className={`flex-shrink-0 flex items-center gap-2 text-base font-medium px-5 py-2.5 rounded-xl border-2 transition-all min-h-[44px] ${
                     selected?.id === d.id
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
+                      ? 'bg-green-600 text-white border-green-600'
+                      : 'bg-white text-gray-600 border-green-100 hover:border-green-300'
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${d.status === 'ONLINE' ? 'bg-green-400' : 'bg-slate-300'}`}
+                    className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                      d.status === 'ONLINE' ? 'bg-green-300' : 'bg-red-300'
+                    }`}
                   />
                   {d.name}
                 </button>
@@ -163,116 +184,143 @@ export default function DashboardPage() {
 
           {selected && (
             <>
-              {/* 기기 상태 헤더 카드 */}
-              <Card accent={selected.status === 'OFFLINE' ? 'danger' : 'success'}>
-                <CardBody>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <h2 className="text-base font-semibold text-slate-900">{selected.name}</h2>
-                        <StatusBadge status={selected.status} />
-                      </div>
-                      {selected.zone && (
-                        <p className="text-sm text-slate-400">📍 {selected.zone}</p>
-                      )}
-                      {selected.lastSeenAt && (
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          마지막 접속 {formatDateTime(selected.lastSeenAt)}
-                        </p>
+              {/* ── 기기 상태 카드
+                  온라인: 연초록 배경 / 오프라인: 연빨강 배경
+                  (왼쪽 줄 방식 대신 전체 배경색으로 상태 표현) ── */}
+              <div
+                className={`rounded-2xl border-2 px-6 py-5 ${
+                  selected.status === 'OFFLINE'
+                    ? 'bg-red-50 border-red-200'
+                    : 'bg-green-50 border-green-200'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 mb-2 flex-wrap">
+                      <h2 className="text-xl font-bold text-gray-900">{selected.name}</h2>
+                      <StatusBadge status={selected.status} />
+                      {selected.status === 'OFFLINE' && (
+                        <span className="text-sm text-red-600 font-medium">
+                          기기가 오프라인 상태입니다
+                        </span>
                       )}
                     </div>
-                    {/* 즉시 물주기 버튼 */}
+                    {/* 구역/위치 정보 */}
+                    {selected.zone && (
+                      <p className="text-base text-gray-600 mb-1">
+                        <span className="font-medium">위치:</span> {selected.zone}
+                      </p>
+                    )}
+                    {selected.lastSeenAt && (
+                      <p className="text-sm text-gray-400">
+                        마지막 접속: {formatDateTime(selected.lastSeenAt)}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* 즉시 물주기 버튼
+                      자동 급수 설정은 기기 관리 → 설정에서 가능 */}
+                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
                     <Button
-                      variant="secondary"
-                      size="sm"
+                      variant={selected.status === 'OFFLINE' ? 'secondary' : 'info'}
+                      size="md"
                       onClick={handleWater}
                       loading={watering}
                       disabled={selected.status === 'OFFLINE'}
                     >
-                      💧 {watering ? '급수 중...' : '물주기'}
+                      💧 {watering ? '급수 중...' : '지금 물주기'}
                     </Button>
+                    <p className="text-xs text-gray-400">
+                      자동급수 설정 →{' '}
+                      <Link
+                        to={`/devices/${selected.id}/settings`}
+                        className="text-green-700 font-medium underline underline-offset-2"
+                      >
+                        기기 설정
+                      </Link>
+                    </p>
                   </div>
-                </CardBody>
-              </Card>
+                </div>
+              </div>
 
-              {/* 센서 카드 그리드
-                  모바일: 2열 / 데스크톱(lg): 4열 */}
+              {/* ── 센서 카드 그리드 (모바일 2열 / 데스크톱 4열) ── */}
               {latest ? (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-                  {SENSOR_CARDS.map(({ key, label, unit, accent, warn }) => {
-                    const val = latest[key]
-                    const isWarn = typeof val === 'number' && warn(val)
-                    const accentColor = {
-                      danger: 'text-red-600',
-                      primary: 'text-blue-600',
-                      success: 'text-green-700',
-                      warning: 'text-amber-600',
-                    }[accent]
+                  {SENSOR_CARDS.map(
+                    ({ key, label, unit, valueColor, activeBg, activeBorder, warn }) => {
+                      const val = latest[key]
+                      const isWarn = typeof val === 'number' && warn(val)
+                      const isActive = activeChart === key
 
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => setActiveChart(key)}
-                        className={`text-left rounded-xl p-4 border transition-all hover:shadow-sm ${
-                          activeChart === key
-                            ? 'border-blue-300 bg-blue-50 shadow-sm'
-                            : 'border-slate-200 bg-white hover:border-blue-200'
-                        }`}
-                      >
-                        {/* 라벨 */}
-                        <p
-                          className={`text-xs font-medium mb-2 ${isWarn ? 'text-amber-600' : 'text-slate-500'}`}
+                      return (
+                        <button
+                          key={key}
+                          onClick={() => setActiveChart(key)}
+                          className={`text-left rounded-xl p-4 md:p-5 border-2 transition-all duration-150 ${
+                            isActive
+                              ? `${activeBg} ${activeBorder} shadow-md`
+                              : 'bg-white/80 border-gray-100 hover:border-green-200 hover:shadow-sm'
+                          }`}
                         >
-                          {label}
-                          {isWarn && ' ⚠️'}
-                        </p>
-                        {/* 값 */}
-                        <p className={`text-2xl font-bold ${accentColor}`}>
-                          {val?.toFixed?.(1) ?? val ?? '—'}
-                        </p>
-                        {/* 단위 */}
-                        <p className="text-xs text-slate-400 mt-0.5">{unit}</p>
-                        {/* 차트 선택 힌트 */}
-                        <p className="text-xs text-slate-300 mt-2">
-                          {activeChart === key ? '차트 보는 중' : '탭하여 차트 보기'}
-                        </p>
-                      </button>
-                    )
-                  })}
+                          {/* 라벨 + 경고 */}
+                          <div className="flex items-center justify-between mb-3">
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                              {label}
+                            </p>
+                            {isWarn && (
+                              <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                주의
+                              </span>
+                            )}
+                          </div>
+                          {/* 센서 값 */}
+                          <p className={`text-3xl font-bold tracking-tight ${valueColor}`}>
+                            {val?.toFixed?.(1) ?? val ?? '—'}
+                          </p>
+                          <p className="text-sm text-gray-400 mt-0.5">{unit}</p>
+                          <p
+                            className={`text-xs mt-2 font-medium ${isActive ? valueColor : 'text-gray-300'}`}
+                          >
+                            {isActive ? '차트 보는 중' : '탭하여 차트 보기'}
+                          </p>
+                        </button>
+                      )
+                    },
+                  )}
                 </div>
               ) : (
-                <Card>
-                  <CardBody>
+                <Card className="w-full">
+                  <CardBody className="flex items-center justify-center min-h-[180px]">
                     <EmptyState
-                      icon="📊"
+                      icon="📡"
                       title="센서 데이터 없음"
-                      description="기기가 연결되면 데이터가 표시됩니다"
+                      description="기기가 연결되면 센서 데이터가 자동으로 표시됩니다"
                     />
                   </CardBody>
                 </Card>
               )}
 
-              {/* 센서 트렌드 차트 */}
+              {/* ── 센서 트렌드 차트 ── */}
               {sensorData.length > 1 && (
                 <Card>
                   <CardBody>
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                       <div>
-                        <p className="text-sm font-medium text-slate-900">
-                          {SENSOR_CARDS.find((c) => c.key === activeChart)?.label} 추이
+                        <p className="text-base font-bold text-gray-900">
+                          {SENSOR_CARDS.find((c) => c.key === activeChart)?.label} 변화
                         </p>
-                        <p className="text-xs text-slate-400 mt-0.5">최근 6시간</p>
+                        <p className="text-sm text-gray-400 mt-0.5">최근 6시간</p>
                       </div>
-                      {/* 차트 메트릭 전환 버튼 */}
-                      <div className="flex gap-1">
+                      {/* 차트 메트릭 전환 탭 */}
+                      <div className="flex gap-1.5 flex-wrap">
                         {SENSOR_CARDS.map((c) => (
                           <button
                             key={c.key}
                             onClick={() => setActiveChart(c.key)}
-                            className={`text-xs px-2 py-1 rounded-md transition-colors ${
+                            className={`text-sm px-3 py-1.5 rounded-lg transition-colors min-h-[36px] font-medium ${
                               activeChart === c.key
-                                ? 'bg-blue-100 text-blue-700 font-medium'
-                                : 'text-slate-400 hover:bg-slate-100'
+                                ? 'bg-green-100 text-green-800 border border-green-300'
+                                : 'text-gray-400 hover:bg-gray-100 border border-transparent'
                             }`}
                           >
                             {c.label}
@@ -280,8 +328,9 @@ export default function DashboardPage() {
                         ))}
                       </div>
                     </div>
-                    <div style={{ height: 200 }}>
-                      <SensorChart data={sensorData} metric={activeChart} height={200} />
+                    {/* 차트 영역 */}
+                    <div style={{ height: 240 }}>
+                      <SensorChart data={sensorData} metric={activeChart} height={240} />
                     </div>
                   </CardBody>
                 </Card>

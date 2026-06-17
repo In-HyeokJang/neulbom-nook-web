@@ -3,15 +3,12 @@ import { useAuth } from '@/stores/authStore'
 import { authApi } from '@/api/auth'
 import { useToast } from '@/components/ui/Toast'
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card'
-import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
-import PageHeader from '@/components/ui/PageHeader'
 import { formatDate } from '@/utils/date'
 
 /**
- * 설정 페이지.
- * 데스크톱: max-w-2xl로 가운데 정렬하여 폼이 너무 넓어지지 않게 제한.
- * role(권한) 값은 사용자에게 노출하지 않음 — 내부 기술 정보이므로.
+ * 설정 페이지 — 클린/심플 레이아웃.
+ * Databricks 스타일: 섹션 타이틀 + 행 목록, 이모티콘 없음.
  */
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth()
@@ -19,7 +16,6 @@ export default function SettingsPage() {
   const [nickname, setNickname] = useState(user?.nickname ?? '')
   const [saving, setSaving] = useState(false)
 
-  /** 닉네임 저장 후 AuthContext 동기화 */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setSaving(true)
@@ -35,76 +31,66 @@ export default function SettingsPage() {
   }
 
   return (
-    // max-w-2xl: 설정 폼은 너무 넓으면 사용성이 떨어지므로 너비 제한
-    <div className="max-w-2xl flex flex-col gap-6">
-      <PageHeader title="설정" />
+    <div className="flex flex-col gap-10">
+      {/* 페이지 타이틀 */}
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">설정</h1>
+        <p className="text-base text-gray-500 mt-2">계정 및 프로필을 관리하세요</p>
+      </div>
 
-      {/* 계정 정보 (읽기 전용) */}
+      {/* 계정 정보 섹션 */}
       <Card>
         <CardHeader>
           <CardTitle>계정 정보</CardTitle>
         </CardHeader>
         <CardBody>
-          <dl className="divide-y divide-slate-100">
-            <div className="flex items-center justify-between py-3">
-              <dt className="text-sm text-slate-500">이메일</dt>
-              <dd className="text-sm font-medium text-slate-900">{user?.email}</dd>
+          <dl>
+            <div className="flex items-center justify-between py-5 border-b border-gray-100">
+              <dt className="text-base font-semibold text-gray-500">이메일</dt>
+              <dd className="text-base font-semibold text-gray-900">{user?.email}</dd>
             </div>
-            <div className="flex items-center justify-between py-3">
-              <dt className="text-sm text-slate-500">닉네임</dt>
-              <dd className="text-sm font-medium text-slate-900">{user?.nickname}</dd>
+            <div className="flex items-center justify-between py-5 border-b border-gray-100">
+              <dt className="text-base font-semibold text-gray-500">닉네임</dt>
+              <dd className="text-base font-bold text-gray-900">{user?.nickname}</dd>
             </div>
-            <div className="flex items-center justify-between py-3">
-              <dt className="text-sm text-slate-500">가입일</dt>
-              <dd className="text-sm text-slate-900">{user ? formatDate(user.createdAt) : ''}</dd>
+            <div className="flex items-center justify-between py-5">
+              <dt className="text-base font-semibold text-gray-500">가입일</dt>
+              <dd className="text-base text-gray-700">{user ? formatDate(user.createdAt) : ''}</dd>
             </div>
-            {/* role 값은 사용자에게 노출하지 않음 (USER/ADMIN은 내부 기술 정보) */}
           </dl>
         </CardBody>
       </Card>
 
-      {/* 닉네임 수정 */}
+      {/* 프로필 수정 섹션 */}
       <Card>
         <CardHeader>
           <CardTitle>프로필 수정</CardTitle>
         </CardHeader>
         <CardBody>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <Input
-              id="nickname"
-              label="닉네임"
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              required
-              minLength={2}
-              maxLength={20}
-              hint="앱에서 표시되는 이름입니다"
-            />
-            <div className="flex justify-end">
-              <Button type="submit" loading={saving} variant="primary">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2.5">
+              <label htmlFor="nickname" className="text-base font-semibold text-gray-700">
+                닉네임 <span className="text-green-600">*</span>
+              </label>
+              <input
+                id="nickname"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                required
+                minLength={2}
+                maxLength={20}
+                className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3.5 text-base text-gray-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"
+              />
+            </div>
+
+            {/* hint + 저장 버튼 한 줄 */}
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-sm text-gray-400">앱에서 표시되는 이름입니다 (2~20자)</p>
+              <Button type="submit" loading={saving} size="sm" className="flex-shrink-0">
                 저장
               </Button>
             </div>
           </form>
-        </CardBody>
-      </Card>
-
-      {/* 앱 정보 */}
-      <Card>
-        <CardHeader>
-          <CardTitle>앱 정보</CardTitle>
-        </CardHeader>
-        <CardBody>
-          <dl className="divide-y divide-slate-100">
-            <div className="flex items-center justify-between py-3">
-              <dt className="text-sm text-slate-500">버전</dt>
-              <dd className="text-sm text-slate-900">v0.1.0</dd>
-            </div>
-            <div className="flex items-center justify-between py-3">
-              <dt className="text-sm text-slate-500">서비스</dt>
-              <dd className="text-sm text-slate-900">Nook by Neulbom</dd>
-            </div>
-          </dl>
         </CardBody>
       </Card>
     </div>

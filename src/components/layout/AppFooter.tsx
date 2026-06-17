@@ -1,16 +1,15 @@
 /**
- * 앱 콘텐츠 하단 푸터.
- *
- * JSP의 footer.jsp include와 같은 역할.
- * fixed(하단 고정)가 아닌 일반 흐름 요소로 — 스크롤 끝에서 보임.
- * 버전, 회사명, 저작권 등 최소한의 정보만 표시.
+ * 전역 하단 푸터 — 모든 페이지 공통.
+ * sticky bottom: 콘텐츠 영역 하단에 붙어서 항상 보임.
+ * 카드 없이 구분선 + 저작권 텍스트만 표시.
  */
 export default function AppFooter() {
   const year = new Date().getFullYear()
-
   return (
-    <footer className="mt-10 pt-5 border-t border-slate-100 text-center">
-      <p className="text-xs text-slate-300">© {year} Neulbom · Nook v0.1.0</p>
+    <footer className="hidden md:block border-t border-green-200/40 bg-[#f0fdf4]/80 py-3 px-6 flex-shrink-0">
+      <p className="text-xs text-gray-400 tracking-wide text-center">
+        © {year} Neulbom · Nook v0.1.0
+      </p>
     </footer>
   )
 }
