@@ -45,6 +45,11 @@ export interface DeviceSettings {
   waterIntervalMin: number
   waterDurationSec: number
   isActive: boolean
+  // 알림 임계값 — null이면 해당 항목 알림 비활성
+  temperatureMax: number | null
+  temperatureMin: number | null
+  soilMoistureMin: number | null
+  humidityMin: number | null
   updatedAt: string
 }
 

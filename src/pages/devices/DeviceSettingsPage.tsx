@@ -22,6 +22,11 @@ export default function DeviceSettingsPage() {
   const [intervalMin, setIntervalMin] = useState(60)
   const [durationSec, setDurationSec] = useState(5)
   const [isActive, setIsActive] = useState(true)
+  // 알림 임계값 — 빈 문자열 = 비활성(null), 숫자 입력 = 활성
+  const [tempMax, setTempMax] = useState('')
+  const [tempMin, setTempMin] = useState('')
+  const [soilMin, setSoilMin] = useState('')
+  const [humidMin, setHumidMin] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
@@ -37,6 +42,11 @@ export default function DeviceSettingsPage() {
           setIntervalMin(s.waterIntervalMin)
           setDurationSec(s.waterDurationSec)
           setIsActive(s.isActive)
+          // null이면 빈 문자열(비활성 표시), 값 있으면 문자열 변환
+          setTempMax(s.temperatureMax != null ? String(s.temperatureMax) : '')
+          setTempMin(s.temperatureMin != null ? String(s.temperatureMin) : '')
+          setSoilMin(s.soilMoistureMin != null ? String(s.soilMoistureMin) : '')
+          setHumidMin(s.humidityMin != null ? String(s.humidityMin) : '')
         }
       })
       .finally(() => setLoading(false))
@@ -48,11 +58,17 @@ export default function DeviceSettingsPage() {
     if (!id) return
     setSaving(true)
     try {
+      // 빈 문자열 → null, 숫자 문자열 → number 변환
+      const toNum = (v: string) => (v.trim() === '' ? null : Number(v))
       await devicesApi.saveSettings(id, {
         cropType,
         waterIntervalMin: intervalMin,
         waterDurationSec: durationSec,
         isActive,
+        temperatureMax: toNum(tempMax),
+        temperatureMin: toNum(tempMin),
+        soilMoistureMin: toNum(soilMin),
+        humidityMin: toNum(humidMin),
       })
       showToast('✅ 설정이 저장됐습니다.', 'success')
     } catch {
@@ -174,6 +190,98 @@ export default function DeviceSettingsPage() {
                   }`}
                 />
               </button>
+            </div>
+          </CardBody>
+        </Card>
+
+        {/* ── 알림 임계값 설정 ──
+            값을 입력하면 대시보드에서 해당 센서가 임계값 초과 시 ⚠️ 경고 표시.
+            비워두면 해당 항목 알림 비활성.
+        ── */}
+        <Card>
+          <CardHeader>
+            <CardTitle>🔔 알림 임계값</CardTitle>
+          </CardHeader>
+          <CardBody className="flex flex-col gap-5">
+            <p className="text-sm text-gray-500">
+              값을 입력하면 센서가 해당 범위를 벗어날 때 대시보드에 경고를 표시합니다.
+              <br />
+              비워두면 해당 항목은 알림을 보내지 않습니다.
+            </p>
+
+            {/* 2열 그리드 (모바일 1열 / 태블릿 이상 2열) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* 온도 상한 */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-semibold text-gray-700">
+                  온도 상한 <span className="text-gray-400 font-normal">(°C)</span>
+                </label>
+                <input
+                  type="number"
+                  value={tempMax}
+                  onChange={(e) => setTempMax(e.target.value)}
+                  placeholder="예: 35 (비우면 알림 없음)"
+                  min={0}
+                  max={60}
+                  step={0.5}
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
+                />
+                <p className="text-xs text-gray-400">이 온도를 넘으면 ⚠️ 경고</p>
+              </div>
+
+              {/* 온도 하한 */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-semibold text-gray-700">
+                  온도 하한 <span className="text-gray-400 font-normal">(°C)</span>
+                </label>
+                <input
+                  type="number"
+                  value={tempMin}
+                  onChange={(e) => setTempMin(e.target.value)}
+                  placeholder="예: 10 (비우면 알림 없음)"
+                  min={-10}
+                  max={40}
+                  step={0.5}
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
+                />
+                <p className="text-xs text-gray-400">이 온도 아래면 ⚠️ 경고</p>
+              </div>
+
+              {/* 토양 수분 하한 */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-semibold text-gray-700">
+                  토양 수분 하한 <span className="text-gray-400 font-normal">(%)</span>
+                </label>
+                <input
+                  type="number"
+                  value={soilMin}
+                  onChange={(e) => setSoilMin(e.target.value)}
+                  placeholder="예: 30 (비우면 알림 없음)"
+                  min={0}
+                  max={100}
+                  step={1}
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
+                />
+                <p className="text-xs text-gray-400">수분이 이 값 아래면 ⚠️ 경고 (물주기 권장)</p>
+              </div>
+
+              {/* 습도 하한 */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-semibold text-gray-700">
+                  습도 하한 <span className="text-gray-400 font-normal">(%)</span>
+                </label>
+                <input
+                  type="number"
+                  value={humidMin}
+                  onChange={(e) => setHumidMin(e.target.value)}
+                  placeholder="예: 40 (비우면 알림 없음)"
+                  min={0}
+                  max={100}
+                  step={1}
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
+                />
+                <p className="text-xs text-gray-400">습도가 이 값 아래면 ⚠️ 경고</p>
+              </div>
             </div>
           </CardBody>
         </Card>

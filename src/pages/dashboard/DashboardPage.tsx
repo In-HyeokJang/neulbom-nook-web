@@ -13,10 +13,7 @@ import SensorChart from '@/components/charts/SensorChart'
 import { hoursAgo, formatDateTime } from '@/utils/date'
 import { parseApiError } from '@/utils/apiError'
 
-/**
- * 센서 카드 메타 정의.
- * 각 센서의 표시 정보 + 경고 조건을 정의한다.
- */
+/** 센서 카드 메타 정의. warn은 현재 하드코딩 임계값 사용 */
 const SENSOR_CARDS = [
   {
     key: 'temperature' as const,
@@ -26,7 +23,10 @@ const SENSOR_CARDS = [
     valueColor: 'text-red-600',
     activeBg: 'bg-red-50',
     activeBorder: 'border-red-300',
-    warn: (v: number) => v > 35,
+    // 상한 또는 하한 초과 시 경고
+    warn: (v: number, s?: DeviceSettings | null) =>
+      (s?.temperatureMax != null && v > s.temperatureMax) ||
+      (s?.temperatureMin != null && v < s.temperatureMin),
   },
   {
     key: 'humidity' as const,
@@ -36,7 +36,7 @@ const SENSOR_CARDS = [
     valueColor: 'text-blue-600',
     activeBg: 'bg-blue-50',
     activeBorder: 'border-blue-300',
-    warn: () => false,
+    warn: (v: number, s?: DeviceSettings | null) => s?.humidityMin != null && v < s.humidityMin,
   },
   {
     key: 'soilMoisture' as const,
@@ -46,7 +46,8 @@ const SENSOR_CARDS = [
     valueColor: 'text-green-700',
     activeBg: 'bg-green-50',
     activeBorder: 'border-green-400',
-    warn: (v: number) => v < 30,
+    warn: (v: number, s?: DeviceSettings | null) =>
+      s?.soilMoistureMin != null ? v < s.soilMoistureMin : v < 30, // 기본값 30%
   },
   {
     key: 'light' as const,
@@ -98,12 +99,23 @@ export default function DashboardPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  /** 선택 기기 변경 시 최근 6시간 센서 데이터 조회 */
+  /** 선택 기기 변경 시 센서 데이터 + 설정(임계값) 동시 조회 */
   useEffect(() => {
     if (!selected) return
-    devicesApi
-      .getSensorData(selected.id, hoursAgo(6), new Date().toISOString())
-      .then((res) => setSensorData((res.data.data ?? []).reverse()))
+    // 두 API 병렬 호출 — 어느 쪽 실패해도 다른 쪽 결과는 유지
+    Promise.allSettled([
+      devicesApi.getSensorData(selected.id, hoursAgo(6), new Date().toISOString()),
+      devicesApi.getSettings(selected.id),
+    ]).then(([sensorResult, settingsResult]) => {
+      if (sensorResult.status === 'fulfilled') {
+        setSensorData((sensorResult.value.data.data ?? []).reverse())
+      }
+      if (settingsResult.status === 'fulfilled') {
+        setSettings(settingsResult.value.data.data ?? null)
+      } else {
+        setSettings(null) // 설정 없음 → 기본 경고 조건 사용
+      }
+    })
   }, [selected])
 
   const latest = sensorData[sensorData.length - 1]
@@ -282,7 +294,8 @@ export default function DashboardPage() {
                   {SENSOR_CARDS.map(
                     ({ key, label, unit, valueColor, activeBg, activeBorder, warn }) => {
                       const val = latest[key]
-                      const isWarn = typeof val === 'number' && warn(val)
+                      // settings의 임계값을 warn 함수에 전달 — 없으면 기본 조건 사용
+                      const isWarn = typeof val === 'number' && warn(val, settings)
                       const isActive = activeChart === key
 
                       return (
