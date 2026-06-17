@@ -77,6 +77,11 @@ export default function DashboardPage() {
   const [sensorData, setSensorData] = useState<SensorDataPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [watering, setWatering] = useState(false)
+  // LED/팬 제어 상태: null = 최초(알 수 없음), true = ON, false = OFF
+  const [ledOn, setLedOn] = useState<boolean | null>(null)
+  const [fanOn, setFanOn] = useState<boolean | null>(null)
+  const [ledLoading, setLedLoading] = useState(false)
+  const [fanLoading, setFanLoading] = useState(false)
   const [activeChart, setActiveChart] = useState<
     'temperature' | 'humidity' | 'soilMoisture' | 'light'
   >('soilMoisture')
@@ -118,6 +123,47 @@ export default function DashboardPage() {
       showToast(parseApiError(err, '물주기 명령 전송에 실패했습니다.'), 'error')
     } finally {
       setTimeout(() => setWatering(false), 5000)
+    }
+  }
+
+  /**
+   * LED 전원 토글.
+   * 현재 상태를 반전하여 led_on / led_off 명령을 ESP32로 전송.
+   * 서버 왕복 전에 UI를 낙관적으로 업데이트.
+   */
+  const handleLed = async () => {
+    if (!selected || ledLoading) return
+    const nextState = !ledOn // null → true(켜기 시도)
+    setLedLoading(true)
+    setLedOn(nextState)
+    try {
+      await devicesApi.sendCommand(selected.id, nextState ? 'led_on' : 'led_off')
+      showToast(`💡 LED ${nextState ? '켰습니다' : '껐습니다'}.`, 'success')
+    } catch (err) {
+      setLedOn(!nextState) // 실패 시 롤백
+      showToast(parseApiError(err, 'LED 명령 전송에 실패했습니다.'), 'error')
+    } finally {
+      setLedLoading(false)
+    }
+  }
+
+  /**
+   * 팬 전원 토글.
+   * 현재 상태를 반전하여 fan_on / fan_off 명령을 ESP32로 전송.
+   */
+  const handleFan = async () => {
+    if (!selected || fanLoading) return
+    const nextState = !fanOn
+    setFanLoading(true)
+    setFanOn(nextState)
+    try {
+      await devicesApi.sendCommand(selected.id, nextState ? 'fan_on' : 'fan_off')
+      showToast(`🌀 팬을 ${nextState ? '켰습니다' : '껐습니다'}.`, 'success')
+    } catch (err) {
+      setFanOn(!nextState)
+      showToast(parseApiError(err, '팬 명령 전송에 실패했습니다.'), 'error')
+    } finally {
+      setFanLoading(false)
     }
   }
 
@@ -217,29 +263,16 @@ export default function DashboardPage() {
                       </p>
                     )}
                   </div>
-
-                  {/* 즉시 물주기 버튼
-                      자동 급수 설정은 기기 관리 → 설정에서 가능 */}
-                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                    <Button
-                      variant={selected.status === 'OFFLINE' ? 'secondary' : 'info'}
-                      size="md"
-                      onClick={handleWater}
-                      loading={watering}
-                      disabled={selected.status === 'OFFLINE'}
+                  {/* 자동급수 설정 링크 */}
+                  <p className="text-xs text-gray-400 flex-shrink-0">
+                    자동급수 →{' '}
+                    <Link
+                      to={`/devices/${selected.id}/settings`}
+                      className="text-green-700 font-medium underline underline-offset-2"
                     >
-                      💧 {watering ? '급수 중...' : '지금 물주기'}
-                    </Button>
-                    <p className="text-xs text-gray-400">
-                      자동급수 설정 →{' '}
-                      <Link
-                        to={`/devices/${selected.id}/settings`}
-                        className="text-green-700 font-medium underline underline-offset-2"
-                      >
-                        기기 설정
-                      </Link>
-                    </p>
-                  </div>
+                      기기 설정
+                    </Link>
+                  </p>
                 </div>
               </div>
 
@@ -299,6 +332,79 @@ export default function DashboardPage() {
                   </CardBody>
                 </Card>
               )}
+
+              {/* ── 제어 패널
+                  물주기·LED·팬을 하나의 카드에 묶어 "제어 영역" 으로 구분.
+                  오프라인 상태이면 버튼 전체 비활성화.
+              ── */}
+              <Card>
+                <CardBody>
+                  <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+                    제어 패널
+                  </p>
+                  <div className="grid grid-cols-3 gap-3">
+                    {/* 물주기 */}
+                    <button
+                      onClick={handleWater}
+                      disabled={selected.status === 'OFFLINE' || watering}
+                      className={`flex flex-col items-center gap-2 py-4 px-3 rounded-xl border-2 transition-all ${
+                        selected.status === 'OFFLINE'
+                          ? 'border-gray-100 bg-gray-50 opacity-50 cursor-not-allowed'
+                          : watering
+                            ? 'border-blue-300 bg-blue-50'
+                            : 'border-blue-100 bg-white hover:border-blue-300 hover:bg-blue-50 active:scale-95'
+                      }`}
+                    >
+                      <span className="text-2xl">{watering ? '⏳' : '💧'}</span>
+                      <span className="text-xs font-medium text-gray-700">
+                        {watering ? '급수 중' : '물주기'}
+                      </span>
+                    </button>
+
+                    {/* LED 전원 */}
+                    <button
+                      onClick={handleLed}
+                      disabled={selected.status === 'OFFLINE' || ledLoading}
+                      className={`flex flex-col items-center gap-2 py-4 px-3 rounded-xl border-2 transition-all ${
+                        selected.status === 'OFFLINE'
+                          ? 'border-gray-100 bg-gray-50 opacity-50 cursor-not-allowed'
+                          : ledOn
+                            ? 'border-amber-300 bg-amber-50'
+                            : 'border-gray-200 bg-white hover:border-amber-200 hover:bg-amber-50 active:scale-95'
+                      }`}
+                    >
+                      <span className="text-2xl">{ledOn ? '💡' : '🔦'}</span>
+                      <span className="text-xs font-medium text-gray-700">
+                        {/* null = 상태 불명, 처음 탭하면 켜는 것으로 시도 */}
+                        LED {ledOn ? 'ON' : ledOn === false ? 'OFF' : '—'}
+                      </span>
+                    </button>
+
+                    {/* 팬 전원 */}
+                    <button
+                      onClick={handleFan}
+                      disabled={selected.status === 'OFFLINE' || fanLoading}
+                      className={`flex flex-col items-center gap-2 py-4 px-3 rounded-xl border-2 transition-all ${
+                        selected.status === 'OFFLINE'
+                          ? 'border-gray-100 bg-gray-50 opacity-50 cursor-not-allowed'
+                          : fanOn
+                            ? 'border-green-300 bg-green-50'
+                            : 'border-gray-200 bg-white hover:border-green-200 hover:bg-green-50 active:scale-95'
+                      }`}
+                    >
+                      <span className="text-2xl">{fanOn ? '🌀' : '💨'}</span>
+                      <span className="text-xs font-medium text-gray-700">
+                        팬 {fanOn ? 'ON' : fanOn === false ? 'OFF' : '—'}
+                      </span>
+                    </button>
+                  </div>
+                  {selected.status === 'OFFLINE' && (
+                    <p className="text-xs text-red-500 text-center mt-3">
+                      기기가 오프라인 상태입니다. 기기를 켜면 제어가 활성화됩니다.
+                    </p>
+                  )}
+                </CardBody>
+              </Card>
 
               {/* ── 센서 트렌드 차트 ── */}
               {sensorData.length > 1 && (
