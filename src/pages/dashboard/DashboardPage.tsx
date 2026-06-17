@@ -99,23 +99,12 @@ export default function DashboardPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  /** 선택 기기 변경 시 센서 데이터 + 설정(임계값) 동시 조회 */
+  /** 선택 기기 변경 시 최근 6시간 센서 데이터 조회 */
   useEffect(() => {
     if (!selected) return
-    // 두 API 병렬 호출 — 어느 쪽 실패해도 다른 쪽 결과는 유지
-    Promise.allSettled([
-      devicesApi.getSensorData(selected.id, hoursAgo(6), new Date().toISOString()),
-      devicesApi.getSettings(selected.id),
-    ]).then(([sensorResult, settingsResult]) => {
-      if (sensorResult.status === 'fulfilled') {
-        setSensorData((sensorResult.value.data.data ?? []).reverse())
-      }
-      if (settingsResult.status === 'fulfilled') {
-        setSettings(settingsResult.value.data.data ?? null)
-      } else {
-        setSettings(null) // 설정 없음 → 기본 경고 조건 사용
-      }
-    })
+    devicesApi
+      .getSensorData(selected.id, hoursAgo(6), new Date().toISOString())
+      .then((res) => setSensorData((res.data.data ?? []).reverse()))
   }, [selected])
 
   const latest = sensorData[sensorData.length - 1]
@@ -295,7 +284,7 @@ export default function DashboardPage() {
                     ({ key, label, unit, valueColor, activeBg, activeBorder, warn }) => {
                       const val = latest[key]
                       // settings의 임계값을 warn 함수에 전달 — 없으면 기본 조건 사용
-                      const isWarn = typeof val === 'number' && warn(val, settings)
+                      const isWarn = typeof val === 'number' && warn(val)
                       const isActive = activeChart === key
 
                       return (
