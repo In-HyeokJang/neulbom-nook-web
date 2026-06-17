@@ -6,19 +6,28 @@ import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card'
 import { PlanBadge } from '@/components/ui/StatusBadge'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
+import PageHeader from '@/components/ui/PageHeader'
 import { formatDate } from '@/utils/date'
 
+/**
+ * 설정 페이지.
+ * 계정 정보 조회와 닉네임 수정 기능을 제공.
+ * 구독 플랜은 추후 결제 연동 후 구현 예정.
+ */
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth()
   const { showToast } = useToast()
+  // 입력 필드는 현재 user.nickname으로 초기화
   const [nickname, setNickname] = useState(user?.nickname ?? '')
   const [saving, setSaving] = useState(false)
 
+  /** 닉네임 저장 — API 호출 후 AuthContext도 갱신 */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setSaving(true)
     try {
       await authApi.updateMe(nickname)
+      // Context의 user 정보를 서버에서 다시 불러와 동기화
       await refreshUser()
       showToast('프로필이 저장됐습니다.', 'success')
     } catch {
@@ -30,14 +39,15 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-lg font-semibold text-slate-900">설정</h1>
+      <PageHeader title="설정" />
 
-      {/* 계정 정보 */}
+      {/* 계정 정보 (읽기 전용) */}
       <Card>
         <CardHeader>
           <CardTitle>계정 정보</CardTitle>
         </CardHeader>
         <CardBody>
+          {/* dl/dt/dd — 라벨/값 쌍에 시맨틱하게 맞는 태그 */}
           <dl className="flex flex-col gap-3 text-sm">
             <div className="flex justify-between">
               <dt className="text-slate-500">이메일</dt>
@@ -57,7 +67,7 @@ export default function SettingsPage() {
         </CardBody>
       </Card>
 
-      {/* 프로필 수정 */}
+      {/* 닉네임 수정 폼 */}
       <Card>
         <CardHeader>
           <CardTitle>프로필 수정</CardTitle>

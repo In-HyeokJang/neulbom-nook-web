@@ -5,15 +5,25 @@ import { parseApiError } from '@/utils/apiError'
 import { Card, CardBody } from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
+import Alert from '@/components/ui/Alert'
+import PageHeader from '@/components/ui/PageHeader'
 
+/**
+ * 기기 등록 페이지.
+ * 기기 이름과 구역을 입력하면 서버에서 고유 Device Key를 발급받는다.
+ * 등록 성공 후에는 결과 화면으로 전환되고, 전체 Device Key가 딱 한 번 표시된다.
+ */
 export default function RegisterDevicePage() {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [zone, setZone] = useState('')
+
+  // 등록 성공 시 서버에서 받아온 결과 — null이면 입력 폼, 값 있으면 결과 화면
   const [result, setResult] = useState<{ deviceKey: string; name: string } | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  /** 기기 등록 폼 제출 핸들러 */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
@@ -29,25 +39,31 @@ export default function RegisterDevicePage() {
     }
   }
 
+  // 등록 완료 화면 — Device Key를 표시
   if (result) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="text-lg font-semibold text-slate-900">기기 등록 완료</h1>
+        <PageHeader title="기기 등록 완료" />
         <Card accent="success">
           <CardBody>
             <p className="text-sm text-slate-600 mb-3">
               <span className="font-semibold text-slate-900">{result.name}</span>이(가)
               등록됐습니다. 아래 Device Key를 ESP32 펌웨어에 저장하세요.
             </p>
+
+            {/* Device Key 표시 박스 — select-all로 쉽게 복사 가능 */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3">
               <p className="text-xs font-medium text-slate-500 mb-2">Device Key</p>
               <p className="font-mono text-sm text-slate-900 break-all select-all">
                 {result.deviceKey}
               </p>
             </div>
-            <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-700 mb-4">
-              ⚠️ 이 화면에서만 전체 키가 표시됩니다. 반드시 복사 후 저장해두세요.
-            </div>
+
+            {/* 경고: 이 화면 이후 전체 키 확인 불가 */}
+            <Alert variant="warning" className="mb-4">
+              이 화면에서만 전체 키가 표시됩니다. 반드시 복사 후 저장해두세요.
+            </Alert>
+
             <Button onClick={() => navigate('/devices')} className="w-full">
               기기 목록으로
             </Button>
@@ -57,16 +73,19 @@ export default function RegisterDevicePage() {
     )
   }
 
+  // 기기 등록 입력 폼
   return (
     <div className="flex flex-col gap-5">
+      {/* 뒤로가기 포함 헤더 */}
       <div className="flex items-center gap-3">
         <button
           onClick={() => navigate(-1)}
           className="text-slate-400 hover:text-slate-700 text-lg leading-none"
+          aria-label="뒤로가기"
         >
           ←
         </button>
-        <h1 className="text-lg font-semibold text-slate-900">기기 등록</h1>
+        <PageHeader title="기기 등록" />
       </div>
 
       <Card>
@@ -90,11 +109,8 @@ export default function RegisterDevicePage() {
               placeholder="베란다1, 거실 등 (선택)"
             />
 
-            {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-600">
-                {error}
-              </div>
-            )}
+            {/* 에러 메시지 — Alert 컴포넌트로 공통화 */}
+            {error && <Alert variant="error">{error}</Alert>}
 
             <Button type="submit" loading={loading} className="w-full" size="lg">
               기기 등록

@@ -135,6 +135,33 @@ src/
 
 ## 5. 코딩 규칙
 
+### 주석 필수 규칙 (의무)
+
+**모든 코드에 반드시 주석을 작성한다.**
+이유: 학습 중인 프로젝트이므로, 코드가 '무엇을' 하는지뿐만 아니라 '왜' 그렇게 하는지를 주석으로 설명해야 한다.
+
+- **컴포넌트/함수**: JSDoc(`/** ... */`) 형식, 역할 + 파라미터 설명 포함
+- **복잡한 로직**: 인라인 주석으로 의도 설명
+- **React 특유 패턴** (useEffect 의존성, useMemo, 렌더 최적화 등): 반드시 이유 설명
+- **작성 언어**: 한국어
+- 주석 없는 컴포넌트/유틸 함수 작성 시 즉시 재작성
+
+**JSDoc 예시:**
+
+```tsx
+/**
+ * 센서 데이터를 라인 차트로 렌더링하는 컴포넌트.
+ * Chart.js를 직접 쓰지 않고 react-chartjs-2 래퍼를 사용한다.
+ *
+ * @param data - 시계열 센서 데이터 배열
+ * @param metric - 표시할 센서 종류 (temperature, humidity 등)
+ * @param height - 차트 높이 (px)
+ */
+export default function SensorChart({ data, metric, height }: Props) {
+  // 데이터 포인트가 60개 초과면 점(dot)을 숨겨 성능 향상
+  const pointRadius = data.length > 60 ? 0 : 2
+```
+
 ### 컴포넌트 패턴
 
 - **함수형 컴포넌트 only** — `export default function`
