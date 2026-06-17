@@ -38,7 +38,7 @@ npm -v    # 10.x.x 이상이어야 함
 
 로그인, 기기 조회 등 API 기능을 사용하려면 **nook-api**가 먼저 실행되어 있어야 합니다.
 
-- 저장소: `D:\DEV\intelliJ\workspace\nook-api`
+- 저장소: `workspace\nook-api`
 - 실행 방법: nook-api README 참고 (`docker compose up -d` 또는 `./gradlew bootRun`)
 - API 포트: `http://localhost:8080`
 
