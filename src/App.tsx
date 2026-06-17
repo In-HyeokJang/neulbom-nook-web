@@ -1,20 +1,21 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { AuthContext, useAuthState, useAuth } from './stores/authStore'
-import AppLayout from './components/layout/AppLayout'
-import LoginPage from './pages/auth/LoginPage'
-import SignupPage from './pages/auth/SignupPage'
-import DashboardPage from './pages/dashboard/DashboardPage'
-import DevicesPage from './pages/devices/DevicesPage'
-import RegisterDevicePage from './pages/devices/RegisterDevicePage'
-import DeviceSettingsPage from './pages/devices/DeviceSettingsPage'
-import SettingsPage from './pages/settings/SettingsPage'
+import { AuthContext, useAuthState, useAuth } from '@/stores/authStore'
+import { ToastProvider } from '@/components/ui/Toast'
+import AppLayout from '@/components/layout/AppLayout'
+import LoginPage from '@/pages/auth/LoginPage'
+import SignupPage from '@/pages/auth/SignupPage'
+import DashboardPage from '@/pages/dashboard/DashboardPage'
+import DevicesPage from '@/pages/devices/DevicesPage'
+import RegisterDevicePage from '@/pages/devices/RegisterDevicePage'
+import DeviceSettingsPage from '@/pages/devices/DeviceSettingsPage'
+import SettingsPage from '@/pages/settings/SettingsPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0B1510] flex items-center justify-center">
-        <div className="text-[#4ADE80] text-3xl animate-pulse">🌱</div>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-3xl animate-pulse">🌱</div>
       </div>
     )
   }
@@ -50,9 +51,11 @@ export default function App() {
   const authState = useAuthState()
   return (
     <AuthContext.Provider value={authState}>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </ToastProvider>
     </AuthContext.Provider>
   )
 }

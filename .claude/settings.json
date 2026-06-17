@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"D:\\DEV\\intelliJ\\workspace\\nook-web\" && npx tsc -p tsconfig.app.json --noEmit 2>&1 | head -20"
+          }
+        ]
+      }
+    ]
+  }
+}

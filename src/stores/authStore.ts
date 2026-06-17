@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext } from 'react'
-import type { UserProfile } from '../types'
-import { authApi } from '../api/auth'
+import type { UserProfile } from '@/types'
+import { authApi } from '@/api/auth'
 
 interface AuthState {
   user: UserProfile | null
@@ -12,26 +12,25 @@ interface AuthState {
   refreshUser: () => Promise<void>
 }
 
-// Context는 pages/App.tsx에서 Provider로 감싸 사용
 export const AuthContext = createContext<AuthState | null>(null)
 
 export function useAuthState(): AuthState {
   const [user, setUser] = useState<UserProfile | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  // 토큰 존재 여부로 초기 로딩 상태 결정 — effect 내 동기 setState 회피
+  const [isLoading, setIsLoading] = useState(() => !!localStorage.getItem('accessToken'))
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken')
-    if (token) {
-      authApi.getMe()
-        .then((res) => setUser(res.data.data!))
-        .catch(() => {
-          localStorage.removeItem('accessToken')
-          localStorage.removeItem('refreshToken')
-        })
-        .finally(() => setIsLoading(false))
-    } else {
-      setIsLoading(false)
-    }
+    if (!isLoading) return
+    authApi
+      .getMe()
+      .then((res) => setUser(res.data.data!))
+      .catch(() => {
+        localStorage.removeItem('accessToken')
+        localStorage.removeItem('refreshToken')
+      })
+      .finally(() => setIsLoading(false))
+    // isLoading은 의존성에서 제외 — 초기 마운트 1회만 실행
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const login = async (email: string, password: string) => {

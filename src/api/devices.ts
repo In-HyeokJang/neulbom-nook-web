@@ -1,12 +1,10 @@
 import client from './client'
-import type { Device, SensorDataPoint, DeviceSettings } from '../types'
+import type { Device, SensorDataPoint, DeviceSettings } from '@/types'
 
 export const devicesApi = {
-  list: () =>
-    client.get<{ success: boolean; data: Device[] }>('/devices'),
+  list: () => client.get<{ success: boolean; data: Device[] }>('/devices'),
 
-  get: (id: string) =>
-    client.get<{ success: boolean; data: Device }>(`/devices/${id}`),
+  get: (id: string) => client.get<{ success: boolean; data: Device }>(`/devices/${id}`),
 
   register: (name: string, zone?: string) =>
     client.post<{ success: boolean; data: Device }>('/devices', { name, zone }),
@@ -17,10 +15,9 @@ export const devicesApi = {
     client.post(`/devices/${id}/command`, { action, duration }),
 
   getSensorData: (id: string, from: string, to: string) =>
-    client.get<{ success: boolean; data: SensorDataPoint[] }>(
-      `/devices/${id}/sensor`,
-      { params: { from, to } },
-    ),
+    client.get<{ success: boolean; data: SensorDataPoint[] }>(`/devices/${id}/sensor`, {
+      params: { from, to },
+    }),
 
   getSettings: (id: string) =>
     client.get<{ success: boolean; data: DeviceSettings }>(`/devices/${id}/settings`),

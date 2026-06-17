@@ -5,16 +5,12 @@ const client = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
-// 요청 인터셉터: Authorization 헤더 자동 주입
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('accessToken')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
+  if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
-// 응답 인터셉터: 401 시 토큰 갱신 후 재시도
 client.interceptors.response.use(
   (res) => res,
   async (error) => {

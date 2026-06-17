@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuth } from '../../stores/authStore'
-import axios from 'axios'
+import { useAuth } from '@/stores/authStore'
+import { parseApiError } from '@/utils/apiError'
+import Input from '@/components/ui/Input'
+import Button from '@/components/ui/Button'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -19,72 +21,63 @@ export default function LoginPage() {
       await login(email, password)
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        const code = err.response?.data?.error?.code
-        if (code === 'RATE_LIMIT_EXCEEDED') {
-          setError('로그인 시도가 너무 많습니다. 15분 후 다시 시도해주세요.')
-        } else if (code === 'INVALID_CREDENTIALS') {
-          setError('이메일 또는 비밀번호가 올바르지 않습니다.')
-        } else {
-          setError('로그인 중 오류가 발생했습니다.')
-        }
-      }
+      setError(parseApiError(err))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#0B1510] flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4">
       <div className="w-full max-w-sm">
+        {/* 로고 */}
         <div className="text-center mb-8">
-          <div className="text-5xl mb-3 drop-shadow-[0_0_24px_rgba(74,222,128,0.35)]">🌱</div>
-          <h1 className="text-2xl font-black text-[#4ADE80]">Nook</h1>
-          <p className="text-sm text-[#8BA895] mt-1">스마트팜 관리 서비스</p>
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-green-100 rounded-2xl mb-3 text-2xl">
+            🌱
+          </div>
+          <h1 className="text-xl font-semibold text-slate-900">Nook에 로그인</h1>
+          <p className="text-sm text-slate-500 mt-1">스마트팜 관리 서비스</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-[#121E17] border border-[#243B2E] rounded-2xl p-6 flex flex-col gap-4">
-          <div>
-            <label className="text-xs font-semibold text-[#8BA895] mb-1.5 block">이메일</label>
-            <input
+        {/* 폼 */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Input
+              id="email"
+              label="이메일"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full bg-[#1A2B21] border border-[#243B2E] rounded-lg px-3 py-2.5 text-sm text-[#E2EBE4] focus:outline-none focus:border-[#4ADE80] transition-colors"
               placeholder="user@example.com"
+              required
+              autoComplete="email"
             />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-[#8BA895] mb-1.5 block">비밀번호</label>
-            <input
+            <Input
+              id="password"
+              label="비밀번호"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full bg-[#1A2B21] border border-[#243B2E] rounded-lg px-3 py-2.5 text-sm text-[#E2EBE4] focus:outline-none focus:border-[#4ADE80] transition-colors"
               placeholder="••••••••"
+              required
+              autoComplete="current-password"
             />
-          </div>
 
-          {error && (
-            <p className="text-xs text-[#F87171] bg-[#F87171]/10 border border-[#F87171]/20 rounded-lg px-3 py-2">
-              {error}
-            </p>
-          )}
+            {error && (
+              <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-600">
+                {error}
+              </div>
+            )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#4ADE80] hover:bg-[#22C55E] text-[#0B1510] font-bold rounded-lg py-2.5 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? '로그인 중...' : '로그인'}
-          </button>
-        </form>
+            <Button type="submit" loading={loading} className="w-full mt-1" size="lg">
+              로그인
+            </Button>
+          </form>
+        </div>
 
-        <p className="text-center text-sm text-[#8BA895] mt-4">
+        <p className="text-center text-sm text-slate-500 mt-4">
           계정이 없으신가요?{' '}
-          <Link to="/signup" className="text-[#4ADE80] hover:underline">
+          <Link to="/signup" className="text-blue-600 hover:underline font-medium">
             회원가입
           </Link>
         </p>

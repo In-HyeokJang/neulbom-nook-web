@@ -1,9 +1,13 @@
 import client from './client'
-import type { AuthTokens, UserProfile } from '../types'
+import type { AuthTokens, UserProfile } from '@/types'
 
 export const authApi = {
   signup: (email: string, password: string, nickname?: string) =>
-    client.post<{ success: boolean; data: AuthTokens }>('/auth/signup', { email, password, nickname }),
+    client.post<{ success: boolean; data: AuthTokens }>('/auth/signup', {
+      email,
+      password,
+      nickname,
+    }),
 
   login: (email: string, password: string) =>
     client.post<{ success: boolean; data: AuthTokens }>('/auth/login', { email, password }),

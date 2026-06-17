@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { devicesApi } from '../../api/devices'
+import { devicesApi } from '@/api/devices'
+import { parseApiError } from '@/utils/apiError'
+import { Card, CardBody } from '@/components/ui/Card'
+import Input from '@/components/ui/Input'
+import Button from '@/components/ui/Button'
 
 export default function RegisterDevicePage() {
   const navigate = useNavigate()
@@ -18,8 +22,8 @@ export default function RegisterDevicePage() {
       const res = await devicesApi.register(name, zone || undefined)
       const device = res.data.data!
       setResult({ deviceKey: device.deviceKey, name: device.name })
-    } catch {
-      setError('기기 등록에 실패했습니다. 다시 시도해주세요.')
+    } catch (err) {
+      setError(parseApiError(err, '기기 등록에 실패했습니다.'))
     } finally {
       setLoading(false)
     }
@@ -28,73 +32,76 @@ export default function RegisterDevicePage() {
   if (result) {
     return (
       <div className="flex flex-col gap-5">
-        <h2 className="text-xl font-black text-white">기기 등록 완료 🎉</h2>
-        <div className="bg-[#121E17] border border-[#4ADE80]/30 rounded-xl p-5">
-          <p className="text-sm text-[#8BA895] mb-2">
-            <strong className="text-white">{result.name}</strong> 이(가) 등록됐습니다.
-            아래 Device Key를 ESP32 펌웨어에 저장하세요.
-          </p>
-          <div className="bg-[#0B1510] border border-[#243B2E] rounded-lg p-3 mb-3">
-            <p className="text-xs text-[#8BA895] mb-1">Device Key</p>
-            <p className="font-mono text-[#4ADE80] text-sm break-all">{result.deviceKey}</p>
-          </div>
-          <p className="text-xs text-[#F87171]">
-            ⚠️ 이 화면에서만 전체 키가 표시됩니다. 반드시 복사해두세요.
-          </p>
-        </div>
-        <button
-          onClick={() => navigate('/devices')}
-          className="w-full bg-[#4ADE80] text-[#0B1510] font-bold rounded-lg py-2.5 text-sm"
-        >
-          기기 목록으로
-        </button>
+        <h1 className="text-lg font-semibold text-slate-900">기기 등록 완료</h1>
+        <Card accent="success">
+          <CardBody>
+            <p className="text-sm text-slate-600 mb-3">
+              <span className="font-semibold text-slate-900">{result.name}</span>이(가)
+              등록됐습니다. 아래 Device Key를 ESP32 펌웨어에 저장하세요.
+            </p>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3">
+              <p className="text-xs font-medium text-slate-500 mb-2">Device Key</p>
+              <p className="font-mono text-sm text-slate-900 break-all select-all">
+                {result.deviceKey}
+              </p>
+            </div>
+            <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-700 mb-4">
+              ⚠️ 이 화면에서만 전체 키가 표시됩니다. 반드시 복사 후 저장해두세요.
+            </div>
+            <Button onClick={() => navigate('/devices')} className="w-full">
+              기기 목록으로
+            </Button>
+          </CardBody>
+        </Card>
       </div>
     )
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-xl font-black text-white">기기 등록</h2>
-
-      <form onSubmit={handleSubmit} className="bg-[#121E17] border border-[#243B2E] rounded-2xl p-5 flex flex-col gap-4">
-        <div>
-          <label className="text-xs font-semibold text-[#8BA895] mb-1.5 block">기기 이름</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={100}
-            className="w-full bg-[#1A2B21] border border-[#243B2E] rounded-lg px-3 py-2.5 text-sm text-[#E2EBE4] focus:outline-none focus:border-[#4ADE80] transition-colors"
-            placeholder="베란다 기기"
-          />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-[#8BA895] mb-1.5 block">설치 구역 (선택)</label>
-          <input
-            type="text"
-            value={zone}
-            onChange={(e) => setZone(e.target.value)}
-            maxLength={50}
-            className="w-full bg-[#1A2B21] border border-[#243B2E] rounded-lg px-3 py-2.5 text-sm text-[#E2EBE4] focus:outline-none focus:border-[#4ADE80] transition-colors"
-            placeholder="베란다1, 거실 등"
-          />
-        </div>
-
-        {error && (
-          <p className="text-xs text-[#F87171] bg-[#F87171]/10 border border-[#F87171]/20 rounded-lg px-3 py-2">
-            {error}
-          </p>
-        )}
-
+      <div className="flex items-center gap-3">
         <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-[#4ADE80] hover:bg-[#22C55E] text-[#0B1510] font-bold rounded-lg py-2.5 text-sm transition-colors disabled:opacity-50"
+          onClick={() => navigate(-1)}
+          className="text-slate-400 hover:text-slate-700 text-lg leading-none"
         >
-          {loading ? '등록 중...' : '기기 등록'}
+          ←
         </button>
-      </form>
+        <h1 className="text-lg font-semibold text-slate-900">기기 등록</h1>
+      </div>
+
+      <Card>
+        <CardBody>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Input
+              id="name"
+              label="기기 이름"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              maxLength={100}
+              placeholder="베란다 기기"
+            />
+            <Input
+              id="zone"
+              label="설치 구역"
+              value={zone}
+              onChange={(e) => setZone(e.target.value)}
+              maxLength={50}
+              placeholder="베란다1, 거실 등 (선택)"
+            />
+
+            {error && (
+              <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-600">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" loading={loading} className="w-full" size="lg">
+              기기 등록
+            </Button>
+          </form>
+        </CardBody>
+      </Card>
     </div>
   )
 }
