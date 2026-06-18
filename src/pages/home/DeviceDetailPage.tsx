@@ -295,7 +295,10 @@ export default function DeviceDetailPage() {
             />
             <Tooltip
               labelFormatter={(v) => formatTime(String(v))}
-              formatter={(v: number) => [`${v.toFixed(1)}${metric.unit}`, metric.label]}
+              formatter={(v) => [
+                typeof v === 'number' ? `${v.toFixed(1)}${metric.unit}` : '—',
+                metric.label,
+              ]}
               contentStyle={{ fontSize: '12px', borderRadius: '8px', border: '1px solid #E5E7EB' }}
             />
             <Area
