@@ -2,9 +2,7 @@ import { Component, type ReactNode, type ErrorInfo } from 'react'
 
 interface Props {
   children: ReactNode
-  fallback?: ReactNode
 }
-
 interface State {
   hasError: boolean
   error: Error | null
@@ -23,15 +21,37 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) return this.props.fallback
       return (
-        <div className="min-h-[200px] flex flex-col items-center justify-center text-center p-8">
-          <p className="text-4xl mb-3">⚠️</p>
-          <p className="text-slate-900 font-semibold mb-1">화면을 불러올 수 없습니다</p>
-          <p className="text-sm text-slate-500 mb-4">{this.state.error?.message}</p>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '200px',
+            padding: '32px 24px',
+            textAlign: 'center',
+          }}
+        >
+          <div style={{ fontSize: '32px', marginBottom: '12px' }}>⚠️</div>
+          <p style={{ fontSize: '15px', fontWeight: 600, color: '#111', marginBottom: '8px' }}>
+            화면을 불러올 수 없습니다
+          </p>
+          <p style={{ fontSize: '13px', color: '#999', marginBottom: '20px' }}>
+            {this.state.error?.message}
+          </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="text-sm text-blue-600 hover:underline"
+            style={{
+              background: '#22C55E',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '10px',
+              padding: '10px 20px',
+              fontSize: '14px',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
           >
             다시 시도
           </button>

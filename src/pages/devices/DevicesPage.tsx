@@ -1,34 +1,25 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { devicesApi } from '@/api/devices'
 import type { Device } from '@/types'
-import { Card, CardBody } from '@/components/ui/Card'
-import { StatusBadge } from '@/components/ui/StatusBadge'
 import { CardSkeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
-import Button from '@/components/ui/Button'
-import PageHeader from '@/components/ui/PageHeader'
 import EmptyState from '@/components/ui/EmptyState'
 import { formatDateTime } from '@/utils/date'
 
-/**
- * 기기 목록 페이지.
- * 모바일: 1열 카드 / 데스크톱: 2열 카드 그리드.
- * 오프라인 기기는 빨간 왼쪽 테두리로 구분.
- */
 export default function DevicesPage() {
   const { showToast } = useToast()
+  const navigate = useNavigate()
   const [devices, setDevices] = useState<Device[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     devicesApi
       .list()
-      .then((res) => setDevices(res.data.data ?? []))
+      .then((r) => setDevices(r.data.data ?? []))
       .finally(() => setLoading(false))
   }, [])
 
-  /** 기기 삭제 — confirm 후 API 호출, 로컬 상태 즉시 반영 */
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`'${name}' 기기를 삭제하시겠습니까?`)) return
     try {
@@ -41,98 +32,198 @@ export default function DevicesPage() {
   }
 
   return (
-    <div className="flex flex-col">
-      <PageHeader
-        title="기기 관리"
-        subtitle={`등록된 기기 ${devices.length}개`}
-        action={
-          <Link to="/devices/register">
-            <Button size="md">+ 기기 추가</Button>
-          </Link>
-        }
-      />
-
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          <CardSkeleton />
-          <CardSkeleton />
+    <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
+      {/* 헤더 */}
+      <div
+        style={{
+          padding: '56px 24px 12px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <div>
+          <div
+            style={{ fontSize: '20px', fontWeight: 800, color: '#111', letterSpacing: '-0.3px' }}
+          >
+            디바이스
+          </div>
+          <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
+            {devices.length}개 등록됨 · {devices.filter((d) => d.status === 'ONLINE').length} 온라인
+          </div>
         </div>
-      ) : devices.length === 0 ? (
-        <Card>
-          <CardBody>
-            <EmptyState
-              icon="📟"
-              title="등록된 기기가 없습니다"
-              description="기기 추가 버튼을 눌러 첫 번째 ESP32 기기를 등록하세요"
-              action={
-                <Link to="/devices/register">
-                  <Button size="lg">+ 기기 추가</Button>
-                </Link>
-              }
-            />
-          </CardBody>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {devices.map((device) => (
-            <div
-              key={device.id}
-              className={`rounded-2xl border-2 p-5 flex flex-col gap-4 ${
-                device.status === 'OFFLINE'
-                  ? 'bg-red-50 border-red-200'
-                  : 'bg-white border-green-100 shadow-[0_2px_8px_rgba(22,163,74,0.07)]'
-              }`}
-            >
-              {/* 기기 이름 + 상태 */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2.5 flex-wrap mb-1">
-                    <p className="text-xl font-bold text-gray-900 truncate">{device.name}</p>
-                    <StatusBadge status={device.status} />
-                  </div>
-                  {device.zone && (
-                    <p className="text-base text-gray-500">
-                      <span className="font-medium">위치:</span> {device.zone}
-                    </p>
-                  )}
-                </div>
-              </div>
+        <button
+          onClick={() => navigate('/devices/register')}
+          style={{
+            background: '#22C55E',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '12px',
+            padding: '9px 16px',
+            fontSize: '13px',
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          + 추가
+        </button>
+      </div>
 
-              {/* 기기 키 + 마지막 접속 */}
-              <div>
-                <p className="text-sm text-gray-300 font-mono mb-1">
-                  {device.deviceKey.slice(0, 12)}•••
-                </p>
-                {device.lastSeenAt && (
-                  <p className="text-sm text-gray-400">
-                    마지막 접속: {formatDateTime(device.lastSeenAt)}
-                  </p>
-                )}
-                {device.status === 'OFFLINE' && (
-                  <p className="text-sm text-red-500 font-medium mt-1">⚠️ 오프라인</p>
-                )}
-              </div>
-
-              {/* 액션 버튼 */}
-              <div className="flex gap-2 pt-1 border-t border-green-50">
-                <Link to={`/devices/${device.id}/settings`} className="flex-1">
-                  <Button variant="secondary" size="sm" className="w-full">
-                    ⚙️ 설정
-                  </Button>
-                </Link>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleDelete(device.id, device.name)}
-                  className="text-red-500 hover:bg-red-50 flex-1"
+      {/* 목록 */}
+      <div style={{ padding: '4px 16px 24px' }}>
+        {loading ? (
+          <CardSkeleton />
+        ) : devices.length === 0 ? (
+          <EmptyState
+            icon="📟"
+            title="등록된 기기가 없습니다"
+            description="기기 추가 버튼을 눌러 첫 번째 ESP32 기기를 등록하세요"
+          />
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {devices.map((device) => {
+              const isOffline = device.status === 'OFFLINE'
+              return (
+                <div
+                  key={device.id}
+                  style={{
+                    background: '#fff',
+                    borderRadius: '16px',
+                    border: `1.5px solid ${isOffline ? '#FEE2E2' : '#E5E7EB'}`,
+                    padding: '16px',
+                  }}
                 >
-                  삭제
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                  {/* 기기 이름 + 상태 */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      marginBottom: '10px',
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: '15px',
+                          fontWeight: 700,
+                          color: '#111',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {device.name}
+                      </div>
+                      {device.zone && (
+                        <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
+                          {device.zone}
+                        </div>
+                      )}
+                    </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 8px',
+                        background: isOffline ? '#FEE2E2' : '#DCFCE7',
+                        borderRadius: '10px',
+                        flexShrink: 0,
+                        marginLeft: '8px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: '5px',
+                          height: '5px',
+                          borderRadius: '50%',
+                          background: isOffline ? '#EF4444' : '#22C55E',
+                          display: 'inline-block',
+                        }}
+                      />
+                      <span
+                        style={{
+                          fontSize: '10px',
+                          fontWeight: 600,
+                          color: isOffline ? '#DC2626' : '#16A34A',
+                        }}
+                      >
+                        {isOffline ? '오프라인' : '온라인'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Device Key + 마지막 접속 */}
+                  <div style={{ marginBottom: '12px' }}>
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        color: '#bbb',
+                        fontFamily: 'monospace',
+                        marginBottom: '2px',
+                      }}
+                    >
+                      {device.deviceKey.slice(0, 12)}•••
+                    </div>
+                    {device.lastSeenAt && (
+                      <div style={{ fontSize: '11px', color: '#999' }}>
+                        마지막 접속: {formatDateTime(device.lastSeenAt)}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 액션 버튼 */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '8px',
+                      borderTop: '1px solid #F3F4F6',
+                      paddingTop: '12px',
+                    }}
+                  >
+                    <button
+                      onClick={() => navigate(`/devices/${device.id}/settings`)}
+                      style={{
+                        flex: 1,
+                        background: '#F3F4F6',
+                        color: '#444',
+                        border: 'none',
+                        borderRadius: '10px',
+                        padding: '9px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                      }}
+                    >
+                      ⚙️ 설정
+                    </button>
+                    <button
+                      onClick={() => handleDelete(device.id, device.name)}
+                      style={{
+                        flex: 1,
+                        background: '#FEF2F2',
+                        color: '#DC2626',
+                        border: 'none',
+                        borderRadius: '10px',
+                        padding: '9px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                      }}
+                    >
+                      삭제
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
