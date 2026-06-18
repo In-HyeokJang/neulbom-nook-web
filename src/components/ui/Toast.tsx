@@ -1,55 +1,78 @@
-import { createContext, useCallback, useContext, useState } from 'react'
+import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
 
-type ToastType = 'success' | 'error' | 'warning' | 'info'
+type ToastType = 'success' | 'error' | 'info'
 
-interface ToastItem {
+interface Toast {
   id: number
   message: string
   type: ToastType
 }
 
-interface ToastContextValue {
+interface ToastCtx {
   showToast: (message: string, type?: ToastType) => void
 }
 
-const ToastContext = createContext<ToastContextValue | null>(null)
+const ToastContext = createContext<ToastCtx | null>(null)
 
-const typeStyle: Record<ToastType, string> = {
-  success: 'bg-white border-l-4 border-l-green-500 text-slate-800',
-  error: 'bg-white border-l-4 border-l-red-500 text-slate-800',
-  warning: 'bg-white border-l-4 border-l-amber-500 text-slate-800',
-  info: 'bg-white border-l-4 border-l-blue-500 text-slate-800',
-}
+let _id = 0
 
-const typeIcon: Record<ToastType, string> = {
-  success: '✅',
-  error: '❌',
-  warning: '⚠️',
-  info: 'ℹ️',
-}
-
-let nextId = 0
-
-export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [toasts, setToasts] = useState<ToastItem[]>([])
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<Toast[]>([])
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
-    const id = ++nextId
+    const id = ++_id
     setToasts((prev) => [...prev, { id, message, type }])
-    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 3500)
+    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 3000)
   }, [])
+
+  const dismiss = (id: number) => setToasts((prev) => prev.filter((t) => t.id !== id))
+
+  const bgColor: Record<ToastType, string> = {
+    success: '#22C55E',
+    error: '#EF4444',
+    info: '#1C1C1E',
+  }
 
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-20 left-1/2 -translate-x-1/2 flex flex-col gap-2 z-50 w-full max-w-sm px-4 pointer-events-none">
-        {toasts.map((toast) => (
+      <div
+        style={{
+          position: 'fixed',
+          bottom: '88px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 9999,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          width: '100%',
+          maxWidth: '390px',
+          padding: '0 16px',
+          pointerEvents: 'none',
+        }}
+      >
+        {toasts.map((t) => (
           <div
-            key={toast.id}
-            className={`flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-200 shadow-lg text-sm pointer-events-auto ${typeStyle[toast.type]}`}
+            key={t.id}
+            onClick={() => dismiss(t.id)}
+            style={{
+              background: bgColor[t.type],
+              color: '#fff',
+              borderRadius: '12px',
+              padding: '12px 16px',
+              fontSize: '14px',
+              fontWeight: 500,
+              boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+              pointerEvents: 'auto',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
           >
-            <span>{typeIcon[toast.type]}</span>
-            <span>{toast.message}</span>
+            <span style={{ flex: 1 }}>{t.message}</span>
+            <span style={{ opacity: 0.7, fontSize: '12px' }}>✕</span>
           </div>
         ))}
       </div>
@@ -58,7 +81,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useToast(): ToastContextValue {
+export function useToast(): ToastCtx {
   const ctx = useContext(ToastContext)
   if (!ctx) throw new Error('useToast must be used within ToastProvider')
   return ctx

@@ -2,17 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { devicesApi } from '@/api/devices'
 import { useToast } from '@/components/ui/Toast'
-import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card'
-import { CardSkeleton } from '@/components/ui/Skeleton'
-import Input from '@/components/ui/Input'
-import Button from '@/components/ui/Button'
-import PageHeader from '@/components/ui/PageHeader'
+import { SensorCardSkeleton } from '@/components/ui/Skeleton'
 
-/**
- * 기기 설정 페이지.
- * 기기의 작물 종류·급수 간격·급수 지속 시간·자동 급수 ON/OFF를 설정한다.
- * 자동 급수를 ON으로 설정하면 서버 스케줄러가 주기적으로 물주기 명령을 전송한다.
- */
 export default function DeviceSettingsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -22,7 +13,6 @@ export default function DeviceSettingsPage() {
   const [intervalMin, setIntervalMin] = useState(60)
   const [durationSec, setDurationSec] = useState(5)
   const [isActive, setIsActive] = useState(true)
-  // 알림 임계값 — 빈 문자열 = 비활성(null), 숫자 입력 = 활성
   const [tempMax, setTempMax] = useState('')
   const [tempMin, setTempMin] = useState('')
   const [soilMin, setSoilMin] = useState('')
@@ -30,7 +20,6 @@ export default function DeviceSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
-  /** 마운트 시 현재 기기 설정 조회 */
   useEffect(() => {
     if (!id) return
     devicesApi
@@ -42,7 +31,6 @@ export default function DeviceSettingsPage() {
           setIntervalMin(s.waterIntervalMin)
           setDurationSec(s.waterDurationSec)
           setIsActive(s.isActive)
-          // null이면 빈 문자열(비활성 표시), 값 있으면 문자열 변환
           setTempMax(s.temperatureMax != null ? String(s.temperatureMax) : '')
           setTempMin(s.temperatureMin != null ? String(s.temperatureMin) : '')
           setSoilMin(s.soilMoistureMin != null ? String(s.soilMoistureMin) : '')
@@ -52,13 +40,11 @@ export default function DeviceSettingsPage() {
       .finally(() => setLoading(false))
   }, [id])
 
-  /** 설정 저장 후 토스트로 결과 안내 */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!id) return
     setSaving(true)
     try {
-      // 빈 문자열 → null, 숫자 문자열 → number 변환
       const toNum = (v: string) => (v.trim() === '' ? null : Number(v))
       await devicesApi.saveSettings(id, {
         cropType,
@@ -78,217 +64,303 @@ export default function DeviceSettingsPage() {
     }
   }
 
-  if (loading)
+  const inputStyle = {
+    width: '100%',
+    background: '#F8F9FA',
+    border: '1.5px solid #E5E7EB',
+    borderRadius: '10px',
+    padding: '12px 14px',
+    fontSize: '14px',
+    color: '#111',
+    fontFamily: 'inherit',
+    outline: 'none',
+    boxSizing: 'border-box' as const,
+  }
+
+  if (loading) {
     return (
-      <div className="max-w-3xl">
-        <CardSkeleton />
+      <div style={{ padding: '56px 16px 24px' }}>
+        <SensorCardSkeleton />
       </div>
     )
+  }
 
   return (
-    <div className="flex flex-col gap-5 max-w-3xl">
-      {/* 뒤로가기 + 헤더 */}
-      <div className="flex items-center gap-3">
+    <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
+      {/* 헤더 */}
+      <div style={{ padding: '56px 24px 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <button
           onClick={() => navigate(-1)}
-          className="w-10 h-10 flex items-center justify-center rounded-xl text-gray-400 hover:text-gray-700 hover:bg-green-50 transition-colors text-lg"
-          aria-label="뒤로가기"
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: '4px',
+            color: '#666',
+          }}
         >
-          ←
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
         </button>
-        <PageHeader title="기기 설정" subtitle="작물 종류와 자동 급수 스케줄을 설정하세요" />
+        <div>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#111' }}>기기 설정</div>
+          <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
+            작물 종류와 급수 스케줄을 설정하세요
+          </div>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>🌿 작물 정보</CardTitle>
-          </CardHeader>
-          <CardBody className="flex flex-col gap-6">
-            <Input
-              id="cropType"
-              label="작물 종류"
+      <form
+        onSubmit={handleSubmit}
+        style={{ padding: '8px 16px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+      >
+        {/* 작물 정보 */}
+        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
+          <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '14px' }}>
+            🌿 작물 정보
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>작물 종류</label>
+            <input
               value={cropType}
               onChange={(e) => setCropType(e.target.value)}
               required
               maxLength={50}
               placeholder="상추, 바질, 토마토 등"
-              hint="재배 중인 작물을 입력하면 적합한 환경 기준을 제공합니다"
+              style={inputStyle}
             />
-          </CardBody>
+          </div>
+        </div>
 
-          <CardHeader>
-            <CardTitle>💧 자동 급수 설정</CardTitle>
-          </CardHeader>
-          <CardBody className="flex flex-col gap-6">
-            {/* 급수 간격 슬라이더 */}
-            <div className="flex flex-col gap-3">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-semibold text-gray-700">급수 간격</label>
-                <span className="text-lg font-bold text-green-700">{intervalMin}분</span>
-              </div>
-              <input
-                type="range"
-                min={10}
-                max={480}
-                step={10}
-                value={intervalMin}
-                onChange={(e) => setIntervalMin(Number(e.target.value))}
-                className="w-full h-2 bg-green-100 rounded-full appearance-none cursor-pointer accent-green-600"
-                aria-label="급수 간격 슬라이더"
-              />
-              <div className="flex justify-between text-sm text-gray-400">
-                <span>10분</span>
-                <span>8시간</span>
-              </div>
-            </div>
+        {/* 급수 설정 */}
+        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
+          <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '16px' }}>
+            💧 자동 급수 설정
+          </div>
 
-            {/* 급수 지속 시간 슬라이더 */}
-            <div className="flex flex-col gap-3">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-semibold text-gray-700">급수 지속 시간</label>
-                <span className="text-lg font-bold text-green-700">{durationSec}초</span>
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={60}
-                step={1}
-                value={durationSec}
-                onChange={(e) => setDurationSec(Number(e.target.value))}
-                className="w-full h-2 bg-green-100 rounded-full appearance-none cursor-pointer accent-green-600"
-                aria-label="급수 지속 시간 슬라이더"
-              />
-              <div className="flex justify-between text-sm text-gray-400">
-                <span>1초</span>
-                <span>60초</span>
-              </div>
-            </div>
-
-            {/* 자동 급수 ON/OFF 토글 */}
-            <div className="flex items-center justify-between py-4 border-t border-green-100">
-              <div>
-                <p className="text-base font-semibold text-gray-900">자동 급수</p>
-                <p className="text-sm text-gray-500 mt-0.5">스케줄에 따라 자동으로 물을 줍니다</p>
-              </div>
-              {/*
-                토글: w-12(48px) 컨테이너, thumb w-5(20px)
-                활성 시 translate-x-6(24px) 이동
-              */}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isActive}
-                onClick={() => setIsActive((v) => !v)}
-                className={`relative w-12 h-6 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 ${
-                  isActive ? 'bg-green-600' : 'bg-gray-300'
-                }`}
+          {/* 급수 간격 슬라이더 */}
+          <div style={{ marginBottom: '20px' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '8px',
+              }}
+            >
+              <span style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>급수 간격</span>
+              <span
+                style={{
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  color: '#22C55E',
+                  fontFeatureSettings: "'tnum'",
+                }}
               >
-                <span
-                  className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${
-                    isActive ? 'translate-x-6' : 'translate-x-0'
-                  }`}
-                />
-              </button>
+                {intervalMin}분
+              </span>
             </div>
-          </CardBody>
-        </Card>
+            <input
+              type="range"
+              min={10}
+              max={480}
+              step={10}
+              value={intervalMin}
+              onChange={(e) => setIntervalMin(Number(e.target.value))}
+              style={{ width: '100%', accentColor: '#22C55E', cursor: 'pointer' }}
+            />
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '10px',
+                color: '#bbb',
+                marginTop: '4px',
+              }}
+            >
+              <span>10분</span>
+              <span>8시간</span>
+            </div>
+          </div>
 
-        {/* ── 알림 임계값 설정 ──
-            값을 입력하면 대시보드에서 해당 센서가 임계값 초과 시 ⚠️ 경고 표시.
-            비워두면 해당 항목 알림 비활성.
-        ── */}
-        <Card>
-          <CardHeader>
-            <CardTitle>🔔 알림 임계값</CardTitle>
-          </CardHeader>
-          <CardBody className="flex flex-col gap-5">
-            <p className="text-sm text-gray-500">
-              값을 입력하면 센서가 해당 범위를 벗어날 때 대시보드에 경고를 표시합니다.
-              <br />
-              비워두면 해당 항목은 알림을 보내지 않습니다.
-            </p>
+          {/* 급수 지속 시간 */}
+          <div style={{ marginBottom: '20px' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '8px',
+              }}
+            >
+              <span style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>
+                급수 지속 시간
+              </span>
+              <span
+                style={{
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  color: '#22C55E',
+                  fontFeatureSettings: "'tnum'",
+                }}
+              >
+                {durationSec}초
+              </span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={60}
+              step={1}
+              value={durationSec}
+              onChange={(e) => setDurationSec(Number(e.target.value))}
+              style={{ width: '100%', accentColor: '#22C55E', cursor: 'pointer' }}
+            />
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '10px',
+                color: '#bbb',
+                marginTop: '4px',
+              }}
+            >
+              <span>1초</span>
+              <span>60초</span>
+            </div>
+          </div>
 
-            {/* 2열 그리드 (모바일 1열 / 태블릿 이상 2열) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 온도 상한 */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700">
-                  온도 상한 <span className="text-gray-400 font-normal">(°C)</span>
-                </label>
-                <input
-                  type="number"
-                  value={tempMax}
-                  onChange={(e) => setTempMax(e.target.value)}
-                  placeholder="예: 35 (비우면 알림 없음)"
-                  min={0}
-                  max={60}
-                  step={0.5}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
-                />
-                <p className="text-xs text-gray-400">이 온도를 넘으면 ⚠️ 경고</p>
-              </div>
-
-              {/* 온도 하한 */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700">
-                  온도 하한 <span className="text-gray-400 font-normal">(°C)</span>
-                </label>
-                <input
-                  type="number"
-                  value={tempMin}
-                  onChange={(e) => setTempMin(e.target.value)}
-                  placeholder="예: 10 (비우면 알림 없음)"
-                  min={-10}
-                  max={40}
-                  step={0.5}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
-                />
-                <p className="text-xs text-gray-400">이 온도 아래면 ⚠️ 경고</p>
-              </div>
-
-              {/* 토양 수분 하한 */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700">
-                  토양 수분 하한 <span className="text-gray-400 font-normal">(%)</span>
-                </label>
-                <input
-                  type="number"
-                  value={soilMin}
-                  onChange={(e) => setSoilMin(e.target.value)}
-                  placeholder="예: 30 (비우면 알림 없음)"
-                  min={0}
-                  max={100}
-                  step={1}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
-                />
-                <p className="text-xs text-gray-400">수분이 이 값 아래면 ⚠️ 경고 (물주기 권장)</p>
-              </div>
-
-              {/* 습도 하한 */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700">
-                  습도 하한 <span className="text-gray-400 font-normal">(%)</span>
-                </label>
-                <input
-                  type="number"
-                  value={humidMin}
-                  onChange={(e) => setHumidMin(e.target.value)}
-                  placeholder="예: 40 (비우면 알림 없음)"
-                  min={0}
-                  max={100}
-                  step={1}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-colors"
-                />
-                <p className="text-xs text-gray-400">습도가 이 값 아래면 ⚠️ 경고</p>
+          {/* 자동 급수 토글 */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingTop: '16px',
+              borderTop: '1px solid #F3F4F6',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#111' }}>자동 급수</div>
+              <div style={{ fontSize: '11px', color: '#999', marginTop: '2px' }}>
+                스케줄에 따라 자동으로 물을 줍니다
               </div>
             </div>
-          </CardBody>
-        </Card>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isActive}
+              onClick={() => setIsActive((v) => !v)}
+              style={{
+                position: 'relative',
+                width: '48px',
+                height: '26px',
+                background: isActive ? '#22C55E' : '#D1D5DB',
+                borderRadius: '13px',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'background 0.2s',
+                flexShrink: 0,
+              }}
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  top: '3px',
+                  left: isActive ? '25px' : '3px',
+                  width: '20px',
+                  height: '20px',
+                  background: '#fff',
+                  borderRadius: '50%',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                  transition: 'left 0.2s',
+                  display: 'block',
+                }}
+              />
+            </button>
+          </div>
+        </div>
 
-        <Button type="submit" loading={saving} className="w-full" size="lg">
-          설정 저장
-        </Button>
+        {/* 알림 임계값 */}
+        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
+          <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '4px' }}>
+            🔔 알림 임계값
+          </div>
+          <div style={{ fontSize: '11px', color: '#999', marginBottom: '14px' }}>
+            값을 입력하면 센서가 해당 범위를 벗어날 때 알림 탭에 경고를 표시합니다
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            {[
+              {
+                label: '온도 상한 (°C)',
+                value: tempMax,
+                setter: setTempMax,
+                placeholder: '예: 35',
+                note: '초과 시 경고',
+              },
+              {
+                label: '온도 하한 (°C)',
+                value: tempMin,
+                setter: setTempMin,
+                placeholder: '예: 10',
+                note: '미만 시 경고',
+              },
+              {
+                label: '토양수분 하한 (%)',
+                value: soilMin,
+                setter: setSoilMin,
+                placeholder: '예: 30',
+                note: '미만 시 경고',
+              },
+              {
+                label: '습도 하한 (%)',
+                value: humidMin,
+                setter: setHumidMin,
+                placeholder: '예: 40',
+                note: '미만 시 경고',
+              },
+            ].map(({ label, value, setter, placeholder, note }) => (
+              <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>{label}</label>
+                <input
+                  type="number"
+                  value={value}
+                  onChange={(e) => setter(e.target.value)}
+                  placeholder={placeholder}
+                  style={inputStyle}
+                />
+                <span style={{ fontSize: '9px', color: '#bbb' }}>{note} · 비워두면 비활성</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          style={{
+            width: '100%',
+            background: saving ? '#E5E7EB' : '#22C55E',
+            color: saving ? '#999' : '#fff',
+            border: 'none',
+            borderRadius: '14px',
+            padding: '16px',
+            fontSize: '15px',
+            fontWeight: 700,
+            cursor: saving ? 'not-allowed' : 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          {saving ? '저장 중...' : '설정 저장'}
+        </button>
       </form>
     </div>
   )

@@ -1,35 +1,36 @@
+import type { ReactNode } from 'react'
+
 interface AlertProps {
   variant?: 'error' | 'warning' | 'success' | 'info'
-  children: React.ReactNode
-  className?: string
+  children: ReactNode
 }
 
-/**
- * 인라인 알림 박스.
- * 폼 에러, 성공 메시지 등에 사용한다.
- */
-
-const variantStyle: Record<string, string> = {
-  error: 'bg-red-50 border border-red-200 text-red-700',
-  warning: 'bg-amber-50 border border-amber-200 text-amber-700',
-  success: 'bg-green-50 border border-green-200 text-green-700',
-  info: 'bg-blue-50 border border-blue-200 text-blue-700',
+const styles: Record<string, { bg: string; border: string; color: string; icon: string }> = {
+  error: { bg: '#FEF2F2', border: '#FECACA', color: '#991B1B', icon: '⚠️' },
+  warning: { bg: '#FFFBEB', border: '#FDE68A', color: '#92400E', icon: '⚠️' },
+  success: { bg: '#F0FDF4', border: '#BBF7D0', color: '#166534', icon: '✓' },
+  info: { bg: '#EFF6FF', border: '#BFDBFE', color: '#1E40AF', icon: 'ℹ' },
 }
 
-const variantIcon: Record<string, string> = {
-  error: '❌',
-  warning: '⚠️',
-  success: '✅',
-  info: 'ℹ️',
-}
-
-export default function Alert({ variant = 'info', children, className = '' }: AlertProps) {
+export default function Alert({ variant = 'info', children }: AlertProps) {
+  const s = styles[variant]
   return (
     <div
-      className={`flex items-start gap-3 rounded-xl px-4 py-3 text-sm ${variantStyle[variant]} ${className}`}
+      style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: '10px',
+        background: s.bg,
+        border: `1px solid ${s.border}`,
+        borderRadius: '12px',
+        padding: '12px 14px',
+        fontSize: '13px',
+        color: s.color,
+        lineHeight: 1.5,
+      }}
     >
-      <span className="flex-shrink-0 mt-px">{variantIcon[variant]}</span>
-      <span className="leading-relaxed">{children}</span>
+      <span style={{ flexShrink: 0, fontStyle: 'normal' }}>{s.icon}</span>
+      <span>{children}</span>
     </div>
   )
 }

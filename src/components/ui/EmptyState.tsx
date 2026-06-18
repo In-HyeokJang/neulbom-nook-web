@@ -1,23 +1,42 @@
+import type { ReactNode } from 'react'
+
 interface EmptyStateProps {
   icon?: string
   title: string
   description?: string
-  action?: React.ReactNode
+  action?: ReactNode
 }
 
-/**
- * 데이터가 없을 때 보여주는 빈 상태 컴포넌트.
- * 농부 사용자가 쉽게 다음 행동을 할 수 있도록 안내 문구와 액션 버튼을 크게 표시한다.
- */
 export default function EmptyState({ icon = '📭', title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-10 w-full">
-      <p className="text-5xl mb-4">{icon}</p>
-      <p className="text-lg font-semibold text-gray-700 mb-2">{title}</p>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        padding: '48px 24px',
+      }}
+    >
+      <div style={{ fontSize: '48px', marginBottom: '16px', lineHeight: 1 }}>{icon}</div>
+      <p style={{ fontSize: '16px', fontWeight: 700, color: '#111', marginBottom: '8px' }}>
+        {title}
+      </p>
       {description && (
-        <p className="text-base text-gray-400 mb-6 max-w-xs leading-relaxed">{description}</p>
+        <p
+          style={{
+            fontSize: '13px',
+            color: '#999',
+            lineHeight: 1.6,
+            maxWidth: '240px',
+            marginBottom: '24px',
+          }}
+        >
+          {description}
+        </p>
       )}
-      {action && <div className="flex justify-center">{action}</div>}
+      {action && <div>{action}</div>}
     </div>
   )
 }

@@ -1,5 +1,3 @@
-// ─── Auth ────────────────────────────────────────────────────────────────────
-
 export interface AuthTokens {
   accessToken: string
   refreshToken: string
@@ -13,8 +11,6 @@ export interface UserProfile {
   createdAt: string
 }
 
-// ─── Device ──────────────────────────────────────────────────────────────────
-
 export interface Device {
   id: string
   name: string
@@ -25,8 +21,6 @@ export interface Device {
   createdAt: string
 }
 
-// ─── Sensor ──────────────────────────────────────────────────────────────────
-
 export interface SensorDataPoint {
   time: string
   temperature: number | null
@@ -36,8 +30,6 @@ export interface SensorDataPoint {
   co2: number | null
 }
 
-// ─── Device Settings ─────────────────────────────────────────────────────────
-
 export interface DeviceSettings {
   id: string
   deviceId: string
@@ -45,15 +37,12 @@ export interface DeviceSettings {
   waterIntervalMin: number
   waterDurationSec: number
   isActive: boolean
-  // 알림 임계값 — null이면 해당 항목 알림 비활성
   temperatureMax: number | null
   temperatureMin: number | null
   soilMoistureMin: number | null
   humidityMin: number | null
   updatedAt: string
 }
-
-// ─── Subscription ────────────────────────────────────────────────────────────
 
 export interface Subscription {
   planType: 'FREE' | 'BASIC' | 'PRO'
@@ -62,13 +51,19 @@ export interface Subscription {
   expiredAt: string | null
 }
 
-// ─── API Response ────────────────────────────────────────────────────────────
+export type AlertType = 'OFFLINE' | 'TEMP_HIGH' | 'TEMP_LOW' | 'HUMIDITY_LOW' | 'SOIL_LOW'
+
+export interface DeviceAlert {
+  deviceId: string
+  deviceName: string
+  type: AlertType
+  message: string
+  value?: number
+  threshold?: number
+}
 
 export interface ApiResponse<T> {
   success: boolean
   data?: T
-  error?: {
-    code: string
-    message: string
-  }
+  error?: { code: string; message: string }
 }

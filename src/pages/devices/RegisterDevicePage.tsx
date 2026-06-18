@@ -2,29 +2,18 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { devicesApi } from '@/api/devices'
 import { parseApiError } from '@/utils/apiError'
-import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
-import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
-import PageHeader from '@/components/ui/PageHeader'
 
-/**
- * 기기 등록 페이지.
- * 기기 이름·구역 입력 → 서버에서 고유 Device Key 발급.
- * 등록 성공 시 결과 화면으로 전환 — Device Key는 이 화면에서만 전체 노출됨.
- */
 export default function RegisterDevicePage() {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [zone, setZone] = useState('')
-
-  /** null이면 입력 폼 / 값 있으면 등록 완료 결과 화면 */
   const [result, setResult] = useState<{ deviceKey: string; name: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  /** 기기 등록 폼 제출 */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
@@ -40,10 +29,6 @@ export default function RegisterDevicePage() {
     }
   }
 
-  /**
-   * Device Key 클립보드 복사.
-   * 복사 성공 시 2초간 "복사됨" 표시 후 원래로 복원.
-   */
   const handleCopy = async () => {
     if (!result) return
     await navigator.clipboard.writeText(result.deviceKey)
@@ -51,85 +36,178 @@ export default function RegisterDevicePage() {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  // ── 등록 완료 화면 ──────────────────────────────────────────────────
+  /* ── 등록 완료 화면 ── */
   if (result) {
     return (
-      <div className="flex flex-col gap-5 max-w-3xl">
-        <PageHeader
-          title="🎉 기기 등록 완료!"
-          subtitle="아래 Device Key를 ESP32 펌웨어에 저장하세요"
-        />
+      <div style={{ background: '#F8F9FA', minHeight: '100%', padding: '56px 24px 24px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+          <div style={{ fontSize: '48px', marginBottom: '12px' }}>🎉</div>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#111', marginBottom: '4px' }}>
+            등록 완료!
+          </div>
+          <div style={{ fontSize: '13px', color: '#999' }}>
+            아래 Device Key를 ESP32 펌웨어에 저장하세요
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-xl">
-                📟
-              </div>
-              <div>
-                <CardTitle>{result.name}</CardTitle>
-                <p className="text-sm text-green-600 font-medium mt-0.5">등록 완료</p>
-              </div>
-            </div>
-          </CardHeader>
-          <CardBody className="flex flex-col gap-4">
-            {/* Device Key 표시 박스 */}
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-              <div className="flex items-center justify-between mb-3">
-                <p className="text-sm font-semibold text-green-800 uppercase tracking-wide">
-                  Device Key
-                </p>
-                <button
-                  onClick={handleCopy}
-                  className={`text-sm font-semibold px-3 py-1.5 rounded-lg transition-colors min-h-[36px] border ${
-                    copied
-                      ? 'bg-green-600 text-white border-green-600'
-                      : 'bg-white text-green-700 border-green-300 hover:bg-green-100'
-                  }`}
-                >
-                  {copied ? '✓ 복사됨' : '복사하기'}
-                </button>
-              </div>
-              {/* select-all: 더블클릭으로 전체 선택 */}
-              <p className="font-mono text-sm text-gray-900 break-all select-all leading-relaxed bg-white rounded-lg px-3 py-2 border border-green-100">
-                {result.deviceKey}
-              </p>
-            </div>
+        <div
+          style={{
+            background: '#fff',
+            borderRadius: '16px',
+            padding: '20px',
+            marginBottom: '16px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '12px',
+            }}
+          >
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#111' }}>Device Key</div>
+            <button
+              onClick={handleCopy}
+              style={{
+                padding: '6px 12px',
+                background: copied ? '#22C55E' : '#F3F4F6',
+                color: copied ? '#fff' : '#444',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              {copied ? '✓ 복사됨' : '복사하기'}
+            </button>
+          </div>
+          <div
+            style={{
+              background: '#F8F9FA',
+              border: '1px solid #E5E7EB',
+              borderRadius: '10px',
+              padding: '12px',
+              fontFamily: 'monospace',
+              fontSize: '13px',
+              color: '#111',
+              wordBreak: 'break-all',
+              lineHeight: 1.6,
+            }}
+          >
+            {result.deviceKey}
+          </div>
+        </div>
 
-            <Alert variant="warning">
-              이 화면에서만 전체 키가 표시됩니다. 반드시 복사 후 저장해두세요.
-            </Alert>
+        <Alert variant="warning">
+          이 화면에서만 전체 키가 표시됩니다. 반드시 복사 후 저장해두세요.
+        </Alert>
 
-            <Button onClick={() => navigate('/devices')} className="w-full" size="lg">
-              기기 목록으로
-            </Button>
-          </CardBody>
-        </Card>
+        <div style={{ height: '12px' }} />
+
+        <div
+          style={{
+            background: '#F0FDF4',
+            border: '1px solid #BBF7D0',
+            borderRadius: '14px',
+            padding: '16px',
+            marginBottom: '20px',
+          }}
+        >
+          <div style={{ fontSize: '13px', fontWeight: 700, color: '#15803D', marginBottom: '8px' }}>
+            📋 다음 순서
+          </div>
+          <ol
+            style={{
+              listStyle: 'decimal',
+              paddingLeft: '18px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            {[
+              'Device Key를 복사합니다',
+              'ESP32 펌웨어 코드에 붙여넣습니다',
+              '기기를 켜면 자동으로 연결됩니다',
+            ].map((step) => (
+              <li key={step} style={{ fontSize: '12px', color: '#16A34A' }}>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <button
+          onClick={() => navigate('/devices')}
+          style={{
+            width: '100%',
+            background: '#22C55E',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '14px',
+            padding: '16px',
+            fontSize: '15px',
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          기기 목록으로
+        </button>
       </div>
     )
   }
 
-  // ── 기기 등록 입력 폼 ────────────────────────────────────────────────
+  /* ── 입력 폼 ── */
   return (
-    <div className="flex flex-col gap-5 max-w-3xl">
-      {/* 뒤로가기 + 헤더 */}
-      <div className="flex items-center gap-3">
+    <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
+      {/* 헤더 */}
+      <div style={{ padding: '56px 24px 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <button
           onClick={() => navigate(-1)}
-          className="w-10 h-10 flex items-center justify-center rounded-xl text-gray-400 hover:text-gray-700 hover:bg-green-50 transition-colors text-lg"
-          aria-label="뒤로가기"
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: '4px',
+            color: '#666',
+          }}
         >
-          ←
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
         </button>
-        <PageHeader title="기기 등록" subtitle="ESP32 기기에 연결할 이름을 설정하세요" />
+        <div>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#111' }}>기기 등록</div>
+          <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
+            ESP32 기기에 연결할 이름을 설정하세요
+          </div>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>📟 기기 정보 입력</CardTitle>
-        </CardHeader>
-        <CardBody>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <div style={{ padding: '8px 16px 24px' }}>
+        <div
+          style={{
+            background: '#fff',
+            borderRadius: '16px',
+            padding: '20px',
+            marginBottom: '16px',
+          }}
+        >
+          <form
+            onSubmit={handleSubmit}
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+          >
             <Input
               id="name"
               label="기기 이름"
@@ -138,7 +216,6 @@ export default function RegisterDevicePage() {
               required
               maxLength={100}
               placeholder="베란다 기기, 거실 화분"
-              hint="쉽게 식별할 수 있는 이름을 입력하세요"
             />
             <Input
               id="zone"
@@ -147,26 +224,60 @@ export default function RegisterDevicePage() {
               onChange={(e) => setZone(e.target.value)}
               maxLength={50}
               placeholder="베란다, 거실, 온실 1구역"
-              hint="나중에도 변경 가능합니다"
             />
-
             {error && <Alert variant="error">{error}</Alert>}
-
-            <Button type="submit" loading={loading} className="w-full" size="lg">
-              기기 등록
-            </Button>
+            <button
+              type="submit"
+              disabled={loading}
+              style={{
+                width: '100%',
+                background: loading ? '#E5E7EB' : '#22C55E',
+                color: loading ? '#999' : '#fff',
+                border: 'none',
+                borderRadius: '14px',
+                padding: '16px',
+                fontSize: '15px',
+                fontWeight: 700,
+                cursor: loading ? 'not-allowed' : 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              {loading ? '등록 중...' : '기기 등록'}
+            </button>
           </form>
-        </CardBody>
-      </Card>
+        </div>
 
-      {/* 등록 순서 안내 */}
-      <div className="bg-green-50 border border-green-200 rounded-2xl p-5">
-        <p className="text-base font-semibold text-green-800 mb-3">📋 등록 후 순서</p>
-        <ol className="text-base text-green-700 space-y-2 list-decimal list-inside leading-relaxed">
-          <li>등록 완료 화면에서 Device Key를 복사합니다</li>
-          <li>ESP32 펌웨어 코드에 Device Key를 붙여넣습니다</li>
-          <li>기기를 켜면 자동으로 서버에 연결됩니다</li>
-        </ol>
+        <div
+          style={{
+            background: '#F0FDF4',
+            border: '1px solid #BBF7D0',
+            borderRadius: '14px',
+            padding: '16px',
+          }}
+        >
+          <div style={{ fontSize: '13px', fontWeight: 700, color: '#15803D', marginBottom: '8px' }}>
+            📋 등록 후 순서
+          </div>
+          <ol
+            style={{
+              listStyle: 'decimal',
+              paddingLeft: '18px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            {[
+              '등록 완료 화면에서 Device Key를 복사합니다',
+              'ESP32 펌웨어 코드에 Device Key를 붙여넣습니다',
+              '기기를 켜면 자동으로 서버에 연결됩니다',
+            ].map((step) => (
+              <li key={step} style={{ fontSize: '12px', color: '#16A34A' }}>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </div>
   )
