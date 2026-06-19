@@ -12,6 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "generate:icons": "node scripts/generate-icons.mjs",
+    "test:e2e": "playwright test",
     "prepare": "husky"
   },
   "lint-staged": {

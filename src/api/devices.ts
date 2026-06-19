@@ -1,5 +1,11 @@
 import client from './client'
-import type { Device, SensorDataPoint, DeviceSettings } from '@/types'
+import type {
+  Device,
+  SensorDataPoint,
+  SensorHistoryResponse,
+  DeviceSettings,
+  CropCycle,
+} from '@/types'
 
 export const devicesApi = {
   list: () => client.get<{ success: boolean; data: Device[] }>('/devices'),
@@ -23,9 +29,35 @@ export const devicesApi = {
   getLatestSensor: (id: string) =>
     client.get<{ success: boolean; data: SensorDataPoint | null }>(`/devices/${id}/sensor/latest`),
 
+  /** 차트 이력 조회 — 24h 이내: raw 원본, 초과: 1시간 집계 평균 */
+  getSensorHistory: (id: string, from: string, to: string) =>
+    client.get<{ success: boolean; data: SensorHistoryResponse }>(`/devices/${id}/sensor/history`, {
+      params: { from, to },
+    }),
+
   getSettings: (id: string) =>
     client.get<{ success: boolean; data: DeviceSettings }>(`/devices/${id}/settings`),
 
   saveSettings: (id: string, settings: Omit<DeviceSettings, 'id' | 'deviceId' | 'updatedAt'>) =>
     client.put<{ success: boolean; data: DeviceSettings }>(`/devices/${id}/settings`, settings),
+
+  /** 새 작물 재배 시작 — 기존 재배 중 작물은 자동 수확 처리 */
+  startCrop: (
+    id: string,
+    body: {
+      cropType: string
+      waterIntervalMin: number
+      waterDurationSec: number
+      isActive?: boolean
+      notes?: string
+    },
+  ) => client.post<{ success: boolean; data: CropCycle }>(`/devices/${id}/crops`, body),
+
+  /** 현재 재배 중인 작물 수확 처리 */
+  harvestCrop: (id: string) =>
+    client.patch<{ success: boolean; data: CropCycle }>(`/devices/${id}/crops/current/harvest`),
+
+  /** 작물 재배 이력 조회 (최신순) */
+  getCropHistory: (id: string) =>
+    client.get<{ success: boolean; data: CropCycle[] }>(`/devices/${id}/crops`),
 }

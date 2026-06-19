@@ -1,7 +1,12 @@
 import axios from 'axios'
 
+// Vercel 환경변수 VITE_API_BASE_URL 설정 시 직접 호출, 없으면 Vite 개발 프록시(/api/v1) 사용
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
+  ? `${import.meta.env.VITE_API_BASE_URL}/api/v1`
+  : '/api/v1'
+
 const client = axios.create({
-  baseURL: '/api/v1',
+  baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -20,7 +25,7 @@ client.interceptors.response.use(
       const refreshToken = localStorage.getItem('refreshToken')
       if (refreshToken) {
         try {
-          const { data } = await axios.post('/api/v1/auth/refresh', { refreshToken })
+          const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken })
           const { accessToken, refreshToken: newRefresh } = data.data
           localStorage.setItem('accessToken', accessToken)
           localStorage.setItem('refreshToken', newRefresh)

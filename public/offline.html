@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>오프라인 — Nook</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      body {
+        min-height: 100dvh;
+        background: #f8f9fa;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        text-align: center;
+      }
+      .icon {
+        font-size: 64px;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 800;
+        color: #111;
+      }
+      p {
+        font-size: 14px;
+        color: #999;
+        line-height: 1.6;
+      }
+      button {
+        margin-top: 8px;
+        padding: 14px 32px;
+        background: #22c55e;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="icon">🌱</div>
+    <h1>인터넷 연결이 끊겼어요</h1>
+    <p>네트워크 연결을 확인하고<br />다시 시도해 주세요</p>
+    <button onclick="location.reload()">다시 시도</button>
+  </body>
+</html>
