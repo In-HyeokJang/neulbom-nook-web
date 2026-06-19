@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthContext, useAuthState, useAuth } from '@/stores/authStore'
 import { ToastProvider } from '@/components/ui/Toast'
+import PWAInstallPrompt from '@/components/ui/PWAInstallPrompt'
 import AppLayout from '@/components/layout/AppLayout'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignupPage from '@/pages/auth/SignupPage'
@@ -11,6 +12,7 @@ import RegisterDevicePage from '@/pages/devices/RegisterDevicePage'
 import DeviceSettingsPage from '@/pages/devices/DeviceSettingsPage'
 import AlertsPage from '@/pages/alerts/AlertsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
+import NotFoundPage from '@/pages/NotFoundPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
@@ -55,7 +57,7 @@ function AppRoutes() {
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
-      <Route path="*" element={<Navigate to="/home" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }
@@ -67,6 +69,7 @@ export default function App() {
       <ToastProvider>
         <BrowserRouter>
           <AppRoutes />
+          <PWAInstallPrompt />
         </BrowserRouter>
       </ToastProvider>
     </AuthContext.Provider>
