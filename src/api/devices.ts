@@ -1,5 +1,11 @@
 import client from './client'
-import type { Device, SensorDataPoint, SensorHistoryResponse, DeviceSettings } from '@/types'
+import type {
+  Device,
+  SensorDataPoint,
+  SensorHistoryResponse,
+  DeviceSettings,
+  CropCycle,
+} from '@/types'
 
 export const devicesApi = {
   list: () => client.get<{ success: boolean; data: Device[] }>('/devices'),
@@ -34,4 +40,24 @@ export const devicesApi = {
 
   saveSettings: (id: string, settings: Omit<DeviceSettings, 'id' | 'deviceId' | 'updatedAt'>) =>
     client.put<{ success: boolean; data: DeviceSettings }>(`/devices/${id}/settings`, settings),
+
+  /** 새 작물 재배 시작 — 기존 재배 중 작물은 자동 수확 처리 */
+  startCrop: (
+    id: string,
+    body: {
+      cropType: string
+      waterIntervalMin: number
+      waterDurationSec: number
+      isActive?: boolean
+      notes?: string
+    },
+  ) => client.post<{ success: boolean; data: CropCycle }>(`/devices/${id}/crops`, body),
+
+  /** 현재 재배 중인 작물 수확 처리 */
+  harvestCrop: (id: string) =>
+    client.patch<{ success: boolean; data: CropCycle }>(`/devices/${id}/crops/current/harvest`),
+
+  /** 작물 재배 이력 조회 (최신순) */
+  getCropHistory: (id: string) =>
+    client.get<{ success: boolean; data: CropCycle[] }>(`/devices/${id}/crops`),
 }

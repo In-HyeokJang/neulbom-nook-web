@@ -56,6 +56,19 @@ export interface SensorHistoryResponse {
   data: SensorDataPoint[]
 }
 
+export interface CropCycle {
+  id: string
+  deviceId: string
+  cropType: string
+  startedAt: string
+  harvestedAt: string | null
+  waterIntervalMin: number
+  waterDurationSec: number
+  isActive: boolean
+  notes: string | null
+  isCurrentlyCultivating: boolean
+}
+
 export type AlertType = 'OFFLINE' | 'TEMP_HIGH' | 'TEMP_LOW' | 'HUMIDITY_LOW' | 'SOIL_LOW'
 
 export interface DeviceAlert {

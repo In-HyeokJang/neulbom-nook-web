@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { devicesApi } from '@/api/devices'
+import type { CropCycle } from '@/types'
 import { useToast } from '@/components/ui/Toast'
 import { SensorCardSkeleton } from '@/components/ui/Skeleton'
 
@@ -20,11 +21,18 @@ export default function DeviceSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
+  const [cropHistory, setCropHistory] = useState<CropCycle[]>([])
+  const [showCropForm, setShowCropForm] = useState(false)
+  const [newCropType, setNewCropType] = useState('')
+  const [newIntervalMin, setNewIntervalMin] = useState(60)
+  const [newDurationSec, setNewDurationSec] = useState(5)
+  const [cropSaving, setCropSaving] = useState(false)
+  const [harvesting, setHarvesting] = useState(false)
+
   useEffect(() => {
     if (!id) return
-    devicesApi
-      .getSettings(id)
-      .then((res) => {
+    Promise.allSettled([
+      devicesApi.getSettings(id).then((res) => {
         const s = res.data.data
         if (s) {
           setCropType(s.cropType)
@@ -36,9 +44,63 @@ export default function DeviceSettingsPage() {
           setSoilMin(s.soilMoistureMin != null ? String(s.soilMoistureMin) : '')
           setHumidMin(s.humidityMin != null ? String(s.humidityMin) : '')
         }
-      })
-      .finally(() => setLoading(false))
+      }),
+      devicesApi.getCropHistory(id).then((res) => {
+        setCropHistory(res.data.data ?? [])
+      }),
+    ]).finally(() => setLoading(false))
   }, [id])
+
+  const currentCrop = cropHistory.find((c) => c.isCurrentlyCultivating) ?? null
+
+  const handleStartCrop = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!id || !newCropType.trim()) return
+    setCropSaving(true)
+    try {
+      const res = await devicesApi.startCrop(id, {
+        cropType: newCropType.trim(),
+        waterIntervalMin: newIntervalMin,
+        waterDurationSec: newDurationSec,
+        isActive: true,
+      })
+      const updated = res.data.data
+      if (updated) {
+        setCropHistory((prev) => [
+          updated,
+          ...prev.map((c) =>
+            c.isCurrentlyCultivating
+              ? { ...c, isCurrentlyCultivating: false, harvestedAt: updated.startedAt }
+              : c,
+          ),
+        ])
+      }
+      setShowCropForm(false)
+      setNewCropType('')
+      showToast('🌱 새 작물 재배가 시작됐습니다.', 'success')
+    } catch {
+      showToast('작물 등록에 실패했습니다.', 'error')
+    } finally {
+      setCropSaving(false)
+    }
+  }
+
+  const handleHarvest = async () => {
+    if (!id || harvesting) return
+    setHarvesting(true)
+    try {
+      const res = await devicesApi.harvestCrop(id)
+      const harvested = res.data.data
+      if (harvested) {
+        setCropHistory((prev) => prev.map((c) => (c.id === harvested.id ? harvested : c)))
+      }
+      showToast('🌾 수확 완료!', 'success')
+    } catch {
+      showToast('수확 처리에 실패했습니다.', 'error')
+    } finally {
+      setHarvesting(false)
+    }
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -116,6 +178,259 @@ export default function DeviceSettingsPage() {
             작물 종류와 급수 스케줄을 설정하세요
           </div>
         </div>
+      </div>
+
+      {/* ── 재배 이력 섹션 ── */}
+      <div style={{ padding: '0 16px 4px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* 현재 작물 카드 */}
+        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '12px',
+            }}
+          >
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#111' }}>
+              🌱 현재 재배 중인 작물
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCropForm((v) => !v)}
+              style={{
+                padding: '5px 12px',
+                background: '#22C55E',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '11px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              + 새 작물
+            </button>
+          </div>
+
+          {currentCrop ? (
+            <div
+              style={{
+                background: '#F0FDF4',
+                borderRadius: '10px',
+                padding: '12px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '16px', fontWeight: 700, color: '#16A34A' }}>
+                  {currentCrop.cropType}
+                </div>
+                <div style={{ fontSize: '11px', color: '#999', marginTop: '2px' }}>
+                  {new Date(currentCrop.startedAt).toLocaleDateString('ko-KR')} 시작 ·{' '}
+                  {currentCrop.waterIntervalMin}분 간격
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleHarvest}
+                disabled={harvesting}
+                style={{
+                  padding: '6px 14px',
+                  background: harvesting ? '#E5E7EB' : '#F59E0B',
+                  color: harvesting ? '#999' : '#fff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: harvesting ? 'not-allowed' : 'pointer',
+                  fontFamily: 'inherit',
+                }}
+              >
+                {harvesting ? '처리 중...' : '🌾 수확'}
+              </button>
+            </div>
+          ) : (
+            <div style={{ fontSize: '13px', color: '#999', textAlign: 'center', padding: '8px 0' }}>
+              재배 중인 작물이 없습니다
+            </div>
+          )}
+
+          {/* 새 작물 심기 인라인 폼 */}
+          {showCropForm && (
+            <form
+              onSubmit={handleStartCrop}
+              style={{
+                marginTop: '12px',
+                paddingTop: '12px',
+                borderTop: '1px solid #F3F4F6',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>
+                  작물 종류
+                </label>
+                <input
+                  value={newCropType}
+                  onChange={(e) => setNewCropType(e.target.value)}
+                  required
+                  maxLength={50}
+                  placeholder="상추, 바질, 토마토 등"
+                  style={inputStyle}
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>
+                    급수 간격
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type="number"
+                      min={1}
+                      value={newIntervalMin}
+                      onChange={(e) => setNewIntervalMin(Number(e.target.value))}
+                      style={{ ...inputStyle, paddingRight: '36px' }}
+                    />
+                    <span
+                      style={{
+                        position: 'absolute',
+                        right: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        fontSize: '11px',
+                        color: '#999',
+                      }}
+                    >
+                      분
+                    </span>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>
+                    급수 시간
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type="number"
+                      min={1}
+                      value={newDurationSec}
+                      onChange={(e) => setNewDurationSec(Number(e.target.value))}
+                      style={{ ...inputStyle, paddingRight: '36px' }}
+                    />
+                    <span
+                      style={{
+                        position: 'absolute',
+                        right: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        fontSize: '11px',
+                        color: '#999',
+                      }}
+                    >
+                      초
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowCropForm(false)}
+                  style={{
+                    flex: 1,
+                    padding: '10px',
+                    background: '#E5E7EB',
+                    color: '#666',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  취소
+                </button>
+                <button
+                  type="submit"
+                  disabled={cropSaving}
+                  style={{
+                    flex: 2,
+                    padding: '10px',
+                    background: cropSaving ? '#E5E7EB' : '#22C55E',
+                    color: cropSaving ? '#999' : '#fff',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    cursor: cropSaving ? 'not-allowed' : 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {cropSaving ? '등록 중...' : '🌱 재배 시작'}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+
+        {/* 재배 이력 목록 */}
+        {cropHistory.length > 0 && (
+          <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '12px' }}>
+              📋 재배 이력
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {cropHistory.slice(0, 5).map((c) => (
+                <div
+                  key={c.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '10px',
+                    background: c.isCurrentlyCultivating ? '#F0FDF4' : '#F8F9FA',
+                    borderRadius: '8px',
+                    border: c.isCurrentlyCultivating
+                      ? '1px solid #86EFAC'
+                      : '1px solid transparent',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#111' }}>
+                      {c.cropType}
+                    </div>
+                    <div style={{ fontSize: '10px', color: '#999', marginTop: '1px' }}>
+                      {new Date(c.startedAt).toLocaleDateString('ko-KR')}
+                      {c.harvestedAt
+                        ? ` → ${new Date(c.harvestedAt).toLocaleDateString('ko-KR')}`
+                        : ' ~ 재배 중'}
+                    </div>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: '9px',
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      background: c.isCurrentlyCultivating ? '#22C55E' : '#E5E7EB',
+                      color: c.isCurrentlyCultivating ? '#fff' : '#666',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {c.isCurrentlyCultivating ? '재배 중' : '수확 완료'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <form
