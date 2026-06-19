@@ -51,6 +51,11 @@ export interface Subscription {
   expiredAt: string | null
 }
 
+export interface SensorHistoryResponse {
+  resolution: 'raw' | 'hourly'
+  data: SensorDataPoint[]
+}
+
 export type AlertType = 'OFFLINE' | 'TEMP_HIGH' | 'TEMP_LOW' | 'HUMIDITY_LOW' | 'SOIL_LOW'
 
 export interface DeviceAlert {

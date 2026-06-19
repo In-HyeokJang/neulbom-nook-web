@@ -11,6 +11,7 @@ import {
 } from 'recharts'
 import { devicesApi } from '@/api/devices'
 import type { Device, DeviceSettings, SensorDataPoint } from '@/types'
+type Resolution = 'raw' | 'hourly'
 import { useToast } from '@/components/ui/Toast'
 import { parseApiError } from '@/utils/apiError'
 import { hoursAgo } from '@/utils/date'
@@ -31,8 +32,14 @@ const TIME_RANGES: { label: string; hours: number }[] = [
   { label: '7일', hours: 168 },
 ]
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+function formatTime(iso: string, resolution: Resolution = 'raw') {
+  const d = new Date(iso)
+  if (resolution === 'hourly') {
+    const date = d.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })
+    const time = d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+    return `${date} ${time}`
+  }
+  return d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
 }
 
 export default function DeviceDetailPage() {
@@ -44,6 +51,7 @@ export default function DeviceDetailPage() {
   const [latest, setLatest] = useState<SensorDataPoint | null>(null)
   const [settings, setSettings] = useState<DeviceSettings | null>(null)
   const [chartData, setChartData] = useState<SensorDataPoint[]>([])
+  const [resolution, setResolution] = useState<Resolution>('raw')
   const [activeMetric, setActiveMetric] = useState<MetricKey>('temperature')
   const [timeRange, setTimeRange] = useState(24)
   const [loading, setLoading] = useState(true)
@@ -63,8 +71,14 @@ export default function DeviceDetailPage() {
 
     const fetchChart = () =>
       devicesApi
-        .getSensorData(id, hoursAgo(timeRange), new Date().toISOString())
-        .then((r) => setChartData((r.data.data ?? []).reverse()))
+        .getSensorHistory(id, hoursAgo(timeRange), new Date().toISOString())
+        .then((r) => {
+          const hist = r.data.data
+          if (hist) {
+            setResolution(hist.resolution)
+            setChartData(hist.data.slice().reverse())
+          }
+        })
         .catch(() => {})
 
     Promise.allSettled([
@@ -93,8 +107,14 @@ export default function DeviceDetailPage() {
   useEffect(() => {
     if (!id) return
     devicesApi
-      .getSensorData(id, hoursAgo(timeRange), new Date().toISOString())
-      .then((r) => setChartData((r.data.data ?? []).reverse()))
+      .getSensorHistory(id, hoursAgo(timeRange), new Date().toISOString())
+      .then((r) => {
+        const hist = r.data.data
+        if (hist) {
+          setResolution(hist.resolution)
+          setChartData(hist.data.slice().reverse())
+        }
+      })
       .catch(() => {})
   }, [id, timeRange])
 
@@ -281,7 +301,7 @@ export default function DeviceDetailPage() {
             <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
             <XAxis
               dataKey="time"
-              tickFormatter={formatTime}
+              tickFormatter={(v) => formatTime(String(v), resolution)}
               tick={{ fontSize: 9, fill: '#999' }}
               tickLine={false}
               axisLine={false}
@@ -294,7 +314,7 @@ export default function DeviceDetailPage() {
               width={32}
             />
             <Tooltip
-              labelFormatter={(v) => formatTime(String(v))}
+              labelFormatter={(v) => formatTime(String(v), resolution)}
               formatter={(v) => [
                 typeof v === 'number' ? `${v.toFixed(1)}${metric.unit}` : '—',
                 metric.label,
@@ -313,27 +333,47 @@ export default function DeviceDetailPage() {
           </AreaChart>
         </ResponsiveContainer>
 
-        {/* 시간 범위 */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '4px', marginTop: '12px' }}>
-          {TIME_RANGES.map((r) => (
-            <button
-              key={r.hours}
-              onClick={() => setTimeRange(r.hours)}
-              style={{
-                padding: '5px 14px',
-                background: timeRange === r.hours ? '#111' : '#E5E7EB',
-                borderRadius: '6px',
-                fontSize: '11px',
-                fontWeight: timeRange === r.hours ? 600 : 500,
-                color: timeRange === r.hours ? '#fff' : '#666',
-                border: 'none',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
-            >
-              {r.label}
-            </button>
-          ))}
+        {/* 시간 범위 + resolution 뱃지 */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', gap: '4px' }}>
+            {TIME_RANGES.map((r) => (
+              <button
+                key={r.hours}
+                onClick={() => setTimeRange(r.hours)}
+                style={{
+                  padding: '5px 14px',
+                  background: timeRange === r.hours ? '#111' : '#E5E7EB',
+                  borderRadius: '6px',
+                  fontSize: '11px',
+                  fontWeight: timeRange === r.hours ? 600 : 500,
+                  color: timeRange === r.hours ? '#fff' : '#666',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                }}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+          <span
+            style={{
+              fontSize: '9px',
+              color: '#999',
+              padding: '3px 7px',
+              background: '#E5E7EB',
+              borderRadius: '4px',
+            }}
+          >
+            {resolution === 'raw' ? '원본' : '1시간 평균'}
+          </span>
         </div>
       </div>
 
