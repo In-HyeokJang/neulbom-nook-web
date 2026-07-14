@@ -9,18 +9,23 @@ import { HeroCardSkeleton, DeviceListSkeleton } from '@/components/ui/Skeleton'
 import EmptyState from '@/components/ui/EmptyState'
 import { Link } from 'react-router-dom'
 import Button from '@/components/ui/Button'
+import Icon from '@/components/ui/Icon'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
+import { DEFAULT_THRESHOLDS } from '@/utils/alerts'
 
+/** 사용자가 임계값을 아직 설정하지 않았어도 권장 기본값으로 상태를 판단한다 (초보 사용자 대응) */
 function envStatus(latest: SensorDataPoint | null, settings: DeviceSettings | null) {
   if (!latest) return null
+  const temperatureMax = settings?.temperatureMax ?? DEFAULT_THRESHOLDS.temperatureMax
+  const temperatureMin = settings?.temperatureMin ?? DEFAULT_THRESHOLDS.temperatureMin
+  const humidityMin = settings?.humidityMin ?? DEFAULT_THRESHOLDS.humidityMin
+  const soilMoistureMin = settings?.soilMoistureMin ?? DEFAULT_THRESHOLDS.soilMoistureMin
+
   const warns: string[] = []
-  if (settings?.temperatureMax != null && (latest.temperature ?? 0) > settings.temperatureMax)
-    warns.push('온도 높음')
-  if (settings?.temperatureMin != null && (latest.temperature ?? 99) < settings.temperatureMin)
-    warns.push('온도 낮음')
-  if (settings?.humidityMin != null && (latest.humidity ?? 99) < settings.humidityMin)
-    warns.push('습도 낮음')
-  if (settings?.soilMoistureMin != null && (latest.soilMoisture ?? 99) < settings.soilMoistureMin)
-    warns.push('토양수분 낮음')
+  if ((latest.temperature ?? 0) > temperatureMax) warns.push('온도 높음')
+  if ((latest.temperature ?? 99) < temperatureMin) warns.push('온도 낮음')
+  if ((latest.humidity ?? 99) < humidityMin) warns.push('습도 낮음')
+  if ((latest.soilMoisture ?? 99) < soilMoistureMin) warns.push('토양수분 낮음')
   return warns.length > 0 ? warns[0] : '최적 환경'
 }
 
@@ -69,6 +74,7 @@ export default function HomePage() {
   const { user } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
+  const { isTabletUp } = useBreakpoint()
 
   const [devices, setDevices] = useState<Device[]>([])
   const [selected, setSelected] = useState<Device | null>(null)
@@ -120,7 +126,7 @@ export default function HomePage() {
     setWatering(true)
     try {
       await devicesApi.sendCommand(selected.id, 'water', 5)
-      showToast('💧 물주기 명령을 전송했습니다.', 'success')
+      showToast('물주기 명령을 전송했습니다.', 'success')
     } catch (err) {
       showToast(parseApiError(err, '물주기 명령 전송에 실패했습니다.'), 'error')
     } finally {
@@ -138,7 +144,7 @@ export default function HomePage() {
       {/* ── 헤더 ── */}
       <div
         style={{
-          padding: '56px 24px 12px',
+          padding: isTabletUp ? '28px 24px 12px' : '56px 24px 12px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -148,7 +154,7 @@ export default function HomePage() {
           <div
             style={{ fontSize: '22px', fontWeight: 800, color: '#111', letterSpacing: '-0.3px' }}
           >
-            Nook
+            {isTabletUp ? '안녕하세요' : 'Nook'}
           </div>
           {devices.length > 0 && (
             <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
@@ -182,20 +188,26 @@ export default function HomePage() {
         </>
       ) : devices.length === 0 ? (
         <EmptyState
-          icon="🌱"
-          title="등록된 기기가 없습니다"
-          description="ESP32 기기를 등록하면 센서 데이터를 실시간으로 확인할 수 있습니다"
+          icon="leaf"
+          title="등록된 식물이 없습니다"
+          description="기기를 등록하면 식물 상태를 실시간으로 확인할 수 있습니다"
           action={
             <Link to="/devices/register">
-              <Button size="lg">첫 기기 등록하기</Button>
+              <Button size="lg">첫 식물 등록하기</Button>
             </Link>
           }
         />
       ) : (
-        <>
+        <div
+          style={
+            isTabletUp
+              ? { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', padding: '0 16px' }
+              : undefined
+          }
+        >
           {/* ── Hero 카드 ── */}
           {selected && (
-            <div style={{ padding: '0 16px 12px' }}>
+            <div style={{ padding: isTabletUp ? 0 : '0 16px 12px' }}>
               <div
                 style={{
                   background: isOffline
@@ -302,9 +314,14 @@ export default function HomePage() {
                       fontWeight: 700,
                       cursor: isOffline || watering ? 'not-allowed' : 'pointer',
                       fontFamily: 'inherit',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
                     }}
                   >
-                    {watering ? '급수 중...' : '💧 급수 시작'}
+                    <Icon name="droplet" size={16} strokeWidth={2} />
+                    {watering ? '급수 중...' : '급수 시작'}
                   </button>
                   <button
                     onClick={() => navigate(`/home/${selected.id}`)}
@@ -329,7 +346,7 @@ export default function HomePage() {
           )}
 
           {/* ── 전체 디바이스 목록 ── */}
-          <div style={{ padding: '4px 16px 0' }}>
+          <div style={{ padding: isTabletUp ? '4px 0 0' : '4px 16px 0' }}>
             <div
               style={{
                 fontSize: '13px',
@@ -394,7 +411,7 @@ export default function HomePage() {
               })}
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   )

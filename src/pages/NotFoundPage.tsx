@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import Icon from '@/components/ui/Icon'
 
 export default function NotFoundPage() {
   const navigate = useNavigate()
@@ -7,6 +8,9 @@ export default function NotFoundPage() {
     <div
       style={{
         minHeight: '100dvh',
+        width: '100%',
+        maxWidth: '480px',
+        margin: '0 auto',
         background: '#F8F9FA',
         display: 'flex',
         flexDirection: 'column',
@@ -17,7 +21,20 @@ export default function NotFoundPage() {
         textAlign: 'center',
       }}
     >
-      <div style={{ fontSize: '64px' }}>🌿</div>
+      <div
+        style={{
+          width: '72px',
+          height: '72px',
+          borderRadius: '22px',
+          background: '#F0FDF4',
+          color: '#22C55E',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon name="leaf" size={36} strokeWidth={1.7} />
+      </div>
       <div>
         <div style={{ fontSize: '20px', fontWeight: 800, color: '#111', marginBottom: '6px' }}>
           페이지를 찾을 수 없어요

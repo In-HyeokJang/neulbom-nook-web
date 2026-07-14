@@ -4,11 +4,15 @@ import { devicesApi } from '@/api/devices'
 import type { CropCycle } from '@/types'
 import { useToast } from '@/components/ui/Toast'
 import { SensorCardSkeleton } from '@/components/ui/Skeleton'
+import Icon from '@/components/ui/Icon'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
+import { DEFAULT_THRESHOLDS } from '@/utils/alerts'
 
 export default function DeviceSettingsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const { isDesktop } = useBreakpoint()
 
   const [cropType, setCropType] = useState('')
   const [intervalMin, setIntervalMin] = useState(60)
@@ -77,9 +81,9 @@ export default function DeviceSettingsPage() {
       }
       setShowCropForm(false)
       setNewCropType('')
-      showToast('🌱 새 작물 재배가 시작됐습니다.', 'success')
+      showToast('새 식물이 등록됐습니다.', 'success')
     } catch {
-      showToast('작물 등록에 실패했습니다.', 'error')
+      showToast('식물 등록에 실패했습니다.', 'error')
     } finally {
       setCropSaving(false)
     }
@@ -94,9 +98,9 @@ export default function DeviceSettingsPage() {
       if (harvested) {
         setCropHistory((prev) => prev.map((c) => (c.id === harvested.id ? harvested : c)))
       }
-      showToast('🌾 수확 완료!', 'success')
+      showToast('재배를 종료했습니다.', 'success')
     } catch {
-      showToast('수확 처리에 실패했습니다.', 'error')
+      showToast('처리에 실패했습니다.', 'error')
     } finally {
       setHarvesting(false)
     }
@@ -118,7 +122,7 @@ export default function DeviceSettingsPage() {
         soilMoistureMin: toNum(soilMin),
         humidityMin: toNum(humidMin),
       })
-      showToast('✅ 설정이 저장됐습니다.', 'success')
+      showToast('설정이 저장됐습니다.', 'success')
     } catch {
       showToast('저장에 실패했습니다.', 'error')
     } finally {
@@ -150,39 +154,59 @@ export default function DeviceSettingsPage() {
   return (
     <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
       {/* 헤더 */}
-      <div style={{ padding: '56px 24px 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div
+        style={{
+          padding: isDesktop ? '28px 24px 12px' : '56px 24px 12px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+        }}
+      >
         <button
           onClick={() => navigate(-1)}
+          aria-label="뒤로 가기"
           style={{
             background: 'none',
             border: 'none',
             cursor: 'pointer',
             padding: '4px',
             color: '#666',
+            display: 'flex',
           }}
         >
-          <svg
-            width="20"
-            height="20"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
+          <Icon name="chevronLeft" size={20} strokeWidth={2} />
         </button>
         <div>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#111' }}>기기 설정</div>
           <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
-            작물 종류와 급수 스케줄을 설정하세요
+            식물 이름과 급수 스케줄을 설정하세요
           </div>
         </div>
       </div>
 
-      {/* ── 재배 이력 섹션 ── */}
-      <div style={{ padding: '0 16px 4px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {/* 현재 작물 카드 */}
+      <div
+        style={
+          isDesktop
+            ? {
+                padding: '0 16px 24px',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '12px',
+                alignItems: 'start',
+              }
+            : undefined
+        }
+      >
+      {/* ── 식물 기록 섹션 ── */}
+      <div
+        style={{
+          padding: isDesktop ? 0 : '0 16px 4px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+        }}
+      >
+        {/* 현재 식물 카드 */}
         <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
           <div
             style={{
@@ -192,8 +216,20 @@ export default function DeviceSettingsPage() {
               marginBottom: '12px',
             }}
           >
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#111' }}>
-              🌱 현재 재배 중인 작물
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '7px',
+                fontSize: '14px',
+                fontWeight: 700,
+                color: '#111',
+              }}
+            >
+              <span style={{ color: '#22C55E', display: 'flex' }}>
+                <Icon name="leaf" size={16} />
+              </span>
+              현재 키우는 식물
             </div>
             <button
               type="button"
@@ -210,7 +246,7 @@ export default function DeviceSettingsPage() {
                 fontFamily: 'inherit',
               }}
             >
-              + 새 작물
+              + 식물 등록
             </button>
           </div>
 
@@ -250,16 +286,16 @@ export default function DeviceSettingsPage() {
                   fontFamily: 'inherit',
                 }}
               >
-                {harvesting ? '처리 중...' : '🌾 수확'}
+                {harvesting ? '처리 중...' : '재배 종료'}
               </button>
             </div>
           ) : (
             <div style={{ fontSize: '13px', color: '#999', textAlign: 'center', padding: '8px 0' }}>
-              재배 중인 작물이 없습니다
+              등록된 식물이 없습니다
             </div>
           )}
 
-          {/* 새 작물 심기 인라인 폼 */}
+          {/* 새 식물 등록 인라인 폼 */}
           {showCropForm && (
             <form
               onSubmit={handleStartCrop}
@@ -274,14 +310,14 @@ export default function DeviceSettingsPage() {
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>
-                  작물 종류
+                  식물 이름
                 </label>
                 <input
                   value={newCropType}
                   onChange={(e) => setNewCropType(e.target.value)}
                   required
                   maxLength={50}
-                  placeholder="상추, 바질, 토마토 등"
+                  placeholder="몬스테라, 스투키, 바질 등"
                   style={inputStyle}
                 />
               </div>
@@ -374,18 +410,31 @@ export default function DeviceSettingsPage() {
                     fontFamily: 'inherit',
                   }}
                 >
-                  {cropSaving ? '등록 중...' : '🌱 재배 시작'}
+                  {cropSaving ? '등록 중...' : '등록하기'}
                 </button>
               </div>
             </form>
           )}
         </div>
 
-        {/* 재배 이력 목록 */}
+        {/* 식물 기록 */}
         {cropHistory.length > 0 && (
           <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '12px' }}>
-              📋 재배 이력
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '7px',
+                fontSize: '14px',
+                fontWeight: 700,
+                color: '#111',
+                marginBottom: '12px',
+              }}
+            >
+              <span style={{ color: '#22C55E', display: 'flex' }}>
+                <Icon name="clipboard" size={16} />
+              </span>
+              식물 기록
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {cropHistory.slice(0, 5).map((c) => (
@@ -411,7 +460,7 @@ export default function DeviceSettingsPage() {
                       {new Date(c.startedAt).toLocaleDateString('ko-KR')}
                       {c.harvestedAt
                         ? ` → ${new Date(c.harvestedAt).toLocaleDateString('ko-KR')}`
-                        : ' ~ 재배 중'}
+                        : ' ~ 키우는 중'}
                     </div>
                   </div>
                   <span
@@ -424,7 +473,7 @@ export default function DeviceSettingsPage() {
                       fontWeight: 600,
                     }}
                   >
-                    {c.isCurrentlyCultivating ? '재배 중' : '수확 완료'}
+                    {c.isCurrentlyCultivating ? '키우는 중' : '돌봄 종료'}
                   </span>
                 </div>
               ))}
@@ -435,21 +484,39 @@ export default function DeviceSettingsPage() {
 
       <form
         onSubmit={handleSubmit}
-        style={{ padding: '8px 16px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+        style={{
+          padding: isDesktop ? 0 : '8px 16px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+        }}
       >
-        {/* 작물 정보 */}
+        {/* 식물 정보 */}
         <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-          <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '14px' }}>
-            🌿 작물 정보
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              fontSize: '14px',
+              fontWeight: 700,
+              color: '#111',
+              marginBottom: '14px',
+            }}
+          >
+            <span style={{ color: '#22C55E', display: 'flex' }}>
+              <Icon name="leaf" size={16} />
+            </span>
+            식물 정보
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <label style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>작물 종류</label>
+            <label style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>식물 이름</label>
             <input
               value={cropType}
               onChange={(e) => setCropType(e.target.value)}
               required
               maxLength={50}
-              placeholder="상추, 바질, 토마토 등"
+              placeholder="몬스테라, 스투키, 바질 등"
               style={inputStyle}
             />
           </div>
@@ -457,8 +524,21 @@ export default function DeviceSettingsPage() {
 
         {/* 급수 설정 */}
         <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-          <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '16px' }}>
-            💧 자동 급수 설정
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              fontSize: '14px',
+              fontWeight: 700,
+              color: '#111',
+              marginBottom: '16px',
+            }}
+          >
+            <span style={{ color: '#22C55E', display: 'flex' }}>
+              <Icon name="droplet" size={16} />
+            </span>
+            자동 급수 설정
           </div>
 
           {/* 급수 간격 슬라이더 */}
@@ -606,11 +686,25 @@ export default function DeviceSettingsPage() {
 
         {/* 알림 임계값 */}
         <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-          <div style={{ fontSize: '14px', fontWeight: 700, color: '#111', marginBottom: '4px' }}>
-            🔔 알림 임계값
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              fontSize: '14px',
+              fontWeight: 700,
+              color: '#111',
+              marginBottom: '4px',
+            }}
+          >
+            <span style={{ color: '#22C55E', display: 'flex' }}>
+              <Icon name="bell" size={16} />
+            </span>
+            알림 임계값
           </div>
           <div style={{ fontSize: '11px', color: '#999', marginBottom: '14px' }}>
-            값을 입력하면 센서가 해당 범위를 벗어날 때 알림 탭에 경고를 표시합니다
+            센서가 범위를 벗어나면 알림 탭에 경고가 표시됩니다. 비워두면 실내 식물 권장 기본값이
+            자동 적용돼요.
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             {[
@@ -618,28 +712,28 @@ export default function DeviceSettingsPage() {
                 label: '온도 상한 (°C)',
                 value: tempMax,
                 setter: setTempMax,
-                placeholder: '예: 35',
+                placeholder: `기본값 ${DEFAULT_THRESHOLDS.temperatureMax}`,
                 note: '초과 시 경고',
               },
               {
                 label: '온도 하한 (°C)',
                 value: tempMin,
                 setter: setTempMin,
-                placeholder: '예: 10',
+                placeholder: `기본값 ${DEFAULT_THRESHOLDS.temperatureMin}`,
                 note: '미만 시 경고',
               },
               {
                 label: '토양수분 하한 (%)',
                 value: soilMin,
                 setter: setSoilMin,
-                placeholder: '예: 30',
+                placeholder: `기본값 ${DEFAULT_THRESHOLDS.soilMoistureMin}`,
                 note: '미만 시 경고',
               },
               {
                 label: '습도 하한 (%)',
                 value: humidMin,
                 setter: setHumidMin,
-                placeholder: '예: 40',
+                placeholder: `기본값 ${DEFAULT_THRESHOLDS.humidityMin}`,
                 note: '미만 시 경고',
               },
             ].map(({ label, value, setter, placeholder, note }) => (
@@ -652,7 +746,7 @@ export default function DeviceSettingsPage() {
                   placeholder={placeholder}
                   style={inputStyle}
                 />
-                <span style={{ fontSize: '9px', color: '#bbb' }}>{note} · 비워두면 비활성</span>
+                <span style={{ fontSize: '9px', color: '#bbb' }}>{note}</span>
               </div>
             ))}
           </div>
@@ -677,6 +771,7 @@ export default function DeviceSettingsPage() {
           {saving ? '저장 중...' : '설정 저장'}
         </button>
       </form>
+      </div>
     </div>
   )
 }

@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react'
+import Icon, { type IconName } from '@/components/ui/Icon'
 
 interface AlertProps {
   variant?: 'error' | 'warning' | 'success' | 'info'
   children: ReactNode
 }
 
-const styles: Record<string, { bg: string; border: string; color: string; icon: string }> = {
-  error: { bg: '#FEF2F2', border: '#FECACA', color: '#991B1B', icon: '⚠️' },
-  warning: { bg: '#FFFBEB', border: '#FDE68A', color: '#92400E', icon: '⚠️' },
-  success: { bg: '#F0FDF4', border: '#BBF7D0', color: '#166534', icon: '✓' },
-  info: { bg: '#EFF6FF', border: '#BFDBFE', color: '#1E40AF', icon: 'ℹ' },
+const styles: Record<string, { bg: string; border: string; color: string; icon: IconName }> = {
+  error: { bg: '#FEF2F2', border: '#FECACA', color: '#991B1B', icon: 'alertTriangle' },
+  warning: { bg: '#FFFBEB', border: '#FDE68A', color: '#92400E', icon: 'alertTriangle' },
+  success: { bg: '#F0FDF4', border: '#BBF7D0', color: '#166534', icon: 'checkCircle' },
+  info: { bg: '#EFF6FF', border: '#BFDBFE', color: '#1E40AF', icon: 'info' },
 }
 
 export default function Alert({ variant = 'info', children }: AlertProps) {
@@ -29,7 +30,9 @@ export default function Alert({ variant = 'info', children }: AlertProps) {
         lineHeight: 1.5,
       }}
     >
-      <span style={{ flexShrink: 0, fontStyle: 'normal' }}>{s.icon}</span>
+      <span style={{ flexShrink: 0, color: s.color, marginTop: '1px' }}>
+        <Icon name={s.icon} size={17} />
+      </span>
       <span>{children}</span>
     </div>
   )
