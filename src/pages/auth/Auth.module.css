@@ -1,0 +1,166 @@
+/*
+ * 인증 페이지(로그인/회원가입) 공용 레이아웃.
+ * 모바일   : 상단 다크 브랜드 헤더 + 하단 흰 폼 시트(위로 슬라이드 업)
+ * 태블릿+  : 좌측 브랜드 패널 / 우측 폼 패널 좌우 스플릿(웹앱 레이아웃)
+ * 레이아웃 분기는 전부 CSS 미디어쿼리로 처리 — JS 브레이크포인트에 의존하지 않는다.
+ */
+
+.page {
+  width: 100%;
+  min-height: 100dvh;
+  background: #1c1c1e;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 좌(상단) 브랜드 패널 ── */
+.brand {
+  padding: 60px 32px 32px;
+  color: #fff;
+}
+
+.logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #22c55e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  margin-bottom: 14px;
+}
+
+.brandTitle {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+
+.brandTagline {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 데스크톱 스플릿에서만 노출되는 브랜드 부가 설명 */
+.brandLede {
+  display: none;
+}
+
+/* ── 우(하단) 폼 패널 ── */
+.formPanel {
+  flex: 1;
+  background: #f8f9fa;
+  border-radius: 28px 28px 0 0;
+  padding: 32px 24px;
+}
+
+.formInner {
+  width: 100%;
+}
+
+.formTitle {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111;
+  margin-bottom: 6px;
+}
+
+.formSubtitle {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 28px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.footer {
+  text-align: center;
+  font-size: 14px;
+  color: #999;
+  margin-top: 24px;
+}
+
+.footerLink {
+  color: #22c55e;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ── 태블릿 이상: 좌우 스플릿 ── */
+@media (min-width: 768px) {
+  .page {
+    flex-direction: row;
+  }
+
+  .brand {
+    flex: 1;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 56px 48px;
+  }
+
+  .formPanel {
+    flex: 1;
+    min-height: 100dvh;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+
+  .formInner {
+    max-width: 400px;
+  }
+}
+
+/* ── 데스크톱: 브랜드 패널 강화 ── */
+@media (min-width: 1024px) {
+  .brand {
+    flex: 1.1;
+    padding: 64px 72px;
+  }
+
+  .logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+  }
+
+  .brandTitle {
+    font-size: 44px;
+    margin-bottom: 12px;
+  }
+
+  .brandTagline {
+    font-size: 17px;
+  }
+
+  .brandLede {
+    display: block;
+    margin-top: 28px;
+    max-width: 380px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .formPanel {
+    padding: 48px 64px;
+  }
+}
