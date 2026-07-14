@@ -253,12 +253,13 @@ src/
 
 > **마이그레이션 진행 상황 (2026-07-14 기준):**
 > 인라인 → CSS Modules 전환 중. **완료:** Button, Input, Alert, EmptyState, Login, Signup,
-> Toast, ErrorBoundary, PWAInstallPrompt.
-> **남음:** AppLayout, 페이지(Home/DeviceDetail/Devices/RegisterDevice/DeviceSettings/
+> Toast, ErrorBoundary, PWAInstallPrompt, AppLayout.
+> **남음:** 페이지(Home/DeviceDetail/Devices/RegisterDevice/DeviceSettings/
 > Alerts/Settings/NotFound).
 > 다음 세션은 여기서 이어서, 페이지별 `.module.css` 를 만들며 배치 커밋할 것.
 > 레이아웃 반응형 분기는 CSS 미디어쿼리로 처리(로그인/회원가입이 그 예시 — `auth/Auth.module.css`).
-> PWAInstallPrompt도 `useBreakpoint` 제거하고 컨테이너 max-width를 미디어쿼리로 이관함.
+> PWAInstallPrompt·AppLayout도 `useBreakpoint` 제거: AppLayout은 사이드바/탭바를 둘 다 렌더하고
+> 표시를 미디어쿼리(`display`)로 전환(모바일=탭바 / ≥768=사이드바). 활성 탭 색만 active 클래스로.
 
 ### 죽은 코드 (import 안 됨 — 정리 대상)
 
