@@ -213,12 +213,35 @@ src/
 - 본문: `text-sm text-slate-600`
 - 라벨: `text-xs text-slate-500 font-medium`
 
-### 반응형 브레이크포인트
+### 반응형 네비게이션 셸 (AppLayout)
 ```
-모바일   : 기본 — 하단 탭 네비, 1열 레이아웃
-태블릿   : md: (768px~) — 2열 그리드
-데스크톱 : lg: (1024px~) — 4열 센서 그리드
+모바일   (~767px)  : 하단 다크 탭바, 1열 레이아웃
+태블릿   (768~1023): 좌측 사이드바 네비 + 콘텐츠(2열 그리드), max 760px
+데스크톱 (1024px~) : 좌측 사이드바 네비 + 콘텐츠(2~3열 그리드), max 1040px
 ```
+- 브레이크포인트는 `useBreakpoint()` 훅으로 판별 (`isMobile/isTablet/isDesktop/isTabletUp`).
+- 각 페이지 헤더 상단 여백: 모바일 `56px`(노치 대응) / 태블릿+ `28px`.
+
+### ★ 아이콘 규칙 (엄수)
+- **이모지를 UI 요소로 절대 사용 금지** (🌱💧⚠️✅ 등). OS/브라우저마다 렌더링이 달라 데모·IR 품질을 해침.
+- 모든 아이콘은 `@/components/ui/Icon` 의 `<Icon name="..." />` 로만 사용 (통일된 SVG 라인 세트, currentColor 상속).
+- 새 아이콘이 필요하면 `Icon.tsx` 의 `PATHS` 에 추가 후 `IconName` 에 등록.
+
+### ★ 스타일링 규칙 (엄수) — CSS Modules
+- **인라인 `style={{}}` 금지.** 스타일은 컴포넌트 옆 `*.module.css` 파일에 두고 `className={s.x}` 로 참조 (JSP의 class + css 로딩과 동일 개념).
+- 정적 스타일은 전부 CSS Modules로. 상태에 따라 바뀌는 **동적 값**(예: 상태별 색상, 활성 탭 색)만 최소한으로 인라인 허용.
+- 포커스/호버 등 의사상태(:focus, :hover)는 JS 이벤트가 아니라 CSS로 처리.
+- 색상/반지름 등 디자인 토큰은 `src/index.css` 의 CSS 변수(`--color-brand` 등) 사용 가능.
+
+> **마이그레이션 진행 상황 (2026-07-14 기준):**
+> 인라인 → CSS Modules 전환 중. **완료:** Button, Input, Alert, EmptyState.
+> **남음:** Toast, ErrorBoundary, PWAInstallPrompt, AppLayout, 전 페이지(Login/Signup/Home/
+> DeviceDetail/Devices/RegisterDevice/DeviceSettings/Alerts/Settings/NotFound).
+> 다음 세션은 여기서 이어서, 페이지별 `.module.css` 를 만들며 배치 커밋할 것.
+
+### 죽은 코드 (import 안 됨 — 정리 대상)
+`components/ui/Card.tsx`, `components/ui/StatusBadge.tsx`, `components/ui/PageHeader.tsx`,
+`components/charts/SensorChart.tsx`, `components/layout/AppFooter.tsx` — 리디자인 후 미사용.
 
 ---
 
