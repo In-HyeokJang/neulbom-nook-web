@@ -15,6 +15,8 @@ type Resolution = 'raw' | 'hourly'
 import { useToast } from '@/components/ui/Toast'
 import { parseApiError } from '@/utils/apiError'
 import { hoursAgo } from '@/utils/date'
+import Icon from '@/components/ui/Icon'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
 
 type MetricKey = 'temperature' | 'humidity' | 'soilMoisture' | 'light' | 'co2'
 
@@ -46,6 +48,7 @@ export default function DeviceDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const { isDesktop, isTabletUp } = useBreakpoint()
 
   const [device, setDevice] = useState<Device | null>(null)
   const [latest, setLatest] = useState<SensorDataPoint | null>(null)
@@ -123,7 +126,7 @@ export default function DeviceDetailPage() {
     setWatering(true)
     try {
       await devicesApi.sendCommand(device.id, 'water', 5)
-      showToast('💧 물주기 명령을 전송했습니다.', 'success')
+      showToast('물주기 명령을 전송했습니다.', 'success')
     } catch (err) {
       showToast(parseApiError(err, '물주기 명령 전송에 실패했습니다.'), 'error')
     } finally {
@@ -139,7 +142,7 @@ export default function DeviceDetailPage() {
       {/* 헤더 */}
       <div
         style={{
-          padding: '56px 24px 12px',
+          padding: isTabletUp ? '28px 24px 12px' : '56px 24px 12px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -150,31 +153,21 @@ export default function DeviceDetailPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <button
             onClick={() => navigate(-1)}
+            aria-label="뒤로 가기"
             style={{
               background: 'none',
               border: 'none',
               cursor: 'pointer',
               padding: '4px',
               color: '#666',
+              display: 'flex',
             }}
           >
-            <svg
-              width="20"
-              height="20"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <Icon name="chevronLeft" size={20} strokeWidth={2} />
           </button>
           <span style={{ fontSize: '17px', fontWeight: 700, color: '#111' }}>
             {loading ? '...' : (device?.name ?? '기기')}
           </span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="#999">
-            <path d="M7 10l5 5 5-5z" />
-          </svg>
         </div>
         {device && (
           <div
@@ -257,10 +250,24 @@ export default function DeviceDetailPage() {
         ))}
       </div>
 
+      {/* 차트 + 급수 스케줄/제어 — 데스크톱은 2단, 그 외는 세로 스택 */}
+      <div
+        style={
+          isDesktop
+            ? {
+                margin: '0 16px 12px',
+                display: 'grid',
+                gridTemplateColumns: '1.6fr 1fr',
+                gap: '12px',
+                alignItems: 'start',
+              }
+            : undefined
+        }
+      >
       {/* 차트 카드 */}
       <div
         style={{
-          margin: '0 16px 12px',
+          margin: isDesktop ? 0 : '0 16px 12px',
           background: '#F8F9FA',
           borderRadius: '14px',
           padding: '16px',
@@ -377,11 +384,13 @@ export default function DeviceDetailPage() {
         </div>
       </div>
 
+      {/* 우측 컬럼(데스크톱) — 급수 스케줄 + 즉시 제어 */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       {/* 급수 스케줄 카드 */}
       {settings && (
         <div
           style={{
-            margin: '0 16px 12px',
+            margin: isDesktop ? 0 : '0 16px 12px',
             background: '#F8F9FA',
             borderRadius: '14px',
             padding: '16px',
@@ -449,7 +458,7 @@ export default function DeviceDetailPage() {
       )}
 
       {/* 즉시 제어 */}
-      <div style={{ padding: '0 16px 24px' }}>
+      <div style={{ padding: isDesktop ? 0 : '0 16px 24px' }}>
         <button
           onClick={handleWater}
           disabled={isOffline || watering}
@@ -464,10 +473,17 @@ export default function DeviceDetailPage() {
             fontWeight: 700,
             cursor: isOffline || watering ? 'not-allowed' : 'pointer',
             fontFamily: 'inherit',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
           }}
         >
-          {watering ? '💧 급수 중...' : '💧 즉시 급수'}
+          <Icon name="droplet" size={18} strokeWidth={2} />
+          {watering ? '급수 중...' : '즉시 급수'}
         </button>
+      </div>
+      </div>
       </div>
     </div>
   )

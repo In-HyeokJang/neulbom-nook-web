@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import Icon, { type IconName } from '@/components/ui/Icon'
 
 type ToastType = 'success' | 'error' | 'info'
 
@@ -31,6 +32,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     success: '#22C55E',
     error: '#EF4444',
     info: '#1C1C1E',
+  }
+
+  const leadIcon: Record<ToastType, IconName> = {
+    success: 'checkCircle',
+    error: 'alertTriangle',
+    info: 'info',
   }
 
   return (
@@ -71,8 +78,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               gap: '8px',
             }}
           >
+            <span style={{ flexShrink: 0, display: 'flex' }}>
+              <Icon name={leadIcon[t.type]} size={18} strokeWidth={2} />
+            </span>
             <span style={{ flex: 1 }}>{t.message}</span>
-            <span style={{ opacity: 0.7, fontSize: '12px' }}>✕</span>
+            <span style={{ opacity: 0.7, display: 'flex' }}>
+              <Icon name="x" size={14} strokeWidth={2} />
+            </span>
           </div>
         ))}
       </div>

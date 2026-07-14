@@ -4,9 +4,12 @@ import { devicesApi } from '@/api/devices'
 import { parseApiError } from '@/utils/apiError'
 import Input from '@/components/ui/Input'
 import Alert from '@/components/ui/Alert'
+import Icon from '@/components/ui/Icon'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
 
 export default function RegisterDevicePage() {
   const navigate = useNavigate()
+  const { isTabletUp } = useBreakpoint()
   const [name, setName] = useState('')
   const [zone, setZone] = useState('')
   const [result, setResult] = useState<{ deviceKey: string; name: string } | null>(null)
@@ -39,14 +42,36 @@ export default function RegisterDevicePage() {
   /* ── 등록 완료 화면 ── */
   if (result) {
     return (
-      <div style={{ background: '#F8F9FA', minHeight: '100%', padding: '56px 24px 24px' }}>
+      <div
+        style={{
+          background: '#F8F9FA',
+          minHeight: '100%',
+          padding: isTabletUp ? '28px 24px 24px' : '56px 24px 24px',
+          maxWidth: isTabletUp ? '560px' : undefined,
+          margin: isTabletUp ? '0 auto' : undefined,
+        }}
+      >
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <div style={{ fontSize: '48px', marginBottom: '12px' }}>🎉</div>
+          <div
+            style={{
+              width: '64px',
+              height: '64px',
+              borderRadius: '20px',
+              background: '#F0FDF4',
+              color: '#22C55E',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '14px',
+            }}
+          >
+            <Icon name="checkCircle" size={32} strokeWidth={1.8} />
+          </div>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#111', marginBottom: '4px' }}>
-            등록 완료!
+            등록 완료
           </div>
           <div style={{ fontSize: '13px', color: '#999' }}>
-            아래 Device Key를 ESP32 펌웨어에 저장하세요
+            아래 Device Key를 기기 펌웨어에 저장하세요
           </div>
         </div>
 
@@ -79,9 +104,13 @@ export default function RegisterDevicePage() {
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
               }}
             >
-              {copied ? '✓ 복사됨' : '복사하기'}
+              {copied && <Icon name="check" size={13} strokeWidth={2.4} />}
+              {copied ? '복사됨' : '복사하기'}
             </button>
           </div>
           <div
@@ -116,8 +145,22 @@ export default function RegisterDevicePage() {
             marginBottom: '20px',
           }}
         >
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#15803D', marginBottom: '8px' }}>
-            📋 다음 순서
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#15803D',
+              marginBottom: '8px',
+            }}
+          >
+            <Icon name="clipboard" size={15} />
+            다음 순서
+          </div>
+          <div style={{ fontSize: '11px', color: '#4B9B6E', marginBottom: '8px' }}>
+            보통 기기를 설치하시는 분이 진행하는 단계예요
           </div>
           <ol
             style={{
@@ -130,7 +173,7 @@ export default function RegisterDevicePage() {
           >
             {[
               'Device Key를 복사합니다',
-              'ESP32 펌웨어 코드에 붙여넣습니다',
+              '기기 펌웨어 코드에 붙여넣습니다',
               '기기를 켜면 자동으로 연결됩니다',
             ].map((step) => (
               <li key={step} style={{ fontSize: '12px', color: '#16A34A' }}>
@@ -165,37 +208,43 @@ export default function RegisterDevicePage() {
   return (
     <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
       {/* 헤더 */}
-      <div style={{ padding: '56px 24px 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div
+        style={{
+          padding: isTabletUp ? '28px 24px 12px' : '56px 24px 12px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+        }}
+      >
         <button
           onClick={() => navigate(-1)}
+          aria-label="뒤로 가기"
           style={{
             background: 'none',
             border: 'none',
             cursor: 'pointer',
             padding: '4px',
             color: '#666',
+            display: 'flex',
           }}
         >
-          <svg
-            width="20"
-            height="20"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
+          <Icon name="chevronLeft" size={20} strokeWidth={2} />
         </button>
         <div>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#111' }}>기기 등록</div>
           <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
-            ESP32 기기에 연결할 이름을 설정하세요
+            식물에게 어울리는 이름을 지어주세요
           </div>
         </div>
       </div>
 
-      <div style={{ padding: '8px 16px 24px' }}>
+      <div
+        style={{
+          padding: '8px 16px 24px',
+          maxWidth: isTabletUp ? '560px' : undefined,
+          margin: isTabletUp ? '0 auto' : undefined,
+        }}
+      >
         <div
           style={{
             background: '#fff',
@@ -210,12 +259,12 @@ export default function RegisterDevicePage() {
           >
             <Input
               id="name"
-              label="기기 이름"
+              label="식물 이름"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
               maxLength={100}
-              placeholder="베란다 기기, 거실 화분"
+              placeholder="몬스테라, 거실 화분 등"
             />
             <Input
               id="zone"
@@ -223,7 +272,7 @@ export default function RegisterDevicePage() {
               value={zone}
               onChange={(e) => setZone(e.target.value)}
               maxLength={50}
-              placeholder="베란다, 거실, 온실 1구역"
+              placeholder="베란다, 거실, 안방 등"
             />
             {error && <Alert variant="error">{error}</Alert>}
             <button
@@ -255,8 +304,22 @@ export default function RegisterDevicePage() {
             padding: '16px',
           }}
         >
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#15803D', marginBottom: '8px' }}>
-            📋 등록 후 순서
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#15803D',
+              marginBottom: '8px',
+            }}
+          >
+            <Icon name="clipboard" size={15} />
+            등록 후 순서
+          </div>
+          <div style={{ fontSize: '11px', color: '#4B9B6E', marginBottom: '8px' }}>
+            보통 기기를 설치하시는 분이 진행하는 단계예요
           </div>
           <ol
             style={{
@@ -269,7 +332,7 @@ export default function RegisterDevicePage() {
           >
             {[
               '등록 완료 화면에서 Device Key를 복사합니다',
-              'ESP32 펌웨어 코드에 Device Key를 붙여넣습니다',
+              '기기 펌웨어 코드에 Device Key를 붙여넣습니다',
               '기기를 켜면 자동으로 서버에 연결됩니다',
             ].map((step) => (
               <li key={step} style={{ fontSize: '12px', color: '#16A34A' }}>

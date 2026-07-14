@@ -3,6 +3,7 @@ import { AuthContext, useAuthState, useAuth } from '@/stores/authStore'
 import { ToastProvider } from '@/components/ui/Toast'
 import PWAInstallPrompt from '@/components/ui/PWAInstallPrompt'
 import AppLayout from '@/components/layout/AppLayout'
+import Icon from '@/components/ui/Icon'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignupPage from '@/pages/auth/SignupPage'
 import HomePage from '@/pages/home/HomePage'
@@ -25,10 +26,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '40px',
+          color: '#22C55E',
         }}
       >
-        🌱
+        <span style={{ display: 'flex', animation: 'nook-pulse 1.4s ease-in-out infinite' }}>
+          <Icon name="leaf" size={44} strokeWidth={1.8} />
+        </span>
+        <style>{`@keyframes nook-pulse { 0%,100% { opacity: 0.35; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1); } }`}</style>
       </div>
     )
   }

@@ -1,4 +1,5 @@
 import { Component, type ReactNode, type ErrorInfo } from 'react'
+import Icon from '@/components/ui/Icon'
 
 interface Props {
   children: ReactNode
@@ -33,7 +34,21 @@ export class ErrorBoundary extends Component<Props, State> {
             textAlign: 'center',
           }}
         >
-          <div style={{ fontSize: '32px', marginBottom: '12px' }}>⚠️</div>
+          <div
+            style={{
+              width: '52px',
+              height: '52px',
+              borderRadius: '16px',
+              background: '#FEF2F2',
+              color: '#DC2626',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '14px',
+            }}
+          >
+            <Icon name="alertTriangle" size={26} />
+          </div>
           <p style={{ fontSize: '15px', fontWeight: 600, color: '#111', marginBottom: '8px' }}>
             화면을 불러올 수 없습니다
           </p>

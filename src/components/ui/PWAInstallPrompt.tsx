@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -6,6 +7,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export default function PWAInstallPrompt() {
+  const { containerWidth } = useBreakpoint()
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [show, setShow] = useState(false)
 
@@ -36,7 +38,7 @@ export default function PWAInstallPrompt() {
         left: '50%',
         transform: 'translateX(-50%)',
         width: 'calc(100% - 32px)',
-        maxWidth: '398px',
+        maxWidth: `${containerWidth - 32}px`,
         background: '#1C1C1E',
         borderRadius: '16px',
         padding: '16px',

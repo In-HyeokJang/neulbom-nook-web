@@ -1,132 +1,27 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { devicesApi } from '@/api/devices'
-import type { Device, DeviceSettings, SensorDataPoint, DeviceAlert, AlertType } from '@/types'
-
-function deriveAlerts(
-  devices: Device[],
-  latestMap: Map<string, SensorDataPoint>,
-  settingsMap: Map<string, DeviceSettings>,
-): DeviceAlert[] {
-  const alerts: DeviceAlert[] = []
-
-  for (const device of devices) {
-    if (device.status === 'OFFLINE') {
-      alerts.push({
-        deviceId: device.id,
-        deviceName: device.name,
-        type: 'OFFLINE',
-        message: '기기가 오프라인 상태입니다',
-      })
-      continue
-    }
-    const latest = latestMap.get(device.id)
-    const settings = settingsMap.get(device.id)
-    if (!latest || !settings) continue
-
-    const checks: {
-      condition: boolean
-      type: AlertType
-      message: string
-      value?: number
-      threshold?: number
-    }[] = [
-      {
-        condition:
-          settings.temperatureMax != null && (latest.temperature ?? 0) > settings.temperatureMax,
-        type: 'TEMP_HIGH',
-        message: `온도가 너무 높습니다 (${latest.temperature?.toFixed(1)}°C)`,
-        value: latest.temperature ?? undefined,
-        threshold: settings.temperatureMax ?? undefined,
-      },
-      {
-        condition:
-          settings.temperatureMin != null && (latest.temperature ?? 99) < settings.temperatureMin,
-        type: 'TEMP_LOW',
-        message: `온도가 너무 낮습니다 (${latest.temperature?.toFixed(1)}°C)`,
-        value: latest.temperature ?? undefined,
-        threshold: settings.temperatureMin ?? undefined,
-      },
-      {
-        condition: settings.humidityMin != null && (latest.humidity ?? 100) < settings.humidityMin,
-        type: 'HUMIDITY_LOW',
-        message: `습도가 낮습니다 (${latest.humidity?.toFixed(1)}%)`,
-        value: latest.humidity ?? undefined,
-        threshold: settings.humidityMin ?? undefined,
-      },
-      {
-        condition:
-          settings.soilMoistureMin != null &&
-          (latest.soilMoisture ?? 100) < settings.soilMoistureMin,
-        type: 'SOIL_LOW',
-        message: `토양 수분이 낮습니다 (${latest.soilMoisture?.toFixed(1)}%)`,
-        value: latest.soilMoisture ?? undefined,
-        threshold: settings.soilMoistureMin ?? undefined,
-      },
-    ]
-
-    for (const { condition, type, message, value, threshold } of checks) {
-      if (condition) {
-        alerts.push({
-          deviceId: device.id,
-          deviceName: device.name,
-          type,
-          message,
-          value,
-          threshold,
-        })
-      }
-    }
-  }
-
-  return alerts
-}
-
-const ALERT_ICON: Record<AlertType, string> = {
-  OFFLINE: '📡',
-  TEMP_HIGH: '🌡️',
-  TEMP_LOW: '❄️',
-  HUMIDITY_LOW: '💧',
-  SOIL_LOW: '🌱',
-}
-
-const ALERT_COLOR: Record<AlertType, { bg: string; text: string; border: string }> = {
-  OFFLINE: { bg: '#FEF2F2', text: '#DC2626', border: '#FEE2E2' },
-  TEMP_HIGH: { bg: '#FFF7ED', text: '#C2410C', border: '#FED7AA' },
-  TEMP_LOW: { bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
-  HUMIDITY_LOW: { bg: '#EFF6FF', text: '#0369A1', border: '#BAE6FD' },
-  SOIL_LOW: { bg: '#F0FDF4', text: '#15803D', border: '#BBF7D0' },
-}
+import type { DeviceAlert } from '@/types'
+import { ALERT_ICON, ALERT_COLOR, fetchDeviceAlerts } from '@/utils/alerts'
+import Icon from '@/components/ui/Icon'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
 
 export default function AlertsPage() {
   const navigate = useNavigate()
+  const { isTabletUp } = useBreakpoint()
   const [alerts, setAlerts] = useState<DeviceAlert[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchAlerts = async () => {
       try {
-        const devRes = await devicesApi.list()
-        const devices = devRes.data.data ?? []
-        const latestMap = new Map<string, SensorDataPoint>()
-        const settingsMap = new Map<string, DeviceSettings>()
-
-        await Promise.allSettled(
-          devices.map(async (d) => {
-            const [latestRes, settingsRes] = await Promise.allSettled([
-              devicesApi.getLatestSensor(d.id),
-              devicesApi.getSettings(d.id),
-            ])
-            if (latestRes.status === 'fulfilled' && latestRes.value.data.data) {
-              latestMap.set(d.id, latestRes.value.data.data)
-            }
-            if (settingsRes.status === 'fulfilled' && settingsRes.value.data.data) {
-              settingsMap.set(d.id, settingsRes.value.data.data)
-            }
-          }),
+        const devices = (await devicesApi.list()).data.data ?? []
+        const result = await fetchDeviceAlerts(
+          devices,
+          (id) => devicesApi.getLatestSensor(id).then((r) => r.data.data ?? null),
+          (id) => devicesApi.getSettings(id).then((r) => r.data.data ?? null),
         )
-
-        setAlerts(deriveAlerts(devices, latestMap, settingsMap))
+        setAlerts(result)
       } finally {
         setLoading(false)
       }
@@ -138,7 +33,7 @@ export default function AlertsPage() {
   return (
     <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
       {/* 헤더 */}
-      <div style={{ padding: '56px 24px 12px' }}>
+      <div style={{ padding: isTabletUp ? '28px 24px 12px' : '56px 24px 12px' }}>
         <div style={{ fontSize: '20px', fontWeight: 800, color: '#111', letterSpacing: '-0.3px' }}>
           알림
         </div>
@@ -168,14 +63,34 @@ export default function AlertsPage() {
           </div>
         ) : alerts.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 24px' }}>
-            <div style={{ fontSize: '48px', marginBottom: '12px' }}>✅</div>
+            <div
+              style={{
+                width: '64px',
+                height: '64px',
+                borderRadius: '20px',
+                background: '#F0FDF4',
+                color: '#22C55E',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '14px',
+              }}
+            >
+              <Icon name="checkCircle" size={30} strokeWidth={1.8} />
+            </div>
             <div style={{ fontSize: '17px', fontWeight: 700, color: '#111', marginBottom: '6px' }}>
               모든 기기 정상
             </div>
             <div style={{ fontSize: '13px', color: '#999' }}>현재 감지된 이상 사항이 없습니다</div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div
+            style={
+              isTabletUp
+                ? { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }
+                : { display: 'flex', flexDirection: 'column', gap: '8px' }
+            }
+          >
             {alerts.map((alert, idx) => {
               const colors = ALERT_COLOR[alert.type]
               return (
@@ -196,8 +111,20 @@ export default function AlertsPage() {
                     fontFamily: 'inherit',
                   }}
                 >
-                  <div style={{ fontSize: '22px', flexShrink: 0, lineHeight: 1.2 }}>
-                    {ALERT_ICON[alert.type]}
+                  <div
+                    style={{
+                      flexShrink: 0,
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '10px',
+                      background: colors.bg === '#FEF2F2' ? '#FEE2E2' : '#fff',
+                      color: colors.text,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Icon name={ALERT_ICON[alert.type]} size={19} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div
@@ -218,17 +145,9 @@ export default function AlertsPage() {
                       </div>
                     )}
                   </div>
-                  <svg
-                    width="14"
-                    height="14"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="#999"
-                    strokeWidth={2}
-                    style={{ flexShrink: 0, marginTop: '2px' }}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
+                  <span style={{ flexShrink: 0, marginTop: '2px', color: '#999' }}>
+                    <Icon name="chevronRight" size={14} strokeWidth={2} />
+                  </span>
                 </button>
               )
             })}
@@ -246,8 +165,21 @@ export default function AlertsPage() {
               border: '1px solid #E5E7EB',
             }}
           >
-            <div style={{ fontSize: '13px', fontWeight: 700, color: '#111', marginBottom: '6px' }}>
-              💡 알림 설정
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '13px',
+                fontWeight: 700,
+                color: '#111',
+                marginBottom: '6px',
+              }}
+            >
+              <span style={{ color: '#22C55E', display: 'flex' }}>
+                <Icon name="info" size={15} />
+              </span>
+              알림 설정
             </div>
             <div style={{ fontSize: '12px', color: '#999', lineHeight: 1.6 }}>
               기기 설정에서 온도, 습도, 토양수분 임계값을 설정하면 이상 감지 시 알림이 표시됩니다

@@ -1,0 +1,72 @@
+/* 공용 버튼 — variant(색상) × size(크기) 조합 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    opacity 150ms,
+    transform 100ms;
+  outline: none;
+  border: none;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* variant */
+.primary {
+  background: #22c55e;
+  color: #fff;
+}
+.secondary {
+  background: #fff;
+  color: #111;
+  border: 1.5px solid #e5e7eb;
+}
+.ghost {
+  background: transparent;
+  color: #666;
+}
+.danger {
+  background: transparent;
+  color: #ef4444;
+  border: 1.5px solid #fecaca;
+}
+
+/* size */
+.sm {
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  min-height: 36px;
+}
+.md {
+  font-size: 14px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  min-height: 44px;
+}
+.lg {
+  font-size: 15px;
+  padding: 14px 24px;
+  border-radius: 14px;
+  min-height: 52px;
+  font-weight: 700;
+}
+
+/* 로딩 스피너 */
+.spinner {
+  flex-shrink: 0;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

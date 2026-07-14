@@ -1,0 +1,36 @@
+/* 빈 상태 플레이스홀더 */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.iconBox {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: #f0fdf4;
+  color: #22c55e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 8px;
+}
+
+.desc {
+  font-size: 13px;
+  color: #999;
+  line-height: 1.6;
+  max-width: 260px;
+  margin-bottom: 24px;
+}

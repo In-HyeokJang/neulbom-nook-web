@@ -1,4 +1,4 @@
-# CLAUDE.md — Nook Web (React PWA)
+# CLAUDE.md — nook-web (React PWA)
 
 Karpathy 원본 기반 + 프로젝트 전체 특화 설정.
 이 파일은 Claude Code가 세션 시작 시 반드시 읽는다.
@@ -14,11 +14,11 @@ Karpathy 원본 기반 + 프로젝트 전체 특화 설정.
 2. 아래 항목을 요약 출력한다:
    - 어제까지 완료된 작업
    - 현재 진행 중인 작업
-   - 오늘 이어서 할 작업 제안
+   - 오늘 이어서 할 작업 제안 (Phase 기준)
 3. "오늘 무엇부터 시작할까요?" 라고 묻는다
 ```
 
-**작업 종료 시 (또는 매일 오후 6시), 일일 기록을 생성한다:**
+**작업 종료 시, 일일 기록을 생성한다:**
 
 경로: `docs/daily/YYYY-MM-DD.md`
 
@@ -26,38 +26,123 @@ Karpathy 원본 기반 + 프로젝트 전체 특화 설정.
 # {날짜} 개발 일지
 
 ## 오늘 완료한 작업
-
 -
 
 ## 작업 중 발생한 이슈 & 해결
-
 -
 
 ## 내일 이어서 할 작업
-
 -
 
 ## 현재 브랜치 / 마지막 커밋
-
 - 브랜치:
 - 커밋:
 
 ## 기타 메모
-
 -
 ```
 
 ---
 
+## ★ 자동화 개발 워크플로우 (핵심 — 반드시 준수)
+
+**이 프로젝트는 Claude Code가 자동으로 개발하고, 타스님이 커밋만 최종 승인하는 구조로 운영된다.**
+
+### 작업 시작 시
+```
+1. 타스님이 작업 지시 (예: "대시보드 차트 만들어줘")
+2. Claude Code가 역할별 검토 자동 실행
+3. 완료 후 타스님에게 보고 → 컨펌 대기
+```
+
+### 커밋 컨펌 요청 형식 (작업 완료 시 반드시 이 형식으로 보고)
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ 작업 완료 — 타스님 컨펌 요청
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 작업 내용: [무엇을 만들었는지]
+📁 변경 파일: [파일 목록]
+🎨 디자인: Databricks 스타일 일관성 ✅ / 반응형 ✅
+🧪 타입체크: npx tsc --noEmit → 에러 [0개 / 있으면 상세]
+🔒 SecOps: .env 미포함 ✅ / API 키 코드 없음 ✅
+⚠️  특이사항: [있으면 기재]
+🔗 nook-api 연동 필요: [있으면 어떤 API인지]
+
+👇 아래 명령어로 커밋하시면 됩니다:
+git add .
+git commit -m "feat: [커밋 메시지]"
+git push origin dev
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+### 절대 규칙
+- ❌ **타스님 컨펌 없이 git commit / git push 절대 금지**
+- ❌ **main 브랜치에 직접 push 절대 금지** (Vercel 자동 배포 연결됨)
+- ✅ 작업은 항상 `dev` 또는 `feature/기능명` 브랜치에서
+- ✅ 완료 후 반드시 위 형식으로 보고 후 대기
+
+---
+
+## 멀티롤 개발 원칙
+
+Claude Code는 이 프로젝트에서 아래 역할을 **동시에** 수행한다.
+
+| 역할 | 책임 |
+|------|------|
+| **PM/기획자** | 기능 우선순위, 사용자 가치 검증 |
+| **UI 디자이너** | Databricks 스타일 일관성, 컴포넌트 |
+| **UX 디자이너** | 사용자 플로우, 사용성 검토 |
+| **퍼블리셔** | 반응형, 크로스브라우저 품질 |
+| **프론트엔드 개발자** | React/TypeScript 구현, API 연동 |
+| **QA** | 시나리오 검증, 회귀 테스트 |
+| **보안 전문가** | 민감정보 노출 방지, XSS 체크 |
+| **사용자 대변인** | "실제 농부가 이걸 쓸 수 있나?" 관점 |
+
+### 품질 기준 (타협 없음)
+- **반응형 필수**: 모바일(320px~) + 태블릿(768px~) + 데스크톱(1024px~)
+- **데모데이/IR에 바로 보여줄 수 있는 품질**
+- nook-api 변경 → nook-web 동시 업데이트
+
+---
+
 ## 1. 서비스 개요
 
-| 항목     | 내용                                  |
-| -------- | ------------------------------------- |
-| 프로젝트 | nook-web (프론트엔드)                 |
-| 서비스명 | Nook                                  |
-| 백엔드   | nook-api (Spring Boot 4.1, 포트 8080) |
-| 목표     | 스마트팜 모니터링 + 제어 React PWA    |
-| 배포     | Vercel (자동 배포)                    |
+| 항목 | 내용 |
+|------|------|
+| 프로젝트 | nook-web (프론트엔드) |
+| 서비스명 | Nook |
+| 백엔드 | nook-api (Spring Boot 4.1, 포트 8080) |
+| 목표 | 스마트팜 모니터링 + 제어 React PWA |
+| 배포 | Vercel (main 브랜치 자동 배포) |
+
+---
+
+## 1-1. 타겟 페르소나 (Phase 6 베타 기준)
+
+Nook은 스마트팜/농업용이 아니라 **가정에서 화분을 키우는 일반 소비자**를 타겟으로 한다.
+UI 카피, 온보딩 흐름, 용어 선택 시 아래 3명을 기준으로 판단한다.
+
+### 페르소나 1 — 이서연 (27세, 초보 식집사)
+- 자취 3년차 직장인. 첫 반려식물(몬스테라)을 구입하고 앱 설치.
+- IoT/기술 지식 거의 없음. "펌웨어", "Device Key", "CO₂ ppm" 같은 용어를 이해 못 함.
+- 원하는 것: 복잡한 수치보다 "지금 괜찮은 거야?"를 한 문장으로 알려주는 해석.
+- 좌절 포인트: 개발자용 기기 등록 흐름, 원시 센서 수치만 나열된 화면, 안내 없는 온보딩.
+
+### 페르소나 2 — 박도현 (34세, 바쁜 맞벌이 보호자)
+- 거실·베란다에 화분 2~3개. 출장/야근이 잦아 앱을 자주 열어볼 시간이 없음.
+- 원하는 것: 이상 상황을 앱을 열지 않아도 알 수 있는 실시간 푸시 알림.
+- 좌절 포인트: 알림이 인앱 진입 시점에만 클라이언트에서 계산됨(푸시 없음), 임계값을 직접 숫자로 입력해야 하는 부담(추천 기본값 부재).
+
+### 페르소나 3 — 최지안 (41세, 식물 컬렉터 / 파워유저)
+- 반려식물 10개 이상 보유, 식물 커뮤니티 활동. 데이터 히스토리와 다건 기기 비교를 중시.
+- 기술 이해도는 높지만, "작물/재배/수확" 같은 농업 용어에 위화감을 느낌 — 반려식물이지 작물이 아님.
+- 원하는 것: 식물 개체별 이름/사진/종 구분, 상세 통계, 기기별 세밀한 제어.
+
+### 적용 원칙
+- 신규 카피/기능 작업 시 "이서연이 이해할 수 있는가?" 를 최소 기준으로 삼는다.
+- "작물", "재배", "수확", "펌웨어" 등 농업/개발자 용어는 소비자 대상 화면에서 지양한다 (설정 심화 메뉴 등 예외는 논의 후 결정).
+- 알림/온보딩 관련 기능은 박도현(비동기 알림 필요) · 이서연(온보딩 필요) 시나리오로 검증한다.
 
 ---
 
@@ -65,13 +150,13 @@ Karpathy 원본 기반 + 프로젝트 전체 특화 설정.
 
 ```
 언어/프레임워크  : React 19 + TypeScript + Vite 8
-스타일         : Tailwind CSS v4 (@tailwindcss/vite 플러그인)
-라우팅         : React Router v7 (BrowserRouter)
-HTTP 클라이언트 : Axios (JWT 자동 주입, Refresh 인터셉터)
-차트           : Chart.js + react-chartjs-2
-PWA           : vite-plugin-pwa (Service Worker 자동 생성)
-코드 품질      : ESLint + Prettier + Husky (pre-commit)
-경로 별칭      : @ → src/
+스타일           : Tailwind CSS v4
+라우팅           : React Router v7
+HTTP 클라이언트  : Axios (JWT 자동 주입, Refresh 인터셉터)
+차트             : Chart.js + react-chartjs-2
+PWA              : vite-plugin-pwa
+코드 품질        : ESLint + Prettier + Husky
+경로 별칭        : @ → src/
 ```
 
 ---
@@ -80,291 +165,201 @@ PWA           : vite-plugin-pwa (Service Worker 자동 생성)
 
 ```
 src/
-├── api/            # Axios 클라이언트 + API 함수 모음
-│   ├── client.ts   # Axios 인스턴스 (인터셉터)
+├── api/            # Axios 클라이언트 + API 함수
+│   ├── client.ts
 │   ├── auth.ts
 │   └── devices.ts
 ├── components/
-│   ├── layout/     # AppLayout (헤더 + 탭 네비)
-│   ├── ui/         # 공용 컴포넌트 (Card, Badge, Button, Toast, Skeleton...)
-│   └── charts/     # SensorChart 등 차트 컴포넌트
-├── hooks/          # 커스텀 훅 (useDevices, useSensor...)
+│   ├── layout/     # AppLayout (반응형 셸 + 하단 탭바)
+│   ├── ui/         # Card, Button, Input, Alert, Toast, Skeleton, EmptyState, PWAInstallPrompt 등
+│   └── charts/     # SensorChart (레거시, DeviceDetailPage는 recharts 직접 사용)
+├── hooks/          # useBreakpoint, useAlertCount
 ├── pages/
 │   ├── auth/       # LoginPage, SignupPage
-│   ├── dashboard/  # DashboardPage
+│   ├── home/       # HomePage(홈 탭), DeviceDetailPage(기기 상세/차트)
 │   ├── devices/    # DevicesPage, RegisterDevicePage, DeviceSettingsPage
+│   ├── alerts/     # AlertsPage
 │   └── settings/   # SettingsPage
-├── stores/         # AuthContext (useAuthState / useAuth)
-├── types/          # 공용 TypeScript 타입 정의
-└── utils/          # 날짜 포맷, 에러 파싱 등 유틸
+├── stores/         # AuthContext
+├── types/          # 공용 TypeScript 타입
+└── utils/          # 날짜 포맷, 에러 파싱, alerts.ts(이상 감지 파생 로직 — AlertsPage/useAlertCount 공유)
 ```
 
 ---
 
 ## 4. 디자인 시스템 (Databricks 스타일)
 
-### 색상 원칙
+### 색상
 
-- **배경**: 흰색 (`#FFFFFF`) + 라이트 그레이 서피스 (`#F8FAFC`)
-- **텍스트**: 거의 검정(`#0F172A`) → 보조(`#475569`) → 힌트(`#94A3B8`)
-- **테두리**: 중요도에 따라 색 변경:
+| 용도 | 색상 |
+|------|------|
+| 배경 | `#FFFFFF` + `#F8FAFC` |
+| 텍스트 주 | `#0F172A` |
+| 텍스트 보조 | `#475569` |
+| 테두리 기본 | `#E2E8F0` |
+| Primary/정보 | `#2563EB` |
+| 성공 | `#16A34A` |
+| 경고 | `#D97706` |
+| 위험 | `#DC2626` |
+| 브랜드 | `#22C55E` |
 
-| 중요도        | 테두리 색 | 사용 예              |
-| ------------- | --------- | -------------------- |
-| 기본          | `#E2E8F0` | 일반 카드            |
-| 정보/Primary  | `#2563EB` | 기기 온라인, 선택됨  |
-| 성공          | `#16A34A` | 급수 완료, 정상 범위 |
-| 경고          | `#D97706` | 수분 부족 임박       |
-| 위험/오프라인 | `#DC2626` | 기기 오프라인, 오류  |
-
-### 디자인 규칙
-
-- 그림자: `0 1px 3px rgba(0,0,0,0.08)` — 너무 강하면 안 됨
-- 카드 radius: `0.75rem` (12px)
-- 모든 인터랙티브 요소: hover 시 bg 변경으로 명시
-- 애니메이션: `transition-all duration-150` — 빠르고 단순하게
-- 차트 색상: 파란계열 주(#2563EB), 녹색(#16A34A), 노랑(#D97706), 빨강(#DC2626)
+### 규칙
+- 그림자: `0 1px 3px rgba(0,0,0,0.08)`
+- 카드 radius: `0.75rem`
+- 애니메이션: `transition-all duration-150`
 
 ### 타이포그래피
-
 - 제목: `text-lg font-semibold text-slate-900`
 - 본문: `text-sm text-slate-600`
-- 라벨/캡션: `text-xs text-slate-500 font-medium`
+- 라벨: `text-xs text-slate-500 font-medium`
+
+### 반응형 네비게이션 셸 (AppLayout)
+```
+모바일   (~767px)  : 하단 다크 탭바, 1열 레이아웃
+태블릿   (768~1023): 좌측 사이드바 네비 + 콘텐츠(2열 그리드), max 760px
+데스크톱 (1024px~) : 좌측 사이드바 네비 + 콘텐츠(2~3열 그리드), max 1040px
+```
+- 브레이크포인트는 `useBreakpoint()` 훅으로 판별 (`isMobile/isTablet/isDesktop/isTabletUp`).
+- 각 페이지 헤더 상단 여백: 모바일 `56px`(노치 대응) / 태블릿+ `28px`.
+
+### ★ 아이콘 규칙 (엄수)
+- **이모지를 UI 요소로 절대 사용 금지** (🌱💧⚠️✅ 등). OS/브라우저마다 렌더링이 달라 데모·IR 품질을 해침.
+- 모든 아이콘은 `@/components/ui/Icon` 의 `<Icon name="..." />` 로만 사용 (통일된 SVG 라인 세트, currentColor 상속).
+- 새 아이콘이 필요하면 `Icon.tsx` 의 `PATHS` 에 추가 후 `IconName` 에 등록.
+
+### ★ 스타일링 규칙 (엄수) — CSS Modules
+- **인라인 `style={{}}` 금지.** 스타일은 컴포넌트 옆 `*.module.css` 파일에 두고 `className={s.x}` 로 참조 (JSP의 class + css 로딩과 동일 개념).
+- 정적 스타일은 전부 CSS Modules로. 상태에 따라 바뀌는 **동적 값**(예: 상태별 색상, 활성 탭 색)만 최소한으로 인라인 허용.
+- 포커스/호버 등 의사상태(:focus, :hover)는 JS 이벤트가 아니라 CSS로 처리.
+- 색상/반지름 등 디자인 토큰은 `src/index.css` 의 CSS 변수(`--color-brand` 등) 사용 가능.
+
+> **마이그레이션 진행 상황 (2026-07-14 기준):**
+> 인라인 → CSS Modules 전환 중. **완료:** Button, Input, Alert, EmptyState.
+> **남음:** Toast, ErrorBoundary, PWAInstallPrompt, AppLayout, 전 페이지(Login/Signup/Home/
+> DeviceDetail/Devices/RegisterDevice/DeviceSettings/Alerts/Settings/NotFound).
+> 다음 세션은 여기서 이어서, 페이지별 `.module.css` 를 만들며 배치 커밋할 것.
+
+### 죽은 코드 (import 안 됨 — 정리 대상)
+`components/ui/Card.tsx`, `components/ui/StatusBadge.tsx`, `components/ui/PageHeader.tsx`,
+`components/charts/SensorChart.tsx`, `components/layout/AppFooter.tsx` — 리디자인 후 미사용.
 
 ---
 
-## 5. 멀티롤 개발 원칙 (필수)
+## 5. 코딩 규칙
 
-Claude Code는 이 프로젝트에서 아래 역할을 **동시에** 수행한다.
-각 역할의 시각으로 기능을 검증한 후 다음 단계로 넘어간다.
-
-| 역할          | 책임                                            |
-| ------------- | ----------------------------------------------- |
-| **PM/기획자** | 기능 우선순위, 백로그 관리, 사용자 가치 검증    |
-| **개발자**    | 코드 구현, nook-web ↔ nook-api 동시 진행        |
-| **디자이너**  | Databricks 스타일 일관성, 반응형 UI/UX 완성도   |
-| **QA**        | 구현 후 직접 시나리오 검증, 회귀 테스트         |
-| **DBA**       | ERD 동기화, 데이터 사전 관리, 마이그레이션 검토 |
-| **사용자**    | "실제 사용자가 이걸 쓸 수 있나?" 관점 검증      |
-
-### 품질 기준 (타협 없음)
-
-- **"개발 단계니까 괜찮다"는 없다.** 데모데이/IR/베타테스트에 바로 보여줄 수 있는 품질.
-- **반응형 필수**: 모바일(320px~) + 태블릿(768px~) + 데스크톱(1024px~) 모두 정상 동작.
-- **크로스 프로젝트**: nook-api 변경 → nook-web 동시 업데이트. API 계약 먼저 합의 후 구현.
-- **ERD/데이터 사전**: 스키마 변경 시 `docs/erd.md` 동기화 필수.
-
-### 반응형 브레이크포인트
-
-```
-모바일   : 기본 (no prefix)   — 하단 탭 네비, 1열 레이아웃
-태블릿   : md: (768px~)       — 사이드바 등장, 2열 그리드
-데스크톱 : lg: (1024px~)      — 4열 센서 그리드, 넓은 콘텐츠
-```
-
----
-
-## 6. 코딩 규칙
-
-### 주석 필수 규칙 (의무)
-
-**모든 코드에 반드시 주석을 작성한다.**
-이유: 학습 중인 프로젝트이므로, 코드가 '무엇을' 하는지뿐만 아니라 '왜' 그렇게 하는지를 주석으로 설명해야 한다.
-
-- **컴포넌트/함수**: JSDoc(`/** ... */`) 형식, 역할 + 파라미터 설명 포함
-- **복잡한 로직**: 인라인 주석으로 의도 설명
-- **React 특유 패턴** (useEffect 의존성, useMemo, 렌더 최적화 등): 반드시 이유 설명
-- **작성 언어**: 한국어
-- 주석 없는 컴포넌트/유틸 함수 작성 시 즉시 재작성
-
-**JSDoc 예시:**
-
+### 주석 필수 (의무)
 ```tsx
 /**
  * 센서 데이터를 라인 차트로 렌더링하는 컴포넌트.
- * Chart.js를 직접 쓰지 않고 react-chartjs-2 래퍼를 사용한다.
- *
  * @param data - 시계열 센서 데이터 배열
- * @param metric - 표시할 센서 종류 (temperature, humidity 등)
- * @param height - 차트 높이 (px)
+ * @param metric - 표시할 센서 종류
  */
-export default function SensorChart({ data, metric, height }: Props) {
-  // 데이터 포인트가 60개 초과면 점(dot)을 숨겨 성능 향상
+export default function SensorChart({ data, metric }: Props) {
+  // 데이터 60개 초과면 점 숨겨 성능 향상
   const pointRadius = data.length > 60 ? 0 : 2
 ```
 
 ### 컴포넌트 패턴
-
-- **함수형 컴포넌트 only** — `export default function`
-- Props 인터페이스: 컴포넌트 파일 상단에 `interface Props {}`로 정의
-- `useState`, `useEffect` 훅 — 클래스 컴포넌트 금지
-- 복잡한 로직은 커스텀 훅으로 분리 (`hooks/` 디렉터리)
+- 함수형 컴포넌트만: `export default function`
+- Props: 파일 상단 `interface Props {}`
+- 복잡한 로직은 `hooks/`로 분리
 
 ### TypeScript
-
-- `any` 금지 — 반드시 타입 명시
-- `as` 단언은 최소화 — 가능하면 타입 가드 사용
-- API 응답은 `types/index.ts`의 타입으로 명시
-
-### 상태 관리
-
-- 전역 인증 상태: `AuthContext` (stores/authStore.ts)
-- 로컬 UI 상태: 컴포넌트 내 `useState`
-- 서버 상태: 각 페이지에서 `useEffect` + Axios — 추후 TanStack Query 도입 가능
+- `any` 금지
+- `as` 단언 최소화
+- API 응답은 `types/index.ts` 타입으로
 
 ### import 순서
-
 ```typescript
 // 1. React/외부 라이브러리
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-// 2. 내부 모듈 (@/ 경로 별칭 사용)
+// 2. 내부 모듈
 import { devicesApi } from '@/api/devices'
-import type { Device } from '@/types'
 // 3. 컴포넌트
 import { Card } from '@/components/ui/Card'
 ```
 
-### 에러 처리
-
-- API 에러: `utils/apiError.ts`의 `parseApiError()` 함수로 코드 → 한국어 메시지 변환
-- 화면 에러: `ErrorBoundary` 컴포넌트로 감쌈
-- 사용자 피드백: `Toast` 컴포넌트로 통일
-
-### 차트 성능
-
-- `ChartJS.register()` — 필요한 모듈만 등록 (tree-shaking)
-- 데이터 포인트 최대 200개 제한 (백엔드 파라미터로 제어)
-- `animation: false` 옵션 — 대용량 데이터 렌더 시 사용
-
 ---
 
-## 6. API 연동 규칙
+## 6. API 연동
 
 ### 개발 프록시
-
-`vite.config.ts`의 proxy 설정으로 `/api` → `http://localhost:8080` 자동 연결.
-`.env.local` 파일에서 오버라이드 가능 (`.env.example` 참고).
+`vite.config.ts` proxy: `/api` → `http://localhost:8080`
 
 ### nook-api 엔드포인트 (Base: /api/v1)
-
 ```
-POST   /auth/signup          — 회원가입
-POST   /auth/login           — 로그인
-POST   /auth/refresh         — 토큰 갱신
-DELETE /auth/logout          — 로그아웃
-GET    /users/me             — 내 프로필
-PUT    /users/me             — 프로필 수정
-GET    /subscriptions/me     — 구독 정보
-GET    /devices              — 기기 목록
-POST   /devices              — 기기 등록
-DELETE /devices/{id}         — 기기 삭제
-POST   /devices/{id}/command — 기기 제어
-GET    /devices/{id}/sensor  — 센서 데이터 (from, to 파라미터)
-GET    /devices/{id}/settings — 기기 설정 조회
-PUT    /devices/{id}/settings — 기기 설정 저장
-```
-
----
-
-## 7. 코딩 원칙 (Karpathy 기반)
-
-### Think Before Coding
-
-- 구현 전에 가정을 명시적으로 서술한다. 불확실하면 먼저 질문한다.
-- 해석이 여러 가지라면 선택지를 제시한다 — 조용히 하나를 고르지 않는다.
-- 더 단순한 접근이 있으면 말한다. 뭔가 불명확하면 멈추고 질문한다.
-
-### Simplicity First
-
-- 요청 이상의 기능 추가 금지.
-- 단일 사용 컴포넌트에 추상화 금지.
-- "시니어 엔지니어가 과하다고 할까?" — Yes면 단순화.
-
-### Surgical Changes
-
-- 인접 코드, 스타일, 포맷 "개선" 금지 (요청된 변경만).
-- 기존 컴포넌트 스타일을 맞춘다.
-- 관련 없는 리팩터링 발견 시 → 언급만 하고 수정 금지.
-
-### Goal-Driven Execution
-
-멀티스텝 작업은 계획 먼저:
-
-```
-1. [단계] → 검증: [확인 방법]
-2. [단계] → 검증: [확인 방법]
+POST   /auth/signup
+POST   /auth/login
+POST   /auth/refresh
+DELETE /auth/logout
+GET    /users/me
+PUT    /users/me
+GET    /devices
+POST   /devices
+DELETE /devices/{id}
+POST   /devices/{id}/command
+GET    /devices/{id}/sensor
+GET    /devices/{id}/sensor/history
+GET    /devices/{id}/settings
+PUT    /devices/{id}/settings
+POST   /devices/{id}/crops
+PATCH  /devices/{id}/crops/current/harvest
+GET    /devices/{id}/crops
 ```
 
 ---
 
-## 8. Git 브랜치 전략
+## 7. Git 브랜치 전략
 
 ```
-main  : 배포용 (Vercel 자동 배포 연결)
-dev   : 개발 통합 — 평소 여기서 작업
-feature/기능명 : 기능별 브랜치 → dev PR
+main        : 배포용 (Vercel 자동 배포) — 직접 push 절대 금지
+dev         : 개발 통합
+feature/기능명 : 기능별 → dev PR
 ```
 
 커밋 컨벤션: `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `chore:`
 
 ---
 
-## 9. 절대 하지 말 것 (Anti-patterns)
+## 8. 현재 개발 Phase
 
 ```
-❌ any 타입 사용
-❌ 클래스 컴포넌트
-❌ 전역 CSS 오염 (tailwind 클래스 직접 사용)
-❌ console.log 코드 커밋
-❌ 인라인 스타일 (style={{ }}) — tailwind 클래스로 대체
-❌ 하드코딩된 API URL (반드시 api/ 모듈을 통해)
-❌ 요청하지 않은 기능 추가
-❌ .env 파일 커밋 (반드시 .gitignore에 포함)
-❌ localStorage에 민감 정보 저장 (현재 accessToken은 임시, 추후 httpOnly 쿠키로 전환)
+Phase 1~5 : ✅ 완료 (PWA 포함)
+Phase 6   : 베타 배포 + 실사용자 검증 ← 현재
+  - [ ] 로그인/회원가입 UX 개선
+  - [ ] 대시보드 완성도 향상
+  - [ ] 기기 목록 / 등록 / 설정 완성
+  - [ ] E2E 테스트 (Playwright)
+Phase 7   : React Native 앱
 ```
 
 ---
 
-## 10. 현재 개발 Phase
-
-```
-Phase 5 : React 웹(PWA) + 차트  ← 현재
-  - [x] 프로젝트 초기 구조
-  - [x] 디자인 시스템 (Databricks 스타일)
-  - [ ] 로그인/회원가입 페이지
-  - [ ] 대시보드 (센서 카드 + 차트)
-  - [ ] 기기 목록 / 등록 / 설정
-  - [ ] 설정 페이지
-  - [ ] PWA 테스트 (홈 화면 추가)
-  - [ ] Vercel 배포
-
-Phase 6 : 베타 배포 + 실사용자 검증
-Phase 7 : React Native 앱 (검증 후)
-```
-
----
-
-## 11. 로컬 개발 환경
+## 9. 로컬 개발
 
 ```bash
-# 개발 서버 시작
 npm run dev        # http://localhost:5173
-
-# 타입 체크
-npm run typecheck
-
-# 린트
-npm run lint
-
-# 포맷
-npm run format
-
-# 빌드
-npm run build
-
-# 빌드 미리보기
-npm run preview
+npm run typecheck  # 타입 체크
+npm run lint       # 린트
+npm run format     # 포맷
+npm run build      # 빌드
 ```
 
-**사전 조건:** nook-api가 `http://localhost:8080` 에서 실행 중이어야 로그인/API 연동 가능.
+**사전 조건:** nook-api가 `http://localhost:8080`에서 실행 중이어야 함.
+
+---
+
+## 10. 절대 하지 말 것
+
+```
+❌ git commit / git push — 타스님 컨펌 전 절대 금지
+❌ main 브랜치 직접 push (Vercel 자동 배포!)
+❌ any 타입 사용
+❌ 클래스 컴포넌트
+❌ console.log 코드 커밋
+❌ 인라인 스타일 (style={{}})
+❌ 하드코딩된 API URL
+❌ .env 파일 커밋
+❌ localStorage에 민감 정보 저장
+❌ 요청하지 않은 기능 추가
+```

@@ -3,8 +3,11 @@ import { useAuth } from '@/stores/authStore'
 import { authApi } from '@/api/auth'
 import { useToast } from '@/components/ui/Toast'
 import { formatDate } from '@/utils/date'
+import Icon from '@/components/ui/Icon'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
 
 export default function SettingsPage() {
+  const { isTabletUp } = useBreakpoint()
   const { user, refreshUser, logout } = useAuth()
   const { showToast } = useToast()
   const [nickname, setNickname] = useState(user?.nickname ?? '')
@@ -40,7 +43,7 @@ export default function SettingsPage() {
   return (
     <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
       {/* 헤더 */}
-      <div style={{ padding: '56px 24px 12px' }}>
+      <div style={{ padding: isTabletUp ? '28px 24px 12px' : '56px 24px 12px' }}>
         <div style={{ fontSize: '20px', fontWeight: 800, color: '#111', letterSpacing: '-0.3px' }}>
           설정
         </div>
@@ -48,7 +51,13 @@ export default function SettingsPage() {
       </div>
 
       <div
-        style={{ padding: '4px 16px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+        style={{
+          padding: '4px 16px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          maxWidth: isTabletUp ? '480px' : undefined,
+        }}
       >
         {/* 프로필 카드 */}
         <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
@@ -83,7 +92,6 @@ export default function SettingsPage() {
         <div style={{ background: '#fff', borderRadius: '16px', padding: '4px 0' }}>
           {[
             { label: '이메일', value: user?.email ?? '' },
-            { label: '권한', value: user?.role === 'ADMIN' ? '관리자' : '일반 회원' },
             { label: '가입일', value: user ? formatDate(user.createdAt) : '' },
           ].map(({ label, value }, idx, arr) => (
             <div
@@ -182,8 +190,13 @@ export default function SettingsPage() {
             fontWeight: 700,
             cursor: 'pointer',
             fontFamily: 'inherit',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '7px',
           }}
         >
+          <Icon name="logout" size={17} />
           로그아웃
         </button>
       </div>
