@@ -26,19 +26,24 @@ Karpathy 원본 기반 + 프로젝트 전체 특화 설정.
 # {날짜} 개발 일지
 
 ## 오늘 완료한 작업
+
 -
 
 ## 작업 중 발생한 이슈 & 해결
+
 -
 
 ## 내일 이어서 할 작업
+
 -
 
 ## 현재 브랜치 / 마지막 커밋
+
 - 브랜치:
 - 커밋:
 
 ## 기타 메모
+
 -
 ```
 
@@ -49,6 +54,7 @@ Karpathy 원본 기반 + 프로젝트 전체 특화 설정.
 **이 프로젝트는 Claude Code가 자동으로 개발하고, 타스님이 커밋만 최종 승인하는 구조로 운영된다.**
 
 ### 작업 시작 시
+
 ```
 1. 타스님이 작업 지시 (예: "대시보드 차트 만들어줘")
 2. Claude Code가 역할별 검토 자동 실행
@@ -77,6 +83,7 @@ git push origin dev
 ```
 
 ### 절대 규칙
+
 - ❌ **타스님 컨펌 없이 git commit / git push 절대 금지**
 - ❌ **main 브랜치에 직접 push 절대 금지** (Vercel 자동 배포 연결됨)
 - ✅ 작업은 항상 `dev` 또는 `feature/기능명` 브랜치에서
@@ -88,18 +95,19 @@ git push origin dev
 
 Claude Code는 이 프로젝트에서 아래 역할을 **동시에** 수행한다.
 
-| 역할 | 책임 |
-|------|------|
-| **PM/기획자** | 기능 우선순위, 사용자 가치 검증 |
-| **UI 디자이너** | Databricks 스타일 일관성, 컴포넌트 |
-| **UX 디자이너** | 사용자 플로우, 사용성 검토 |
-| **퍼블리셔** | 반응형, 크로스브라우저 품질 |
-| **프론트엔드 개발자** | React/TypeScript 구현, API 연동 |
-| **QA** | 시나리오 검증, 회귀 테스트 |
-| **보안 전문가** | 민감정보 노출 방지, XSS 체크 |
-| **사용자 대변인** | "실제 농부가 이걸 쓸 수 있나?" 관점 |
+| 역할                  | 책임                                |
+| --------------------- | ----------------------------------- |
+| **PM/기획자**         | 기능 우선순위, 사용자 가치 검증     |
+| **UI 디자이너**       | Databricks 스타일 일관성, 컴포넌트  |
+| **UX 디자이너**       | 사용자 플로우, 사용성 검토          |
+| **퍼블리셔**          | 반응형, 크로스브라우저 품질         |
+| **프론트엔드 개발자** | React/TypeScript 구현, API 연동     |
+| **QA**                | 시나리오 검증, 회귀 테스트          |
+| **보안 전문가**       | 민감정보 노출 방지, XSS 체크        |
+| **사용자 대변인**     | "실제 농부가 이걸 쓸 수 있나?" 관점 |
 
 ### 품질 기준 (타협 없음)
+
 - **반응형 필수**: 모바일(320px~) + 태블릿(768px~) + 데스크톱(1024px~)
 - **데모데이/IR에 바로 보여줄 수 있는 품질**
 - nook-api 변경 → nook-web 동시 업데이트
@@ -108,13 +116,13 @@ Claude Code는 이 프로젝트에서 아래 역할을 **동시에** 수행한�
 
 ## 1. 서비스 개요
 
-| 항목 | 내용 |
-|------|------|
-| 프로젝트 | nook-web (프론트엔드) |
-| 서비스명 | Nook |
-| 백엔드 | nook-api (Spring Boot 4.1, 포트 8080) |
-| 목표 | 스마트팜 모니터링 + 제어 React PWA |
-| 배포 | Vercel (main 브랜치 자동 배포) |
+| 항목     | 내용                                  |
+| -------- | ------------------------------------- |
+| 프로젝트 | nook-web (프론트엔드)                 |
+| 서비스명 | Nook                                  |
+| 백엔드   | nook-api (Spring Boot 4.1, 포트 8080) |
+| 목표     | 스마트팜 모니터링 + 제어 React PWA    |
+| 배포     | Vercel (main 브랜치 자동 배포)        |
 
 ---
 
@@ -124,22 +132,26 @@ Nook은 스마트팜/농업용이 아니라 **가정에서 화분을 키우는 �
 UI 카피, 온보딩 흐름, 용어 선택 시 아래 3명을 기준으로 판단한다.
 
 ### 페르소나 1 — 이서연 (27세, 초보 식집사)
+
 - 자취 3년차 직장인. 첫 반려식물(몬스테라)을 구입하고 앱 설치.
 - IoT/기술 지식 거의 없음. "펌웨어", "Device Key", "CO₂ ppm" 같은 용어를 이해 못 함.
 - 원하는 것: 복잡한 수치보다 "지금 괜찮은 거야?"를 한 문장으로 알려주는 해석.
 - 좌절 포인트: 개발자용 기기 등록 흐름, 원시 센서 수치만 나열된 화면, 안내 없는 온보딩.
 
 ### 페르소나 2 — 박도현 (34세, 바쁜 맞벌이 보호자)
+
 - 거실·베란다에 화분 2~3개. 출장/야근이 잦아 앱을 자주 열어볼 시간이 없음.
 - 원하는 것: 이상 상황을 앱을 열지 않아도 알 수 있는 실시간 푸시 알림.
 - 좌절 포인트: 알림이 인앱 진입 시점에만 클라이언트에서 계산됨(푸시 없음), 임계값을 직접 숫자로 입력해야 하는 부담(추천 기본값 부재).
 
 ### 페르소나 3 — 최지안 (41세, 식물 컬렉터 / 파워유저)
+
 - 반려식물 10개 이상 보유, 식물 커뮤니티 활동. 데이터 히스토리와 다건 기기 비교를 중시.
 - 기술 이해도는 높지만, "작물/재배/수확" 같은 농업 용어에 위화감을 느낌 — 반려식물이지 작물이 아님.
 - 원하는 것: 식물 개체별 이름/사진/종 구분, 상세 통계, 기기별 세밀한 제어.
 
 ### 적용 원칙
+
 - 신규 카피/기능 작업 시 "이서연이 이해할 수 있는가?" 를 최소 기준으로 삼는다.
 - "작물", "재배", "수확", "펌웨어" 등 농업/개발자 용어는 소비자 대상 화면에서 지양한다 (설정 심화 메뉴 등 예외는 논의 후 결정).
 - 알림/온보딩 관련 기능은 박도현(비동기 알림 필요) · 이서연(온보딩 필요) 시나리오로 검증한다.
@@ -191,55 +203,63 @@ src/
 
 ### 색상
 
-| 용도 | 색상 |
-|------|------|
-| 배경 | `#FFFFFF` + `#F8FAFC` |
-| 텍스트 주 | `#0F172A` |
-| 텍스트 보조 | `#475569` |
-| 테두리 기본 | `#E2E8F0` |
-| Primary/정보 | `#2563EB` |
-| 성공 | `#16A34A` |
-| 경고 | `#D97706` |
-| 위험 | `#DC2626` |
-| 브랜드 | `#22C55E` |
+| 용도         | 색상                  |
+| ------------ | --------------------- |
+| 배경         | `#FFFFFF` + `#F8FAFC` |
+| 텍스트 주    | `#0F172A`             |
+| 텍스트 보조  | `#475569`             |
+| 테두리 기본  | `#E2E8F0`             |
+| Primary/정보 | `#2563EB`             |
+| 성공         | `#16A34A`             |
+| 경고         | `#D97706`             |
+| 위험         | `#DC2626`             |
+| 브랜드       | `#22C55E`             |
 
 ### 규칙
+
 - 그림자: `0 1px 3px rgba(0,0,0,0.08)`
 - 카드 radius: `0.75rem`
 - 애니메이션: `transition-all duration-150`
 
 ### 타이포그래피
+
 - 제목: `text-lg font-semibold text-slate-900`
 - 본문: `text-sm text-slate-600`
 - 라벨: `text-xs text-slate-500 font-medium`
 
 ### 반응형 네비게이션 셸 (AppLayout)
+
 ```
 모바일   (~767px)  : 하단 다크 탭바, 1열 레이아웃
 태블릿   (768~1023): 좌측 사이드바 네비 + 콘텐츠(2열 그리드), max 760px
 데스크톱 (1024px~) : 좌측 사이드바 네비 + 콘텐츠(2~3열 그리드), max 1040px
 ```
+
 - 브레이크포인트는 `useBreakpoint()` 훅으로 판별 (`isMobile/isTablet/isDesktop/isTabletUp`).
 - 각 페이지 헤더 상단 여백: 모바일 `56px`(노치 대응) / 태블릿+ `28px`.
 
 ### ★ 아이콘 규칙 (엄수)
+
 - **이모지를 UI 요소로 절대 사용 금지** (🌱💧⚠️✅ 등). OS/브라우저마다 렌더링이 달라 데모·IR 품질을 해침.
 - 모든 아이콘은 `@/components/ui/Icon` 의 `<Icon name="..." />` 로만 사용 (통일된 SVG 라인 세트, currentColor 상속).
 - 새 아이콘이 필요하면 `Icon.tsx` 의 `PATHS` 에 추가 후 `IconName` 에 등록.
 
 ### ★ 스타일링 규칙 (엄수) — CSS Modules
+
 - **인라인 `style={{}}` 금지.** 스타일은 컴포넌트 옆 `*.module.css` 파일에 두고 `className={s.x}` 로 참조 (JSP의 class + css 로딩과 동일 개념).
 - 정적 스타일은 전부 CSS Modules로. 상태에 따라 바뀌는 **동적 값**(예: 상태별 색상, 활성 탭 색)만 최소한으로 인라인 허용.
 - 포커스/호버 등 의사상태(:focus, :hover)는 JS 이벤트가 아니라 CSS로 처리.
 - 색상/반지름 등 디자인 토큰은 `src/index.css` 의 CSS 변수(`--color-brand` 등) 사용 가능.
 
 > **마이그레이션 진행 상황 (2026-07-14 기준):**
-> 인라인 → CSS Modules 전환 중. **완료:** Button, Input, Alert, EmptyState.
-> **남음:** Toast, ErrorBoundary, PWAInstallPrompt, AppLayout, 전 페이지(Login/Signup/Home/
-> DeviceDetail/Devices/RegisterDevice/DeviceSettings/Alerts/Settings/NotFound).
+> 인라인 → CSS Modules 전환 중. **완료:** Button, Input, Alert, EmptyState, Login, Signup.
+> **남음:** Toast, ErrorBoundary, PWAInstallPrompt, AppLayout, 페이지(Home/DeviceDetail/
+> Devices/RegisterDevice/DeviceSettings/Alerts/Settings/NotFound).
 > 다음 세션은 여기서 이어서, 페이지별 `.module.css` 를 만들며 배치 커밋할 것.
+> 레이아웃 반응형 분기는 CSS 미디어쿼리로 처리(로그인/회원가입이 그 예시 — `auth/Auth.module.css`).
 
 ### 죽은 코드 (import 안 됨 — 정리 대상)
+
 `components/ui/Card.tsx`, `components/ui/StatusBadge.tsx`, `components/ui/PageHeader.tsx`,
 `components/charts/SensorChart.tsx`, `components/layout/AppFooter.tsx` — 리디자인 후 미사용.
 
@@ -248,6 +268,7 @@ src/
 ## 5. 코딩 규칙
 
 ### 주석 필수 (의무)
+
 ```tsx
 /**
  * 센서 데이터를 라인 차트로 렌더링하는 컴포넌트.
@@ -260,16 +281,19 @@ export default function SensorChart({ data, metric }: Props) {
 ```
 
 ### 컴포넌트 패턴
+
 - 함수형 컴포넌트만: `export default function`
 - Props: 파일 상단 `interface Props {}`
 - 복잡한 로직은 `hooks/`로 분리
 
 ### TypeScript
+
 - `any` 금지
 - `as` 단언 최소화
 - API 응답은 `types/index.ts` 타입으로
 
 ### import 순서
+
 ```typescript
 // 1. React/외부 라이브러리
 import { useState } from 'react'
@@ -284,9 +308,11 @@ import { Card } from '@/components/ui/Card'
 ## 6. API 연동
 
 ### 개발 프록시
+
 `vite.config.ts` proxy: `/api` → `http://localhost:8080`
 
 ### nook-api 엔드포인트 (Base: /api/v1)
+
 ```
 POST   /auth/signup
 POST   /auth/login
