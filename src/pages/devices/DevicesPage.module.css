@@ -1,0 +1,189 @@
+/* 디바이스 목록 — 카드 그리드(모바일 1열 / ≥768 2열 / ≥1024 3열). */
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+.header {
+  padding: 56px 24px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .header {
+    padding: 28px 24px 12px;
+  }
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.addBtn {
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.listWrap {
+  padding: 4px 16px 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1.5px solid #e5e7eb;
+  padding: 16px;
+}
+.card.offline {
+  border-color: #fee2e2;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.cardInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zone {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.statusPill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: #dcfce7;
+  border-radius: 10px;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.statusPill.offline {
+  background: #fee2e2;
+}
+
+.statusDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+}
+.statusPill.offline .statusDot {
+  background: #ef4444;
+}
+
+.statusText {
+  font-size: 10px;
+  font-weight: 600;
+  color: #16a34a;
+}
+.statusPill.offline .statusText {
+  color: #dc2626;
+}
+
+.keyBlock {
+  margin-bottom: 12px;
+}
+
+.key {
+  font-size: 11px;
+  color: #bbb;
+  font-family: monospace;
+  margin-bottom: 2px;
+}
+
+.lastSeen {
+  font-size: 11px;
+  color: #999;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 12px;
+}
+
+.settingsBtn {
+  flex: 1;
+  background: #f3f4f6;
+  color: #444;
+  border: none;
+  border-radius: 10px;
+  padding: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.deleteBtn {
+  flex: 1;
+  background: #fef2f2;
+  color: #dc2626;
+  border: none;
+  border-radius: 10px;
+  padding: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}

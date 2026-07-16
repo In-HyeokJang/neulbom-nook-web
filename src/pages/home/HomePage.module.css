@@ -1,0 +1,289 @@
+/* 홈(대시보드) — Hero 카드 + 디바이스 목록.
+   반응형 분기는 미디어쿼리로(≥768 태블릿+), 상태별 색은 variant 클래스로. */
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+/* ── 헤더 ── */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 56px 24px 12px; /* 모바일: 노치 대응 상단 여백 */
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding: 28px 24px 12px;
+  }
+}
+
+.greeting {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.3px;
+}
+
+/* 모바일=Nook / 태블릿+=안녕하세요 (콘텐츠 토글) */
+.greetDesktop {
+  display: none;
+}
+@media (min-width: 768px) {
+  .greetMobile {
+    display: none;
+  }
+  .greetDesktop {
+    display: inline;
+  }
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ── 본문 컨테이너 (태블릿+ 2열 그리드) ── */
+@media (min-width: 768px) {
+  .body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 0 16px;
+  }
+}
+
+/* ── Hero 카드 ── */
+.heroWrap {
+  padding: 0 16px 12px;
+}
+@media (min-width: 768px) {
+  .heroWrap {
+    padding: 0;
+  }
+}
+
+.hero {
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  border-radius: 20px;
+  padding: 20px;
+  color: #fff;
+}
+.hero.offline {
+  background: linear-gradient(135deg, #9ca3af, #6b7280);
+}
+
+.heroTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.heroName {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.heroBadge {
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.heroBadge.warn {
+  background: rgba(251, 191, 36, 0.35);
+}
+
+.heroTemp {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 18px;
+  font-feature-settings: 'tnum';
+}
+
+.sensorGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sensorCell {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+
+.sensorValue {
+  font-size: 15px;
+  font-weight: 700;
+  font-feature-settings: 'tnum';
+}
+
+.sensorLabel {
+  font-size: 9px;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+.heroActions {
+  display: flex;
+  gap: 8px;
+}
+
+.waterBtn {
+  flex: 1;
+  background: #fff;
+  color: #16a34a;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.waterBtn:disabled {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
+.detailBtn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ── 디바이스 목록 ── */
+.listWrap {
+  padding: 4px 16px 0;
+}
+@media (min-width: 768px) {
+  .listWrap {
+    padding: 4px 0 0;
+  }
+}
+
+.listTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.deviceCard {
+  background: #fff;
+  border-radius: 14px;
+  border: 1.5px solid #e5e7eb;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.deviceCard.selected {
+  border-color: #bbf7d0;
+}
+.deviceCard.cardOffline {
+  border-color: #fee2e2;
+}
+
+.deviceBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.deviceName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deviceMeta {
+  font-size: 11px;
+  color: #999;
+}
+.deviceMeta.metaOffline {
+  color: #ef4444;
+}
+
+/* ── 공통 표식 ── */
+.statusDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+.statusDot.offline {
+  background: #ef4444;
+}
+.statusDot.warn {
+  background: #f59e0b;
+}
+
+.initial {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #dcfce7;
+  color: #16a34a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.initial.offline {
+  background: #fee2e2;
+  color: #dc2626;
+}

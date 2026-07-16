@@ -251,15 +251,16 @@ src/
 - 포커스/호버 등 의사상태(:focus, :hover)는 JS 이벤트가 아니라 CSS로 처리.
 - 색상/반지름 등 디자인 토큰은 `src/index.css` 의 CSS 변수(`--color-brand` 등) 사용 가능.
 
-> **마이그레이션 진행 상황 (2026-07-14 기준):**
-> 인라인 → CSS Modules 전환 중. **완료:** Button, Input, Alert, EmptyState, Login, Signup,
-> Toast, ErrorBoundary, PWAInstallPrompt, AppLayout.
-> **남음:** 페이지(Home/DeviceDetail/Devices/RegisterDevice/DeviceSettings/
-> Alerts/Settings/NotFound).
-> 다음 세션은 여기서 이어서, 페이지별 `.module.css` 를 만들며 배치 커밋할 것.
-> 레이아웃 반응형 분기는 CSS 미디어쿼리로 처리(로그인/회원가입이 그 예시 — `auth/Auth.module.css`).
-> PWAInstallPrompt·AppLayout도 `useBreakpoint` 제거: AppLayout은 사이드바/탭바를 둘 다 렌더하고
-> 표시를 미디어쿼리(`display`)로 전환(모바일=탭바 / ≥768=사이드바). 활성 탭 색만 active 클래스로.
+> **마이그레이션 진행 상황 (2026-07-14 — 전체 완료):**
+> 인라인 → CSS Modules 전환 **완료.** 컴포넌트(Button/Input/Alert/EmptyState/Toast/
+> ErrorBoundary/PWAInstallPrompt), 레이아웃(AppLayout), 인증(Login/Signup), 페이지 8종
+> (Home/DeviceDetail/Devices/RegisterDevice/DeviceSettings/Alerts/Settings/NotFound) 전부 전환됨.
+> 이제 **모든 신규 화면은 처음부터 `*.module.css` + `className={s.x}` 로 작성**하고 인라인 style 금지.
+>
+> - 반응형 분기는 CSS 미디어쿼리로(≥768 태블릿, ≥1024 데스크톱). `useBreakpoint`는 레이아웃 표시
+>   전환에 쓰지 말 것 — 요소를 둘 다 렌더하고 `display` 미디어쿼리로 전환(AppLayout이 표준 예시).
+> - 진짜 동적값(센서별 색, 데이터 기반 ALERT_COLOR 등)만 최소 인라인 허용, 나머지 상태는 variant 클래스.
+> - `useBreakpoint` 훅 자체는 아직 존재하나 현재 미사용 → 다음 정리 시 삭제 검토.
 
 ### 죽은 코드 (import 안 됨 — 정리 대상)
 
