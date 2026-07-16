@@ -1,0 +1,164 @@
+/* 약관 동의 화면 — 셸(page/brand/formPanel 등)은 Auth.module.css 재사용, 여기는 약관 목록 전용 */
+
+/* 전체 동의 */
+.allRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 12px;
+  margin-top: 4px;
+  background: var(--color-brand-xlight);
+  border: 1.5px solid var(--color-border-green);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.allLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.allNote {
+  margin: 6px 0 14px 4px;
+  font-size: 12px;
+  color: var(--color-text-hint);
+}
+
+/* 체크 표시 */
+.check {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: transparent;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+.check.checked {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: #fff;
+}
+
+/* 개별 약관 목록 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.itemCheckBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding: 12px 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  min-height: 44px;
+}
+
+.itemLabel {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.required {
+  color: var(--color-brand-dark);
+  font-weight: 600;
+}
+
+.optional {
+  color: var(--color-text-hint);
+  font-weight: 500;
+}
+
+.viewBtn {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--color-text-sub);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 약관 본문 */
+.content {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  background: var(--color-page-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-text-sub);
+}
+
+.content p {
+  margin: 0 0 10px;
+}
+
+.content p:last-child {
+  margin-bottom: 0;
+}
+
+.content strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* 법률 검토 전 초안 경고 */
+.content :global(.draft) {
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: 6px;
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+.blockNote {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-text-hint);
+  text-align: center;
+}

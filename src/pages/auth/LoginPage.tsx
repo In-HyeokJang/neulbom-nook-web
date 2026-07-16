@@ -79,9 +79,22 @@ export default function LoginPage() {
             </Button>
           </form>
 
+          {/* 계정을 못 찾는 사용자를 위한 출구 — 로그인 실패 시 가장 필요한 링크다 */}
+          <p className={s.helpLinks}>
+            <Link to="/find-email" className={s.footerLink}>
+              이메일 찾기
+            </Link>
+            <span className={s.helpDivider} aria-hidden="true">
+              ·
+            </span>
+            <Link to="/reset-password" className={s.footerLink}>
+              비밀번호 재설정
+            </Link>
+          </p>
+
           <p className={s.footer}>
-            계정이 없으신가요?{' '}
-            <Link to="/signup" className={s.footerLink}>
+            계정이 없으신가요? {/* 가입은 약관 동의부터 — /signup 직접 진입은 /terms 로 돌아간다 */}
+            <Link to="/terms" className={s.footerLink}>
               회원가입
             </Link>
           </p>
