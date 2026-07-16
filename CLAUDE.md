@@ -183,9 +183,8 @@ src/
 │   └── devices.ts
 ├── components/
 │   ├── layout/     # AppLayout (반응형 셸 + 하단 탭바)
-│   ├── ui/         # Card, Button, Input, Alert, Toast, Skeleton, EmptyState, PWAInstallPrompt 등
-│   └── charts/     # SensorChart (레거시, DeviceDetailPage는 recharts 직접 사용)
-├── hooks/          # useBreakpoint, useAlertCount
+│   └── ui/         # Button, Input, Alert, Toast, Skeleton, EmptyState, Icon, PWAInstallPrompt 등
+├── hooks/          # useAlertCount
 ├── pages/
 │   ├── auth/       # LoginPage, SignupPage
 │   ├── home/       # HomePage(홈 탭), DeviceDetailPage(기기 상세/차트)
@@ -235,7 +234,7 @@ src/
 데스크톱 (1024px~) : 좌측 사이드바 네비 + 콘텐츠(2~3열 그리드), max 1040px
 ```
 
-- 브레이크포인트는 `useBreakpoint()` 훅으로 판별 (`isMobile/isTablet/isDesktop/isTabletUp`).
+- 브레이크포인트 분기는 **CSS 미디어쿼리로만** 처리한다 (JS 훅 없음 — AppLayout이 표준 예시).
 - 각 페이지 헤더 상단 여백: 모바일 `56px`(노치 대응) / 태블릿+ `28px`.
 
 ### ★ 아이콘 규칙 (엄수)
@@ -260,12 +259,12 @@ src/
 > - 반응형 분기는 CSS 미디어쿼리로(≥768 태블릿, ≥1024 데스크톱). `useBreakpoint`는 레이아웃 표시
 >   전환에 쓰지 말 것 — 요소를 둘 다 렌더하고 `display` 미디어쿼리로 전환(AppLayout이 표준 예시).
 > - 진짜 동적값(센서별 색, 데이터 기반 ALERT_COLOR 등)만 최소 인라인 허용, 나머지 상태는 variant 클래스.
-> - `useBreakpoint` 훅 자체는 아직 존재하나 현재 미사용 → 다음 정리 시 삭제 검토.
+> - `useBreakpoint` 훅은 소비처 0이 되어 **2026-07-16 삭제됨.** 다시 만들지 말 것.
 
-### 죽은 코드 (import 안 됨 — 정리 대상)
+### 죽은 코드 정리 (2026-07-16 완료)
 
-`components/ui/Card.tsx`, `components/ui/StatusBadge.tsx`, `components/ui/PageHeader.tsx`,
-`components/charts/SensorChart.tsx`, `components/layout/AppFooter.tsx` — 리디자인 후 미사용.
+`Card`, `StatusBadge`, `PageHeader`, `SensorChart`, `AppFooter`, `hooks/useBreakpoint.ts`
+— 리디자인 후 소비처 0 확인하고 전부 삭제함. 차트는 `DeviceDetailPage`가 recharts를 직접 사용한다.
 
 ---
 
@@ -304,7 +303,7 @@ import { useState } from 'react'
 // 2. 내부 모듈
 import { devicesApi } from '@/api/devices'
 // 3. 컴포넌트
-import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
 ```
 
 ---
