@@ -1,6 +1,10 @@
 /* 반응형 앱 셸: 모바일=하단 탭바 / 태블릿+=좌측 사이드바.
    레이아웃 분기는 전부 CSS 미디어쿼리로 (JS useBreakpoint 미사용). */
 .shell {
+  /* width:100% 필수 — #root가 justify-content:center 인 flex 컨테이너라,
+     너비를 주지 않으면 셸이 콘텐츠 크기로 줄어들어 다크 배경 한가운데 뜬 "폰 앱" 처럼 보인다.
+     (인증 화면의 .page 가 정상 동작했던 이유가 이 한 줄이다.) */
+  width: 100%;
   min-height: 100dvh;
   display: flex;
   background: #f8f9fa;
