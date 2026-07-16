@@ -1,13 +1,13 @@
 import { useState, useEffect, createContext, useContext } from 'react'
 import type { UserProfile } from '@/types'
-import { authApi } from '@/api/auth'
+import { authApi, type SignupPayload } from '@/api/auth'
 
 interface AuthState {
   user: UserProfile | null
   isLoading: boolean
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
-  signup: (email: string, password: string, nickname?: string) => Promise<void>
+  signup: (payload: SignupPayload) => Promise<void>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }
@@ -42,8 +42,8 @@ export function useAuthState(): AuthState {
     setUser(meRes.data.data!)
   }
 
-  const signup = async (email: string, password: string, nickname?: string) => {
-    const res = await authApi.signup(email, password, nickname)
+  const signup = async (payload: SignupPayload) => {
+    const res = await authApi.signup(payload)
     const { accessToken, refreshToken } = res.data.data!
     localStorage.setItem('accessToken', accessToken)
     localStorage.setItem('refreshToken', refreshToken)

@@ -1,0 +1,86 @@
+/* 계정 찾기 / 비밀번호 재설정 결과 영역 — 셸은 Auth.module.css 재사용 */
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.resultLead {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.emptyLead {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text-sub);
+}
+
+.resultNote {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-sub);
+}
+
+.resultNote strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.emailList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+
+.emailItem {
+  padding: 14px 16px;
+  background: var(--color-brand-xlight);
+  border: 1.5px solid var(--color-border-green);
+  border-radius: var(--radius-card);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  word-break: break-all;
+}
+
+.primaryLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 14px 24px;
+  background: var(--color-brand);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 150ms;
+}
+
+.primaryLink:hover {
+  opacity: 0.9;
+}
+
+.retryBtn {
+  min-height: 44px;
+  padding: 10px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--color-text-sub);
+  text-decoration: underline;
+  cursor: pointer;
+}

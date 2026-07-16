@@ -67,6 +67,15 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: proxyTarget,
           changeOrigin: true,
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              // 브라우저는 same-origin POST에도 Origin 헤더를 붙인다. 배포 API의 CORS 허용
+              // 오리진에는 localhost가 없으므로 그대로 전달하면 "Invalid CORS request" 403이 난다.
+              // 이 프록시는 서버사이드에서 대신 호출하는 것이라 CORS 대상이 아니므로 Origin을 뗀다.
+              // (서버의 CORS 설정을 느슨하게 푸는 것보다 안전하다 — 운영 정책은 그대로 둔다.)
+              proxyReq.removeHeader('origin')
+            })
+          },
         },
       },
     },

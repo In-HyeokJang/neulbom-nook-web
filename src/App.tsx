@@ -6,6 +6,9 @@ import AppLayout from '@/components/layout/AppLayout'
 import Icon from '@/components/ui/Icon'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignupPage from '@/pages/auth/SignupPage'
+import TermsPage from '@/pages/auth/TermsPage'
+import FindEmailPage from '@/pages/auth/FindEmailPage'
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import HomePage from '@/pages/home/HomePage'
 import DeviceDetailPage from '@/pages/home/DeviceDetailPage'
 import DevicesPage from '@/pages/devices/DevicesPage'
@@ -43,7 +46,11 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      {/* 가입 1단계: 약관 동의 → 2단계: /signup (약관 미동의로 직접 접근 시 /terms로 돌려보냄) */}
+      <Route path="/terms" element={<TermsPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/find-email" element={<FindEmailPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="/"
         element={

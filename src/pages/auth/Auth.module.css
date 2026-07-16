@@ -164,3 +164,17 @@
     padding: 48px 64px;
   }
 }
+
+/* 로그인 하단 보조 링크 — 이메일 찾기 / 비밀번호 재설정 */
+.helpLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.helpDivider {
+  color: var(--color-text-hint);
+}
