@@ -97,7 +97,7 @@ export default function SettingsPage() {
           ))}
         </div>
 
-        {/* 로그아웃 */}
+        {/* 로그아웃 — 그리드의 한 칸을 차지한다(전체 폭으로 뻗으면 버튼이 과하게 커진다) */}
         <button onClick={() => logout()} className={s.logoutBtn}>
           <Icon name="logout" size={17} />
           로그아웃

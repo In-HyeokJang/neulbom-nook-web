@@ -1,15 +1,17 @@
-/* 설정 — 프로필/계정/앱 정보. ≥768에서 폭 제한. */
+/* 설정 — 프로필/계정/앱 정보. 폭은 유동(고정 px 단계 없음). */
 .page {
   background: #f8f9fa;
   min-height: 100%;
 }
 
+/* 좌우 여백은 뷰포트에 따라 연속적으로 — 좁으면 16px, 넓으면 32px까지.
+   상단 여백만 노치 대응으로 모바일/데스크톱이 다르다. */
 .header {
-  padding: 56px 24px 12px;
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
 }
 @media (min-width: 768px) {
   .header {
-    padding: 28px 24px 12px;
+    padding-top: 28px;
   }
 }
 
@@ -26,16 +28,18 @@
   margin-top: 2px;
 }
 
+/* 카드가 자리 폭에 따라 스스로 열 수를 정한다(auto-fit) — breakpoint 없이 유동적으로
+   1열 → 2열 → 3열이 된다. min(320px, 100%)는 화면이 320px보다 좁아도 넘치지 않게 한다.
+   (기존엔 max-width:480px + margin 없음이라 넓은 화면에서 왼쪽에 치우친 좁은 컬럼이었다.) */
 .content {
-  padding: 4px 16px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-@media (min-width: 768px) {
-  .content {
-    max-width: 480px;
-  }
+  padding: 4px clamp(16px, 3vw, 32px) 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: clamp(12px, 1.4vw, 16px);
+  align-content: start;
+  /* 카드가 행 높이에 맞춰 늘어나지 않고 각자 내용만큼만 차지하게 —
+     이게 없으면 내용이 적은 카드(프로필)에 빈 공간이 크게 생긴다. */
+  align-items: start;
 }
 
 .card {

@@ -1,5 +1,5 @@
 /* 홈(대시보드) — Hero 카드 + 디바이스 목록.
-   반응형 분기는 미디어쿼리로(≥768 태블릿+), 상태별 색은 variant 클래스로. */
+   본문은 auto-fit 그리드로 유동 배치, 상태별 색은 variant 클래스로. */
 .page {
   background: #f8f9fa;
   min-height: 100%;
@@ -10,12 +10,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 56px 24px 12px; /* 모바일: 노치 대응 상단 여백 */
+  padding: 56px clamp(16px, 3vw, 32px) 12px; /* 모바일: 노치 대응 상단 여백 */
 }
 
 @media (min-width: 768px) {
   .header {
-    padding: 28px 24px 12px;
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
   }
 }
 
@@ -58,24 +58,20 @@
   font-weight: 700;
 }
 
-/* ── 본문 컨테이너 (태블릿+ 2열 그리드) ── */
-@media (min-width: 768px) {
-  .body {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    padding: 0 16px;
-  }
+/* ── 본문 컨테이너 ──
+   breakpoint 없이 자리 폭에 따라 1열 ↔ 2열이 된다. 각 열이 340px를 확보하지 못하면
+   자동으로 1열로 떨어진다(기존엔 768px에서 강제로 2열이 되어 좁은 태블릿에서 눌렸다). */
+.body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: clamp(12px, 1.5vw, 20px);
+  padding-inline: clamp(16px, 3vw, 32px);
+  align-items: start;
 }
 
 /* ── Hero 카드 ── */
 .heroWrap {
-  padding: 0 16px 12px;
-}
-@media (min-width: 768px) {
-  .heroWrap {
-    padding: 0;
-  }
+  padding: 0 0 12px;
 }
 
 .hero {
@@ -187,14 +183,9 @@
   font-family: inherit;
 }
 
-/* ── 디바이스 목록 ── */
+/* ── 디바이스 목록 ── (좌우 여백은 .body 그리드가 담당) */
 .listWrap {
-  padding: 4px 16px 0;
-}
-@media (min-width: 768px) {
-  .listWrap {
-    padding: 4px 0 0;
-  }
+  padding: 4px 0 0;
 }
 
 .listTitle {

@@ -1,16 +1,16 @@
 /* 알림 — 이상 감지 카드 목록. 카드 색상은 ALERT_COLOR(데이터 기반)라 인라인 유지,
-   레이아웃/타이포만 클래스로. 반응형: ≥768에서 2열 그리드. */
+   레이아웃/타이포만 클래스로. 반응형: 자리 폭에 따라 열 수 자동(auto-fill). */
 .page {
   background: #f8f9fa;
   min-height: 100%;
 }
 
 .header {
-  padding: 56px 24px 12px;
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
 }
 @media (min-width: 768px) {
   .header {
-    padding: 28px 24px 12px;
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
   }
 }
 
@@ -28,7 +28,7 @@
 }
 
 .listWrap {
-  padding: 4px 16px 24px;
+  padding: 4px clamp(16px, 3vw, 32px) 24px;
 }
 
 .loadingList {
@@ -74,18 +74,11 @@
   color: #999;
 }
 
-/* 알림 카드 목록 */
+/* 알림 카드 목록 — 자리 폭에 따라 열 수가 유동적으로 정해진다(breakpoint 없음). */
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-@media (min-width: 768px) {
-  .list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: clamp(8px, 1vw, 12px);
 }
 
 .alertBtn {

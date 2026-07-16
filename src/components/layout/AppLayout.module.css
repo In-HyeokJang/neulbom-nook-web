@@ -24,16 +24,12 @@
   box-sizing: border-box;
 }
 
+/* 사이드바는 768px에서 등장. 폭은 계단식이 아니라 뷰포트에 따라 유동적으로 —
+   좁은 태블릿에선 208px, 넓은 데스크톱에선 260px까지 자연스럽게 늘어난다. */
 @media (min-width: 768px) {
   .sidebar {
     display: flex;
-    width: 208px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .sidebar {
-    width: 236px;
+    width: clamp(208px, 17vw, 260px);
   }
 }
 
@@ -137,25 +133,23 @@
   flex-direction: column;
 }
 
+/* 콘텐츠 측정 폭.
+   계단식(760 → 1040)으로 점프하지 않고 뷰포트에 따라 연속적으로 늘어난다.
+   상한 1280px는 가독성 한계 — 그 이상 넓어지면 한 줄이 너무 길어져 읽기 어렵다.
+   하단 여백만 모바일(탭바 높이 + 노치)과 데스크톱이 다르므로 그것만 분기한다. */
 .main {
   flex: 1;
   min-width: 0;
   width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   -webkit-overflow-scrolling: touch;
 }
 
 @media (min-width: 768px) {
   .main {
-    max-width: 760px;
-    margin: 0 auto;
     padding-bottom: 32px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .main {
-    max-width: 1040px;
   }
 }
 
