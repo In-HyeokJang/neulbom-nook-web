@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
 import Icon, { type IconName } from '@/components/ui/Icon'
+import s from './Toast.module.css'
 
 type ToastType = 'success' | 'error' | 'info'
 
@@ -28,12 +29,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const dismiss = (id: number) => setToasts((prev) => prev.filter((t) => t.id !== id))
 
-  const bgColor: Record<ToastType, string> = {
-    success: '#22C55E',
-    error: '#EF4444',
-    info: '#1C1C1E',
-  }
-
   const leadIcon: Record<ToastType, IconName> = {
     success: 'checkCircle',
     error: 'alertTriangle',
@@ -43,46 +38,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: '88px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 9999,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          width: '100%',
-          maxWidth: '390px',
-          padding: '0 16px',
-          pointerEvents: 'none',
-        }}
-      >
+      <div className={s.container}>
         {toasts.map((t) => (
-          <div
-            key={t.id}
-            onClick={() => dismiss(t.id)}
-            style={{
-              background: bgColor[t.type],
-              color: '#fff',
-              borderRadius: '12px',
-              padding: '12px 16px',
-              fontSize: '14px',
-              fontWeight: 500,
-              boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-              pointerEvents: 'auto',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <span style={{ flexShrink: 0, display: 'flex' }}>
+          <div key={t.id} onClick={() => dismiss(t.id)} className={`${s.toast} ${s[t.type]}`}>
+            <span className={s.lead}>
               <Icon name={leadIcon[t.type]} size={18} strokeWidth={2} />
             </span>
-            <span style={{ flex: 1 }}>{t.message}</span>
-            <span style={{ opacity: 0.7, display: 'flex' }}>
+            <span className={s.message}>{t.message}</span>
+            <span className={s.close}>
               <Icon name="x" size={14} strokeWidth={2} />
             </span>
           </div>

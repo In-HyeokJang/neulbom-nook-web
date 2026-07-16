@@ -1,0 +1,441 @@
+/* 기기 설정 — 식물 기록 + 급수/임계값 설정. ≥1024에서 2단 그리드.
+   토글/재배 이력 상태색은 variant 클래스로, 공유 입력 스타일은 .input. */
+.loadingWrap {
+  padding: 56px 16px 24px;
+}
+
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+.header {
+  padding: 56px 24px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 1024px) {
+  .header {
+    padding: 28px 24px 12px;
+  }
+}
+
+.backBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #666;
+  display: flex;
+}
+
+.headTitle {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111;
+}
+
+.headSub {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+}
+
+@media (min-width: 1024px) {
+  .main {
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+}
+
+.recordCol {
+  padding: 0 16px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .recordCol {
+    padding: 0;
+  }
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+}
+
+.cardTitleIcon {
+  color: #22c55e;
+  display: flex;
+}
+
+.mb4 {
+  margin-bottom: 4px;
+}
+.mb12 {
+  margin-bottom: 12px;
+}
+.mb14 {
+  margin-bottom: 14px;
+}
+.mb16 {
+  margin-bottom: 16px;
+}
+
+.addCropBtn {
+  padding: 5px 12px;
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.currentCrop {
+  background: #f0fdf4;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.currentCropName {
+  font-size: 16px;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.currentCropMeta {
+  font-size: 11px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.harvestBtn {
+  padding: 6px 14px;
+  background: #f59e0b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.harvestBtn:disabled {
+  background: #e5e7eb;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.emptyCrop {
+  font-size: 13px;
+  color: #999;
+  text-align: center;
+  padding: 8px 0;
+}
+
+/* 새 식물 등록 인라인 폼 */
+.cropForm {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f3f4f6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #555;
+}
+
+.input {
+  width: 100%;
+  background: #f8f9fa;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #111;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.inputWrap {
+  position: relative;
+}
+.inputWrap .input {
+  padding-right: 36px;
+}
+
+.inputUnit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: #999;
+}
+
+.formBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.cancelBtn {
+  flex: 1;
+  padding: 10px;
+  background: #e5e7eb;
+  color: #666;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.confirmBtn {
+  flex: 2;
+  padding: 10px;
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.confirmBtn:disabled {
+  background: #e5e7eb;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* 식물 기록 리스트 */
+.recordList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recordItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+.recordItem.current {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.recordName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111;
+}
+
+.recordDate {
+  font-size: 10px;
+  color: #999;
+  margin-top: 1px;
+}
+
+.recordBadge {
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #e5e7eb;
+  color: #666;
+  font-weight: 600;
+}
+.recordBadge.current {
+  background: #22c55e;
+  color: #fff;
+}
+
+/* 설정 폼(우측) */
+.settingsForm {
+  padding: 8px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .settingsForm {
+    padding: 0;
+  }
+}
+
+.threshNote {
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 14px;
+}
+
+/* 슬라이더 */
+.sliderBlock {
+  margin-bottom: 20px;
+}
+
+.sliderHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.sliderLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+.sliderValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: #22c55e;
+  font-feature-settings: 'tnum';
+}
+
+.slider {
+  width: 100%;
+  accent-color: #22c55e;
+  cursor: pointer;
+}
+
+.sliderScale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #bbb;
+  margin-top: 4px;
+}
+
+/* 자동 급수 토글 */
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.toggleTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+}
+
+.toggleDesc {
+  font-size: 11px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.toggle {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  background: #d1d5db;
+  border-radius: 13px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle.on {
+  background: #22c55e;
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: left 0.2s;
+  display: block;
+}
+.toggle.on .knob {
+  left: 25px;
+}
+
+/* 알림 임계값 */
+.threshGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.threshFieldNote {
+  font-size: 9px;
+  color: #bbb;
+}
+
+.saveBtn {
+  width: 100%;
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.saveBtn:disabled {
+  background: #e5e7eb;
+  color: #999;
+  cursor: not-allowed;
+}

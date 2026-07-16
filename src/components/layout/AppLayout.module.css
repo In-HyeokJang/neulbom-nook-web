@@ -1,0 +1,221 @@
+/* 반응형 앱 셸: 모바일=하단 탭바 / 태블릿+=좌측 사이드바.
+   레이아웃 분기는 전부 CSS 미디어쿼리로 (JS useBreakpoint 미사용). */
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  background: #f8f9fa;
+}
+
+/* ── 좌측 사이드바 (태블릿+에서만 표시) ───────────────────── */
+.sidebar {
+  display: none;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100dvh;
+  flex-shrink: 0;
+  background: #1c1c1e;
+  flex-direction: column;
+  padding: 24px 14px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .sidebar {
+    display: flex;
+    width: 208px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    width: 236px;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 24px;
+}
+
+.brandMark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #22c55e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background 150ms,
+    color 150ms;
+  position: relative;
+}
+
+.navLink.active {
+  color: #fff;
+  background: rgba(34, 197, 94, 0.16);
+  font-weight: 700;
+}
+
+.navIcon {
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+}
+
+.navLink.active .navIcon {
+  color: #22c55e;
+}
+
+.navLabel {
+  flex: 1;
+}
+
+.badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.version {
+  padding: 0 12px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── 콘텐츠 컬럼 ────────────────────────────────────────── */
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) {
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-bottom: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .main {
+    max-width: 1040px;
+  }
+}
+
+/* ── 모바일 하단 탭바 (태블릿+에서 숨김) ──────────────────── */
+.bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #1c1c1e;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 50;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@media (min-width: 768px) {
+  .bottomBar {
+    display: none;
+  }
+}
+
+.tabLink {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 9px 0;
+  color: rgba(255, 255, 255, 0.4);
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 500;
+  transition: color 150ms;
+  min-height: 56px;
+}
+
+.tabLink.active {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+.tabIconWrap {
+  position: relative;
+  display: flex;
+}
+
+.tabBadge {
+  position: absolute;
+  top: -3px;
+  right: -6px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #1c1c1e;
+  box-sizing: content-box;
+}

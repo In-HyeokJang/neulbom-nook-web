@@ -1,0 +1,169 @@
+/* 알림 — 이상 감지 카드 목록. 카드 색상은 ALERT_COLOR(데이터 기반)라 인라인 유지,
+   레이아웃/타이포만 클래스로. 반응형: ≥768에서 2열 그리드. */
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+.header {
+  padding: 56px 24px 12px;
+}
+@media (min-width: 768px) {
+  .header {
+    padding: 28px 24px 12px;
+  }
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.listWrap {
+  padding: 4px 16px 24px;
+}
+
+.loadingList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton {
+  height: 72px;
+  background: #e5e7eb;
+  border-radius: 14px;
+  animation: pulse 1.5s infinite; /* pulse는 Tailwind 전역 키프레임 */
+}
+
+/* 이상 없음 안내 */
+.emptyBox {
+  text-align: center;
+  padding: 60px 24px;
+}
+
+.emptyIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: #f0fdf4;
+  color: #22c55e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.emptyTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 6px;
+}
+
+.emptyDesc {
+  font-size: 13px;
+  color: #999;
+}
+
+/* 알림 카드 목록 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+.alertBtn {
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.alertIcon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alertBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.alertName {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.alertMsg {
+  font-size: 12px;
+  color: #555;
+}
+
+.alertThreshold {
+  font-size: 10px;
+  color: #888;
+  margin-top: 3px;
+}
+
+.chevron {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #999;
+}
+
+/* 임계값 설정 안내 */
+.infoCard {
+  margin-top: 24px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.infoHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 6px;
+}
+
+.infoIcon {
+  color: #22c55e;
+  display: flex;
+}
+
+.infoText {
+  font-size: 12px;
+  color: #999;
+  line-height: 1.6;
+}

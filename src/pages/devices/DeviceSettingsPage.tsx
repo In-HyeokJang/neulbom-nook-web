@@ -5,14 +5,13 @@ import type { CropCycle } from '@/types'
 import { useToast } from '@/components/ui/Toast'
 import { SensorCardSkeleton } from '@/components/ui/Skeleton'
 import Icon from '@/components/ui/Icon'
-import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { DEFAULT_THRESHOLDS } from '@/utils/alerts'
+import s from './DeviceSettingsPage.module.css'
 
 export default function DeviceSettingsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const { isDesktop } = useBreakpoint()
 
   const [cropType, setCropType] = useState('')
   const [intervalMin, setIntervalMin] = useState(60)
@@ -37,16 +36,16 @@ export default function DeviceSettingsPage() {
     if (!id) return
     Promise.allSettled([
       devicesApi.getSettings(id).then((res) => {
-        const s = res.data.data
-        if (s) {
-          setCropType(s.cropType)
-          setIntervalMin(s.waterIntervalMin)
-          setDurationSec(s.waterDurationSec)
-          setIsActive(s.isActive)
-          setTempMax(s.temperatureMax != null ? String(s.temperatureMax) : '')
-          setTempMin(s.temperatureMin != null ? String(s.temperatureMin) : '')
-          setSoilMin(s.soilMoistureMin != null ? String(s.soilMoistureMin) : '')
-          setHumidMin(s.humidityMin != null ? String(s.humidityMin) : '')
+        const cfg = res.data.data
+        if (cfg) {
+          setCropType(cfg.cropType)
+          setIntervalMin(cfg.waterIntervalMin)
+          setDurationSec(cfg.waterDurationSec)
+          setIsActive(cfg.isActive)
+          setTempMax(cfg.temperatureMax != null ? String(cfg.temperatureMax) : '')
+          setTempMin(cfg.temperatureMin != null ? String(cfg.temperatureMin) : '')
+          setSoilMin(cfg.soilMoistureMin != null ? String(cfg.soilMoistureMin) : '')
+          setHumidMin(cfg.humidityMin != null ? String(cfg.humidityMin) : '')
         }
       }),
       devicesApi.getCropHistory(id).then((res) => {
@@ -130,647 +129,317 @@ export default function DeviceSettingsPage() {
     }
   }
 
-  const inputStyle = {
-    width: '100%',
-    background: '#F8F9FA',
-    border: '1.5px solid #E5E7EB',
-    borderRadius: '10px',
-    padding: '12px 14px',
-    fontSize: '14px',
-    color: '#111',
-    fontFamily: 'inherit',
-    outline: 'none',
-    boxSizing: 'border-box' as const,
-  }
-
   if (loading) {
     return (
-      <div style={{ padding: '56px 16px 24px' }}>
+      <div className={s.loadingWrap}>
         <SensorCardSkeleton />
       </div>
     )
   }
 
   return (
-    <div style={{ background: '#F8F9FA', minHeight: '100%' }}>
+    <div className={s.page}>
       {/* 헤더 */}
-      <div
-        style={{
-          padding: isDesktop ? '28px 24px 12px' : '56px 24px 12px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
-        <button
-          onClick={() => navigate(-1)}
-          aria-label="뒤로 가기"
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            padding: '4px',
-            color: '#666',
-            display: 'flex',
-          }}
-        >
+      <div className={s.header}>
+        <button onClick={() => navigate(-1)} aria-label="뒤로 가기" className={s.backBtn}>
           <Icon name="chevronLeft" size={20} strokeWidth={2} />
         </button>
         <div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#111' }}>기기 설정</div>
-          <div style={{ fontSize: '12px', color: '#999', marginTop: '2px' }}>
-            식물 이름과 급수 스케줄을 설정하세요
-          </div>
+          <div className={s.headTitle}>기기 설정</div>
+          <div className={s.headSub}>식물 이름과 급수 스케줄을 설정하세요</div>
         </div>
       </div>
 
-      <div
-        style={
-          isDesktop
-            ? {
-                padding: '0 16px 24px',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '12px',
-                alignItems: 'start',
-              }
-            : undefined
-        }
-      >
-      {/* ── 식물 기록 섹션 ── */}
-      <div
-        style={{
-          padding: isDesktop ? 0 : '0 16px 4px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
-        }}
-      >
-        {/* 현재 식물 카드 */}
-        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '12px',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                fontSize: '14px',
-                fontWeight: 700,
-                color: '#111',
-              }}
-            >
-              <span style={{ color: '#22C55E', display: 'flex' }}>
-                <Icon name="leaf" size={16} />
-              </span>
-              현재 키우는 식물
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowCropForm((v) => !v)}
-              style={{
-                padding: '5px 12px',
-                background: '#22C55E',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '11px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
-            >
-              + 식물 등록
-            </button>
-          </div>
-
-          {currentCrop ? (
-            <div
-              style={{
-                background: '#F0FDF4',
-                borderRadius: '10px',
-                padding: '12px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '16px', fontWeight: 700, color: '#16A34A' }}>
-                  {currentCrop.cropType}
-                </div>
-                <div style={{ fontSize: '11px', color: '#999', marginTop: '2px' }}>
-                  {new Date(currentCrop.startedAt).toLocaleDateString('ko-KR')} 시작 ·{' '}
-                  {currentCrop.waterIntervalMin}분 간격
-                </div>
+      <div className={s.main}>
+        {/* ── 식물 기록 섹션 ── */}
+        <div className={s.recordCol}>
+          {/* 현재 식물 카드 */}
+          <div className={s.card}>
+            <div className={s.cardHead}>
+              <div className={s.cardTitle}>
+                <span className={s.cardTitleIcon}>
+                  <Icon name="leaf" size={16} />
+                </span>
+                현재 키우는 식물
               </div>
               <button
                 type="button"
-                onClick={handleHarvest}
-                disabled={harvesting}
-                style={{
-                  padding: '6px 14px',
-                  background: harvesting ? '#E5E7EB' : '#F59E0B',
-                  color: harvesting ? '#999' : '#fff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: harvesting ? 'not-allowed' : 'pointer',
-                  fontFamily: 'inherit',
-                }}
+                onClick={() => setShowCropForm((v) => !v)}
+                className={s.addCropBtn}
               >
-                {harvesting ? '처리 중...' : '재배 종료'}
+                + 식물 등록
               </button>
             </div>
-          ) : (
-            <div style={{ fontSize: '13px', color: '#999', textAlign: 'center', padding: '8px 0' }}>
-              등록된 식물이 없습니다
-            </div>
-          )}
 
-          {/* 새 식물 등록 인라인 폼 */}
-          {showCropForm && (
-            <form
-              onSubmit={handleStartCrop}
-              style={{
-                marginTop: '12px',
-                paddingTop: '12px',
-                borderTop: '1px solid #F3F4F6',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>
-                  식물 이름
-                </label>
-                <input
-                  value={newCropType}
-                  onChange={(e) => setNewCropType(e.target.value)}
-                  required
-                  maxLength={50}
-                  placeholder="몬스테라, 스투키, 바질 등"
-                  style={inputStyle}
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>
-                    급수 간격
-                  </label>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      type="number"
-                      min={1}
-                      value={newIntervalMin}
-                      onChange={(e) => setNewIntervalMin(Number(e.target.value))}
-                      style={{ ...inputStyle, paddingRight: '36px' }}
-                    />
-                    <span
-                      style={{
-                        position: 'absolute',
-                        right: '12px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        fontSize: '11px',
-                        color: '#999',
-                      }}
-                    >
-                      분
-                    </span>
+            {currentCrop ? (
+              <div className={s.currentCrop}>
+                <div>
+                  <div className={s.currentCropName}>{currentCrop.cropType}</div>
+                  <div className={s.currentCropMeta}>
+                    {new Date(currentCrop.startedAt).toLocaleDateString('ko-KR')} 시작 ·{' '}
+                    {currentCrop.waterIntervalMin}분 간격
                   </div>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>
-                    급수 시간
-                  </label>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      type="number"
-                      min={1}
-                      value={newDurationSec}
-                      onChange={(e) => setNewDurationSec(Number(e.target.value))}
-                      style={{ ...inputStyle, paddingRight: '36px' }}
-                    />
-                    <span
-                      style={{
-                        position: 'absolute',
-                        right: '12px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        fontSize: '11px',
-                        color: '#999',
-                      }}
-                    >
-                      초
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
-                  onClick={() => setShowCropForm(false)}
-                  style={{
-                    flex: 1,
-                    padding: '10px',
-                    background: '#E5E7EB',
-                    color: '#666',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                  }}
+                  onClick={handleHarvest}
+                  disabled={harvesting}
+                  className={s.harvestBtn}
                 >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={cropSaving}
-                  style={{
-                    flex: 2,
-                    padding: '10px',
-                    background: cropSaving ? '#E5E7EB' : '#22C55E',
-                    color: cropSaving ? '#999' : '#fff',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    cursor: cropSaving ? 'not-allowed' : 'pointer',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  {cropSaving ? '등록 중...' : '등록하기'}
+                  {harvesting ? '처리 중...' : '재배 종료'}
                 </button>
               </div>
-            </form>
+            ) : (
+              <div className={s.emptyCrop}>등록된 식물이 없습니다</div>
+            )}
+
+            {/* 새 식물 등록 인라인 폼 */}
+            {showCropForm && (
+              <form onSubmit={handleStartCrop} className={s.cropForm}>
+                <div className={s.field}>
+                  <label className={s.fieldLabel}>식물 이름</label>
+                  <input
+                    value={newCropType}
+                    onChange={(e) => setNewCropType(e.target.value)}
+                    required
+                    maxLength={50}
+                    placeholder="몬스테라, 스투키, 바질 등"
+                    className={s.input}
+                  />
+                </div>
+                <div className={s.row2}>
+                  <div className={s.field}>
+                    <label className={s.fieldLabel}>급수 간격</label>
+                    <div className={s.inputWrap}>
+                      <input
+                        type="number"
+                        min={1}
+                        value={newIntervalMin}
+                        onChange={(e) => setNewIntervalMin(Number(e.target.value))}
+                        className={s.input}
+                      />
+                      <span className={s.inputUnit}>분</span>
+                    </div>
+                  </div>
+                  <div className={s.field}>
+                    <label className={s.fieldLabel}>급수 시간</label>
+                    <div className={s.inputWrap}>
+                      <input
+                        type="number"
+                        min={1}
+                        value={newDurationSec}
+                        onChange={(e) => setNewDurationSec(Number(e.target.value))}
+                        className={s.input}
+                      />
+                      <span className={s.inputUnit}>초</span>
+                    </div>
+                  </div>
+                </div>
+                <div className={s.formBtns}>
+                  <button
+                    type="button"
+                    onClick={() => setShowCropForm(false)}
+                    className={s.cancelBtn}
+                  >
+                    취소
+                  </button>
+                  <button type="submit" disabled={cropSaving} className={s.confirmBtn}>
+                    {cropSaving ? '등록 중...' : '등록하기'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* 식물 기록 */}
+          {cropHistory.length > 0 && (
+            <div className={s.card}>
+              <div className={`${s.cardTitle} ${s.mb12}`}>
+                <span className={s.cardTitleIcon}>
+                  <Icon name="clipboard" size={16} />
+                </span>
+                식물 기록
+              </div>
+              <div className={s.recordList}>
+                {cropHistory.slice(0, 5).map((c) => (
+                  <div
+                    key={c.id}
+                    className={`${s.recordItem} ${c.isCurrentlyCultivating ? s.current : ''}`}
+                  >
+                    <div>
+                      <div className={s.recordName}>{c.cropType}</div>
+                      <div className={s.recordDate}>
+                        {new Date(c.startedAt).toLocaleDateString('ko-KR')}
+                        {c.harvestedAt
+                          ? ` → ${new Date(c.harvestedAt).toLocaleDateString('ko-KR')}`
+                          : ' ~ 키우는 중'}
+                      </div>
+                    </div>
+                    <span
+                      className={`${s.recordBadge} ${c.isCurrentlyCultivating ? s.current : ''}`}
+                    >
+                      {c.isCurrentlyCultivating ? '키우는 중' : '돌봄 종료'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
 
-        {/* 식물 기록 */}
-        {cropHistory.length > 0 && (
-          <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                fontSize: '14px',
-                fontWeight: 700,
-                color: '#111',
-                marginBottom: '12px',
-              }}
-            >
-              <span style={{ color: '#22C55E', display: 'flex' }}>
-                <Icon name="clipboard" size={16} />
+        <form onSubmit={handleSubmit} className={s.settingsForm}>
+          {/* 식물 정보 */}
+          <div className={s.card}>
+            <div className={`${s.cardTitle} ${s.mb14}`}>
+              <span className={s.cardTitleIcon}>
+                <Icon name="leaf" size={16} />
               </span>
-              식물 기록
+              식물 정보
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {cropHistory.slice(0, 5).map((c) => (
-                <div
-                  key={c.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '10px',
-                    background: c.isCurrentlyCultivating ? '#F0FDF4' : '#F8F9FA',
-                    borderRadius: '8px',
-                    border: c.isCurrentlyCultivating
-                      ? '1px solid #86EFAC'
-                      : '1px solid transparent',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#111' }}>
-                      {c.cropType}
-                    </div>
-                    <div style={{ fontSize: '10px', color: '#999', marginTop: '1px' }}>
-                      {new Date(c.startedAt).toLocaleDateString('ko-KR')}
-                      {c.harvestedAt
-                        ? ` → ${new Date(c.harvestedAt).toLocaleDateString('ko-KR')}`
-                        : ' ~ 키우는 중'}
-                    </div>
-                  </div>
-                  <span
-                    style={{
-                      fontSize: '9px',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      background: c.isCurrentlyCultivating ? '#22C55E' : '#E5E7EB',
-                      color: c.isCurrentlyCultivating ? '#fff' : '#666',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {c.isCurrentlyCultivating ? '키우는 중' : '돌봄 종료'}
-                  </span>
+            <div className={s.field}>
+              <label className={s.fieldLabel}>식물 이름</label>
+              <input
+                value={cropType}
+                onChange={(e) => setCropType(e.target.value)}
+                required
+                maxLength={50}
+                placeholder="몬스테라, 스투키, 바질 등"
+                className={s.input}
+              />
+            </div>
+          </div>
+
+          {/* 급수 설정 */}
+          <div className={s.card}>
+            <div className={`${s.cardTitle} ${s.mb16}`}>
+              <span className={s.cardTitleIcon}>
+                <Icon name="droplet" size={16} />
+              </span>
+              자동 급수 설정
+            </div>
+
+            {/* 급수 간격 슬라이더 */}
+            <div className={s.sliderBlock}>
+              <div className={s.sliderHead}>
+                <span className={s.sliderLabel}>급수 간격</span>
+                <span className={s.sliderValue}>{intervalMin}분</span>
+              </div>
+              <input
+                type="range"
+                min={10}
+                max={480}
+                step={10}
+                value={intervalMin}
+                onChange={(e) => setIntervalMin(Number(e.target.value))}
+                className={s.slider}
+              />
+              <div className={s.sliderScale}>
+                <span>10분</span>
+                <span>8시간</span>
+              </div>
+            </div>
+
+            {/* 급수 지속 시간 */}
+            <div className={s.sliderBlock}>
+              <div className={s.sliderHead}>
+                <span className={s.sliderLabel}>급수 지속 시간</span>
+                <span className={s.sliderValue}>{durationSec}초</span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={60}
+                step={1}
+                value={durationSec}
+                onChange={(e) => setDurationSec(Number(e.target.value))}
+                className={s.slider}
+              />
+              <div className={s.sliderScale}>
+                <span>1초</span>
+                <span>60초</span>
+              </div>
+            </div>
+
+            {/* 자동 급수 토글 */}
+            <div className={s.toggleRow}>
+              <div>
+                <div className={s.toggleTitle}>자동 급수</div>
+                <div className={s.toggleDesc}>스케줄에 따라 자동으로 물을 줍니다</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isActive}
+                onClick={() => setIsActive((v) => !v)}
+                className={`${s.toggle} ${isActive ? s.on : ''}`}
+              >
+                <span className={s.knob} />
+              </button>
+            </div>
+          </div>
+
+          {/* 알림 임계값 */}
+          <div className={s.card}>
+            <div className={`${s.cardTitle} ${s.mb4}`}>
+              <span className={s.cardTitleIcon}>
+                <Icon name="bell" size={16} />
+              </span>
+              알림 임계값
+            </div>
+            <div className={s.threshNote}>
+              센서가 범위를 벗어나면 알림 탭에 경고가 표시됩니다. 비워두면 실내 식물 권장 기본값이
+              자동 적용돼요.
+            </div>
+            <div className={s.threshGrid}>
+              {[
+                {
+                  label: '온도 상한 (°C)',
+                  value: tempMax,
+                  setter: setTempMax,
+                  placeholder: `기본값 ${DEFAULT_THRESHOLDS.temperatureMax}`,
+                  note: '초과 시 경고',
+                },
+                {
+                  label: '온도 하한 (°C)',
+                  value: tempMin,
+                  setter: setTempMin,
+                  placeholder: `기본값 ${DEFAULT_THRESHOLDS.temperatureMin}`,
+                  note: '미만 시 경고',
+                },
+                {
+                  label: '토양수분 하한 (%)',
+                  value: soilMin,
+                  setter: setSoilMin,
+                  placeholder: `기본값 ${DEFAULT_THRESHOLDS.soilMoistureMin}`,
+                  note: '미만 시 경고',
+                },
+                {
+                  label: '습도 하한 (%)',
+                  value: humidMin,
+                  setter: setHumidMin,
+                  placeholder: `기본값 ${DEFAULT_THRESHOLDS.humidityMin}`,
+                  note: '미만 시 경고',
+                },
+              ].map(({ label, value, setter, placeholder, note }) => (
+                <div key={label} className={s.field}>
+                  <label className={s.fieldLabel}>{label}</label>
+                  <input
+                    type="number"
+                    value={value}
+                    onChange={(e) => setter(e.target.value)}
+                    placeholder={placeholder}
+                    className={s.input}
+                  />
+                  <span className={s.threshFieldNote}>{note}</span>
                 </div>
               ))}
             </div>
           </div>
-        )}
-      </div>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          padding: isDesktop ? 0 : '8px 16px 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
-        }}
-      >
-        {/* 식물 정보 */}
-        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              fontSize: '14px',
-              fontWeight: 700,
-              color: '#111',
-              marginBottom: '14px',
-            }}
-          >
-            <span style={{ color: '#22C55E', display: 'flex' }}>
-              <Icon name="leaf" size={16} />
-            </span>
-            식물 정보
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <label style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>식물 이름</label>
-            <input
-              value={cropType}
-              onChange={(e) => setCropType(e.target.value)}
-              required
-              maxLength={50}
-              placeholder="몬스테라, 스투키, 바질 등"
-              style={inputStyle}
-            />
-          </div>
-        </div>
-
-        {/* 급수 설정 */}
-        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              fontSize: '14px',
-              fontWeight: 700,
-              color: '#111',
-              marginBottom: '16px',
-            }}
-          >
-            <span style={{ color: '#22C55E', display: 'flex' }}>
-              <Icon name="droplet" size={16} />
-            </span>
-            자동 급수 설정
-          </div>
-
-          {/* 급수 간격 슬라이더 */}
-          <div style={{ marginBottom: '20px' }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '8px',
-              }}
-            >
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>급수 간격</span>
-              <span
-                style={{
-                  fontSize: '15px',
-                  fontWeight: 700,
-                  color: '#22C55E',
-                  fontFeatureSettings: "'tnum'",
-                }}
-              >
-                {intervalMin}분
-              </span>
-            </div>
-            <input
-              type="range"
-              min={10}
-              max={480}
-              step={10}
-              value={intervalMin}
-              onChange={(e) => setIntervalMin(Number(e.target.value))}
-              style={{ width: '100%', accentColor: '#22C55E', cursor: 'pointer' }}
-            />
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '10px',
-                color: '#bbb',
-                marginTop: '4px',
-              }}
-            >
-              <span>10분</span>
-              <span>8시간</span>
-            </div>
-          </div>
-
-          {/* 급수 지속 시간 */}
-          <div style={{ marginBottom: '20px' }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '8px',
-              }}
-            >
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#555' }}>
-                급수 지속 시간
-              </span>
-              <span
-                style={{
-                  fontSize: '15px',
-                  fontWeight: 700,
-                  color: '#22C55E',
-                  fontFeatureSettings: "'tnum'",
-                }}
-              >
-                {durationSec}초
-              </span>
-            </div>
-            <input
-              type="range"
-              min={1}
-              max={60}
-              step={1}
-              value={durationSec}
-              onChange={(e) => setDurationSec(Number(e.target.value))}
-              style={{ width: '100%', accentColor: '#22C55E', cursor: 'pointer' }}
-            />
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '10px',
-                color: '#bbb',
-                marginTop: '4px',
-              }}
-            >
-              <span>1초</span>
-              <span>60초</span>
-            </div>
-          </div>
-
-          {/* 자동 급수 토글 */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: '16px',
-              borderTop: '1px solid #F3F4F6',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#111' }}>자동 급수</div>
-              <div style={{ fontSize: '11px', color: '#999', marginTop: '2px' }}>
-                스케줄에 따라 자동으로 물을 줍니다
-              </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isActive}
-              onClick={() => setIsActive((v) => !v)}
-              style={{
-                position: 'relative',
-                width: '48px',
-                height: '26px',
-                background: isActive ? '#22C55E' : '#D1D5DB',
-                borderRadius: '13px',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'background 0.2s',
-                flexShrink: 0,
-              }}
-            >
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '3px',
-                  left: isActive ? '25px' : '3px',
-                  width: '20px',
-                  height: '20px',
-                  background: '#fff',
-                  borderRadius: '50%',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-                  transition: 'left 0.2s',
-                  display: 'block',
-                }}
-              />
-            </button>
-          </div>
-        </div>
-
-        {/* 알림 임계값 */}
-        <div style={{ background: '#fff', borderRadius: '16px', padding: '20px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              fontSize: '14px',
-              fontWeight: 700,
-              color: '#111',
-              marginBottom: '4px',
-            }}
-          >
-            <span style={{ color: '#22C55E', display: 'flex' }}>
-              <Icon name="bell" size={16} />
-            </span>
-            알림 임계값
-          </div>
-          <div style={{ fontSize: '11px', color: '#999', marginBottom: '14px' }}>
-            센서가 범위를 벗어나면 알림 탭에 경고가 표시됩니다. 비워두면 실내 식물 권장 기본값이
-            자동 적용돼요.
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            {[
-              {
-                label: '온도 상한 (°C)',
-                value: tempMax,
-                setter: setTempMax,
-                placeholder: `기본값 ${DEFAULT_THRESHOLDS.temperatureMax}`,
-                note: '초과 시 경고',
-              },
-              {
-                label: '온도 하한 (°C)',
-                value: tempMin,
-                setter: setTempMin,
-                placeholder: `기본값 ${DEFAULT_THRESHOLDS.temperatureMin}`,
-                note: '미만 시 경고',
-              },
-              {
-                label: '토양수분 하한 (%)',
-                value: soilMin,
-                setter: setSoilMin,
-                placeholder: `기본값 ${DEFAULT_THRESHOLDS.soilMoistureMin}`,
-                note: '미만 시 경고',
-              },
-              {
-                label: '습도 하한 (%)',
-                value: humidMin,
-                setter: setHumidMin,
-                placeholder: `기본값 ${DEFAULT_THRESHOLDS.humidityMin}`,
-                note: '미만 시 경고',
-              },
-            ].map(({ label, value, setter, placeholder, note }) => (
-              <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '11px', fontWeight: 600, color: '#555' }}>{label}</label>
-                <input
-                  type="number"
-                  value={value}
-                  onChange={(e) => setter(e.target.value)}
-                  placeholder={placeholder}
-                  style={inputStyle}
-                />
-                <span style={{ fontSize: '9px', color: '#bbb' }}>{note}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={saving}
-          style={{
-            width: '100%',
-            background: saving ? '#E5E7EB' : '#22C55E',
-            color: saving ? '#999' : '#fff',
-            border: 'none',
-            borderRadius: '14px',
-            padding: '16px',
-            fontSize: '15px',
-            fontWeight: 700,
-            cursor: saving ? 'not-allowed' : 'pointer',
-            fontFamily: 'inherit',
-          }}
-        >
-          {saving ? '저장 중...' : '설정 저장'}
-        </button>
-      </form>
+          <button type="submit" disabled={saving} className={s.saveBtn}>
+            {saving ? '저장 중...' : '설정 저장'}
+          </button>
+        </form>
       </div>
     </div>
   )

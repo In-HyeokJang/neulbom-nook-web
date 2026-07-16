@@ -16,7 +16,7 @@ import { useToast } from '@/components/ui/Toast'
 import { parseApiError } from '@/utils/apiError'
 import { hoursAgo } from '@/utils/date'
 import Icon from '@/components/ui/Icon'
-import { useBreakpoint } from '@/hooks/useBreakpoint'
+import s from './DeviceDetailPage.module.css'
 
 type MetricKey = 'temperature' | 'humidity' | 'soilMoisture' | 'light' | 'co2'
 
@@ -48,7 +48,6 @@ export default function DeviceDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const { isDesktop, isTabletUp } = useBreakpoint()
 
   const [device, setDevice] = useState<Device | null>(null)
   const [latest, setLatest] = useState<SensorDataPoint | null>(null)
@@ -138,352 +137,170 @@ export default function DeviceDetailPage() {
   const isOffline = device?.status === 'OFFLINE'
 
   return (
-    <div style={{ background: '#fff', minHeight: '100%' }}>
+    <div className={s.page}>
       {/* 헤더 */}
-      <div
-        style={{
-          padding: isTabletUp ? '28px 24px 12px' : '56px 24px 12px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          background: '#fff',
-          borderBottom: '1px solid #F3F4F6',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button
-            onClick={() => navigate(-1)}
-            aria-label="뒤로 가기"
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '4px',
-              color: '#666',
-              display: 'flex',
-            }}
-          >
+      <div className={s.header}>
+        <div className={s.headerLeft}>
+          <button onClick={() => navigate(-1)} aria-label="뒤로 가기" className={s.backBtn}>
             <Icon name="chevronLeft" size={20} strokeWidth={2} />
           </button>
-          <span style={{ fontSize: '17px', fontWeight: 700, color: '#111' }}>
-            {loading ? '...' : (device?.name ?? '기기')}
-          </span>
+          <span className={s.title}>{loading ? '...' : (device?.name ?? '기기')}</span>
         </div>
         {device && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '4px 10px',
-              background: isOffline ? '#FEE2E2' : '#DCFCE7',
-              borderRadius: '16px',
-            }}
-          >
-            <span
-              style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                background: isOffline ? '#EF4444' : '#22C55E',
-                display: 'inline-block',
-              }}
-            />
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 600,
-                color: isOffline ? '#DC2626' : '#16A34A',
-              }}
-            >
-              {isOffline ? '오프라인' : '온라인'}
-            </span>
+          <div className={`${s.statusPill} ${isOffline ? s.offline : ''}`}>
+            <span className={s.statusDot} />
+            <span className={s.statusText}>{isOffline ? '오프라인' : '온라인'}</span>
           </div>
         )}
       </div>
 
       {/* 메트릭 스트립 (5개 센서) */}
-      <div
-        style={{
-          padding: '12px 16px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(5,1fr)',
-          gap: '4px',
-        }}
-      >
-        {METRICS.map((m) => (
-          <button
-            key={m.key}
-            onClick={() => setActiveMetric(m.key)}
-            style={{
-              background: activeMetric === m.key ? m.color : '#F8F9FA',
-              borderRadius: '8px',
-              padding: '8px 4px',
-              textAlign: 'center',
-              border: 'none',
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-            }}
-          >
-            <div
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: activeMetric === m.key ? '#fff' : '#111',
-                fontFeatureSettings: "'tnum'",
-              }}
-            >
-              {latest?.[m.key] != null
-                ? `${m.key === 'light' || m.key === 'co2' ? Math.round(latest[m.key]!) : latest[m.key]!.toFixed(1)}${m.unit}`
-                : '--'}
-            </div>
-            <div
-              style={{
-                fontSize: '9px',
-                marginTop: '1px',
-                color: activeMetric === m.key ? 'rgba(255,255,255,0.8)' : '#999',
-              }}
-            >
-              {m.label}
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {/* 차트 + 급수 스케줄/제어 — 데스크톱은 2단, 그 외는 세로 스택 */}
-      <div
-        style={
-          isDesktop
-            ? {
-                margin: '0 16px 12px',
-                display: 'grid',
-                gridTemplateColumns: '1.6fr 1fr',
-                gap: '12px',
-                alignItems: 'start',
-              }
-            : undefined
-        }
-      >
-      {/* 차트 카드 */}
-      <div
-        style={{
-          margin: isDesktop ? 0 : '0 16px 12px',
-          background: '#F8F9FA',
-          borderRadius: '14px',
-          padding: '16px',
-        }}
-      >
-        {/* 메트릭 탭 */}
-        <div style={{ display: 'flex', gap: '4px', marginBottom: '14px', flexWrap: 'wrap' }}>
-          {METRICS.map((m) => (
+      <div className={s.metricStrip}>
+        {METRICS.map((m) => {
+          const isActive = activeMetric === m.key
+          return (
             <button
               key={m.key}
               onClick={() => setActiveMetric(m.key)}
-              style={{
-                padding: '5px 10px',
-                background: activeMetric === m.key ? m.color : '#E5E7EB',
-                borderRadius: '6px',
-                fontSize: '11px',
-                fontWeight: activeMetric === m.key ? 600 : 500,
-                color: activeMetric === m.key ? '#fff' : '#666',
-                border: 'none',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
+              // 활성 배경은 센서별 색이라 동적값으로 인라인 유지
+              style={isActive ? { background: m.color } : undefined}
+              className={`${s.metricCell} ${isActive ? s.active : ''}`}
             >
-              {m.label}
+              <div className={s.metricValue}>
+                {latest?.[m.key] != null
+                  ? `${m.key === 'light' || m.key === 'co2' ? Math.round(latest[m.key]!) : latest[m.key]!.toFixed(1)}${m.unit}`
+                  : '--'}
+              </div>
+              <div className={s.metricLabel}>{m.label}</div>
             </button>
-          ))}
-        </div>
-
-        {/* recharts AreaChart */}
-        <ResponsiveContainer width="100%" height={160}>
-          <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-            <defs>
-              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={metric.color} stopOpacity={0.2} />
-                <stop offset="100%" stopColor={metric.color} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-            <XAxis
-              dataKey="time"
-              tickFormatter={(v) => formatTime(String(v), resolution)}
-              tick={{ fontSize: 9, fill: '#999' }}
-              tickLine={false}
-              axisLine={false}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tick={{ fontSize: 9, fill: '#999' }}
-              tickLine={false}
-              axisLine={false}
-              width={32}
-            />
-            <Tooltip
-              labelFormatter={(v) => formatTime(String(v), resolution)}
-              formatter={(v) => [
-                typeof v === 'number' ? `${v.toFixed(1)}${metric.unit}` : '—',
-                metric.label,
-              ]}
-              contentStyle={{ fontSize: '12px', borderRadius: '8px', border: '1px solid #E5E7EB' }}
-            />
-            <Area
-              type="monotone"
-              dataKey={activeMetric}
-              stroke={metric.color}
-              strokeWidth={2}
-              fill="url(#areaGrad)"
-              dot={false}
-              activeDot={{ r: 4, fill: metric.color }}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-
-        {/* 시간 범위 + resolution 뱃지 */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginTop: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', gap: '4px' }}>
-            {TIME_RANGES.map((r) => (
-              <button
-                key={r.hours}
-                onClick={() => setTimeRange(r.hours)}
-                style={{
-                  padding: '5px 14px',
-                  background: timeRange === r.hours ? '#111' : '#E5E7EB',
-                  borderRadius: '6px',
-                  fontSize: '11px',
-                  fontWeight: timeRange === r.hours ? 600 : 500,
-                  color: timeRange === r.hours ? '#fff' : '#666',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-          <span
-            style={{
-              fontSize: '9px',
-              color: '#999',
-              padding: '3px 7px',
-              background: '#E5E7EB',
-              borderRadius: '4px',
-            }}
-          >
-            {resolution === 'raw' ? '원본' : '1시간 평균'}
-          </span>
-        </div>
+          )
+        })}
       </div>
 
-      {/* 우측 컬럼(데스크톱) — 급수 스케줄 + 즉시 제어 */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      {/* 급수 스케줄 카드 */}
-      {settings && (
-        <div
-          style={{
-            margin: isDesktop ? 0 : '0 16px 12px',
-            background: '#F8F9FA',
-            borderRadius: '14px',
-            padding: '16px',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '12px',
-            }}
-          >
-            <span style={{ fontSize: '14px', fontWeight: 700, color: '#111' }}>급수 스케줄</span>
-            <button
-              onClick={() => navigate(`/devices/${id}/settings`)}
-              style={{
-                background: 'none',
-                border: 'none',
-                fontSize: '11px',
-                color: '#22C55E',
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
-            >
-              편집
-            </button>
+      {/* 차트 + 급수 스케줄/제어 — 데스크톱(≥1024)은 2단, 그 외는 세로 스택 (CSS) */}
+      <div className={s.main}>
+        {/* 차트 카드 */}
+        <div className={s.chartCard}>
+          {/* 메트릭 탭 */}
+          <div className={s.chartTabs}>
+            {METRICS.map((m) => {
+              const isActive = activeMetric === m.key
+              return (
+                <button
+                  key={m.key}
+                  onClick={() => setActiveMetric(m.key)}
+                  style={isActive ? { background: m.color } : undefined}
+                  className={`${s.chartTab} ${isActive ? s.active : ''}`}
+                >
+                  {m.label}
+                </button>
+              )
+            })}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
-            {[
-              { label: '간격', value: `${settings.waterIntervalMin}분` },
-              { label: '지속시간', value: `${settings.waterDurationSec}초` },
-              {
-                label: '상태',
-                value: settings.isActive ? '활성' : '비활성',
-                green: settings.isActive,
-              },
-            ].map(({ label, value, green }) => (
-              <div
-                key={label}
-                style={{
-                  background: '#fff',
+
+          {/* recharts AreaChart */}
+          <ResponsiveContainer width="100%" height={160}>
+            <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={metric.color} stopOpacity={0.2} />
+                  <stop offset="100%" stopColor={metric.color} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+              <XAxis
+                dataKey="time"
+                tickFormatter={(v) => formatTime(String(v), resolution)}
+                tick={{ fontSize: 9, fill: '#999' }}
+                tickLine={false}
+                axisLine={false}
+                interval="preserveStartEnd"
+              />
+              <YAxis
+                tick={{ fontSize: 9, fill: '#999' }}
+                tickLine={false}
+                axisLine={false}
+                width={32}
+              />
+              <Tooltip
+                labelFormatter={(v) => formatTime(String(v), resolution)}
+                formatter={(v) => [
+                  typeof v === 'number' ? `${v.toFixed(1)}${metric.unit}` : '—',
+                  metric.label,
+                ]}
+                contentStyle={{
+                  fontSize: '12px',
                   borderRadius: '8px',
-                  padding: '8px',
-                  textAlign: 'center',
                   border: '1px solid #E5E7EB',
                 }}
-              >
-                <div
-                  style={{
-                    fontSize: '15px',
-                    fontWeight: 700,
-                    color: green ? '#22C55E' : '#111',
-                    fontFeatureSettings: "'tnum'",
-                  }}
+              />
+              <Area
+                type="monotone"
+                dataKey={activeMetric}
+                stroke={metric.color}
+                strokeWidth={2}
+                fill="url(#areaGrad)"
+                dot={false}
+                activeDot={{ r: 4, fill: metric.color }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+
+          {/* 시간 범위 + resolution 뱃지 */}
+          <div className={s.chartFooter}>
+            <div className={s.rangeRow}>
+              {TIME_RANGES.map((r) => (
+                <button
+                  key={r.hours}
+                  onClick={() => setTimeRange(r.hours)}
+                  className={`${s.rangeBtn} ${timeRange === r.hours ? s.active : ''}`}
                 >
-                  {value}
-                </div>
-                <div style={{ fontSize: '9px', color: '#999', marginTop: '2px' }}>{label}</div>
-              </div>
-            ))}
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <span className={s.resBadge}>{resolution === 'raw' ? '원본' : '1시간 평균'}</span>
           </div>
         </div>
-      )}
 
-      {/* 즉시 제어 */}
-      <div style={{ padding: isDesktop ? 0 : '0 16px 24px' }}>
-        <button
-          onClick={handleWater}
-          disabled={isOffline || watering}
-          style={{
-            width: '100%',
-            background: isOffline || watering ? '#E5E7EB' : '#22C55E',
-            color: isOffline || watering ? '#999' : '#fff',
-            border: 'none',
-            borderRadius: '14px',
-            padding: '16px',
-            fontSize: '15px',
-            fontWeight: 700,
-            cursor: isOffline || watering ? 'not-allowed' : 'pointer',
-            fontFamily: 'inherit',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-          }}
-        >
-          <Icon name="droplet" size={18} strokeWidth={2} />
-          {watering ? '급수 중...' : '즉시 급수'}
-        </button>
-      </div>
-      </div>
+        {/* 우측 컬럼(데스크톱) — 급수 스케줄 + 즉시 제어 */}
+        <div className={s.rightCol}>
+          {/* 급수 스케줄 카드 */}
+          {settings && (
+            <div className={s.scheduleCard}>
+              <div className={s.scheduleHead}>
+                <span className={s.scheduleTitle}>급수 스케줄</span>
+                <button onClick={() => navigate(`/devices/${id}/settings`)} className={s.editBtn}>
+                  편집
+                </button>
+              </div>
+              <div className={s.scheduleGrid}>
+                {[
+                  { label: '간격', value: `${settings.waterIntervalMin}분` },
+                  { label: '지속시간', value: `${settings.waterDurationSec}초` },
+                  {
+                    label: '상태',
+                    value: settings.isActive ? '활성' : '비활성',
+                    green: settings.isActive,
+                  },
+                ].map(({ label, value, green }) => (
+                  <div key={label} className={s.scheduleCell}>
+                    <div className={`${s.scheduleValue} ${green ? s.green : ''}`}>{value}</div>
+                    <div className={s.scheduleLabel}>{label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 즉시 제어 */}
+          <div className={s.controlWrap}>
+            <button onClick={handleWater} disabled={isOffline || watering} className={s.waterBtn}>
+              <Icon name="droplet" size={18} strokeWidth={2} />
+              {watering ? '급수 중...' : '즉시 급수'}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   )

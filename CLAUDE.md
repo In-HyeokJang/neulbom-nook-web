@@ -183,9 +183,8 @@ src/
 │   └── devices.ts
 ├── components/
 │   ├── layout/     # AppLayout (반응형 셸 + 하단 탭바)
-│   ├── ui/         # Card, Button, Input, Alert, Toast, Skeleton, EmptyState, PWAInstallPrompt 등
-│   └── charts/     # SensorChart (레거시, DeviceDetailPage는 recharts 직접 사용)
-├── hooks/          # useBreakpoint, useAlertCount
+│   └── ui/         # Button, Input, Alert, Toast, Skeleton, EmptyState, Icon, PWAInstallPrompt 등
+├── hooks/          # useAlertCount
 ├── pages/
 │   ├── auth/       # LoginPage, SignupPage
 │   ├── home/       # HomePage(홈 탭), DeviceDetailPage(기기 상세/차트)
@@ -199,9 +198,15 @@ src/
 
 ---
 
-## 4. 디자인 시스템 (Databricks 스타일)
+## 4. 디자인 시스템
 
-### 색상
+> **값의 정본은 루트 `DESIGN.md`** (2026-07-16 신설 — 실제 코드에서 추출한 팔레트/타이포/컴포넌트
+> 스펙 + Do·Don't + Known Gaps). 이 장은 규칙 요약이고, 구체적인 색·크기는 `DESIGN.md`를 볼 것.
+>
+> ⚠️ 아래 색상표는 초기 "Databricks 스타일" 기준이라 **현재 코드(브랜드 그린 시스템)와 다르다.**
+> 현행화 전까지는 `DESIGN.md`를 신뢰할 것. (TODO: 2026-07-16 일지 참조)
+
+### 색상 (구 기준 — 현행화 필요)
 
 | 용도         | 색상                  |
 | ------------ | --------------------- |
@@ -235,7 +240,7 @@ src/
 데스크톱 (1024px~) : 좌측 사이드바 네비 + 콘텐츠(2~3열 그리드), max 1040px
 ```
 
-- 브레이크포인트는 `useBreakpoint()` 훅으로 판별 (`isMobile/isTablet/isDesktop/isTabletUp`).
+- 브레이크포인트 분기는 **CSS 미디어쿼리로만** 처리한다 (JS 훅 없음 — AppLayout이 표준 예시).
 - 각 페이지 헤더 상단 여백: 모바일 `56px`(노치 대응) / 태블릿+ `28px`.
 
 ### ★ 아이콘 규칙 (엄수)
@@ -251,17 +256,21 @@ src/
 - 포커스/호버 등 의사상태(:focus, :hover)는 JS 이벤트가 아니라 CSS로 처리.
 - 색상/반지름 등 디자인 토큰은 `src/index.css` 의 CSS 변수(`--color-brand` 등) 사용 가능.
 
-> **마이그레이션 진행 상황 (2026-07-14 기준):**
-> 인라인 → CSS Modules 전환 중. **완료:** Button, Input, Alert, EmptyState, Login, Signup.
-> **남음:** Toast, ErrorBoundary, PWAInstallPrompt, AppLayout, 페이지(Home/DeviceDetail/
-> Devices/RegisterDevice/DeviceSettings/Alerts/Settings/NotFound).
-> 다음 세션은 여기서 이어서, 페이지별 `.module.css` 를 만들며 배치 커밋할 것.
-> 레이아웃 반응형 분기는 CSS 미디어쿼리로 처리(로그인/회원가입이 그 예시 — `auth/Auth.module.css`).
+> **마이그레이션 진행 상황 (2026-07-14 — 전체 완료):**
+> 인라인 → CSS Modules 전환 **완료.** 컴포넌트(Button/Input/Alert/EmptyState/Toast/
+> ErrorBoundary/PWAInstallPrompt), 레이아웃(AppLayout), 인증(Login/Signup), 페이지 8종
+> (Home/DeviceDetail/Devices/RegisterDevice/DeviceSettings/Alerts/Settings/NotFound) 전부 전환됨.
+> 이제 **모든 신규 화면은 처음부터 `*.module.css` + `className={s.x}` 로 작성**하고 인라인 style 금지.
+>
+> - 반응형 분기는 CSS 미디어쿼리로(≥768 태블릿, ≥1024 데스크톱). `useBreakpoint`는 레이아웃 표시
+>   전환에 쓰지 말 것 — 요소를 둘 다 렌더하고 `display` 미디어쿼리로 전환(AppLayout이 표준 예시).
+> - 진짜 동적값(센서별 색, 데이터 기반 ALERT_COLOR 등)만 최소 인라인 허용, 나머지 상태는 variant 클래스.
+> - `useBreakpoint` 훅은 소비처 0이 되어 **2026-07-16 삭제됨.** 다시 만들지 말 것.
 
-### 죽은 코드 (import 안 됨 — 정리 대상)
+### 죽은 코드 정리 (2026-07-16 완료)
 
-`components/ui/Card.tsx`, `components/ui/StatusBadge.tsx`, `components/ui/PageHeader.tsx`,
-`components/charts/SensorChart.tsx`, `components/layout/AppFooter.tsx` — 리디자인 후 미사용.
+`Card`, `StatusBadge`, `PageHeader`, `SensorChart`, `AppFooter`, `hooks/useBreakpoint.ts`
+— 리디자인 후 소비처 0 확인하고 전부 삭제함. 차트는 `DeviceDetailPage`가 recharts를 직접 사용한다.
 
 ---
 
@@ -300,7 +309,7 @@ import { useState } from 'react'
 // 2. 내부 모듈
 import { devicesApi } from '@/api/devices'
 // 3. 컴포넌트
-import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
 ```
 
 ---
