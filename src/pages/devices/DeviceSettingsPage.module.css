@@ -282,13 +282,13 @@
 }
 
 .recordDate {
-  font-size: 10px;
+  font-size: 11px;
   color: #999;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .recordBadge {
-  font-size: 9px;
+  font-size: 11px;
   padding: 2px 8px;
   border-radius: 4px;
   background: #e5e7eb;
@@ -353,8 +353,8 @@
 .sliderScale {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
-  color: #bbb;
+  font-size: 11px;
+  color: #999;
   margin-top: 4px;
 }
 
@@ -418,8 +418,8 @@
 }
 
 .threshFieldNote {
-  font-size: 9px;
-  color: #bbb;
+  font-size: 11px;
+  color: #999;
 }
 
 .saveBtn {

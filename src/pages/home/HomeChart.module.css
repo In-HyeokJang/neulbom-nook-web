@@ -1,0 +1,107 @@
+/* 홈 대시보드 차트 — 웹 셸(사이드바가 나오는 ≥768) 구간에서만 표시.
+   모바일은 이미 한 화면이 꽉 차므로 홈에 차트를 두지 않는다(기존대로 기기 상세에서 본다). */
+
+.card {
+  /* 모바일에서는 아예 렌더 대상이 아니다.
+     display:none 요소는 IntersectionObserver가 발화하지 않으므로,
+     이 한 줄이 "모바일에서 history API를 호출하지 않는다"까지 함께 보장한다.
+     (JS로 브레이크포인트를 판별하지 않기 위한 의도적 설계 — DESIGN.md 반응형 원칙) */
+  display: none;
+}
+
+/* 768~1023: 사이드바 + 1열 스택이라 차트가 Hero 아래에 놓인다(세로 공백을 메움).
+   1024~: 마스터-디테일의 우측 컬럼에서 Hero 아래를 채운다. */
+@media (min-width: 768px) {
+  .card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 260px;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 16px 18px 14px;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: var(--color-page-bg);
+  color: var(--color-text-sub);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 150ms;
+  min-height: 30px;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+/* 활성 탭 배경은 센서별 고정색이라 인라인 style로 들어온다 */
+.tab.active {
+  color: #fff;
+}
+
+.chartArea {
+  flex: 1;
+  min-height: 180px;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.resBadge {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-hint);
+}
+
+.moreLink {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-brand-dark);
+  text-decoration: none;
+}
+
+.moreLink:hover {
+  text-decoration: underline;
+}
+
+/* 로딩·빈 상태 — 차트 자리를 잡아둬 레이아웃이 튀지 않게 한다 */
+.placeholder {
+  flex: 1;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--color-text-hint);
+}

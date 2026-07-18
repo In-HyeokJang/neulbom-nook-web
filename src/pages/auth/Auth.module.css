@@ -2,7 +2,11 @@
  * 인증 페이지(로그인/회원가입) 공용 레이아웃.
  * 모바일   : 상단 다크 브랜드 헤더 + 하단 흰 폼 시트(위로 슬라이드 업)
  * 태블릿+  : 좌측 브랜드 패널 / 우측 폼 패널 좌우 스플릿(웹앱 레이아웃)
+ *
  * 레이아웃 분기는 전부 CSS 미디어쿼리로 처리 — JS 브레이크포인트에 의존하지 않는다.
+ * 다만 미디어쿼리가 담당하는 건 **모드 전환**(세로 스택 ↔ 좌우 스플릿)뿐이고,
+ * 여백·폰트 크기 같은 **값은 clamp()로 뷰포트를 따라 연속적으로** 변한다.
+ * (계단식이면 768/1024 경계 사이 폭에서 값이 점프해 어색해진다 — AppLayout과 동일한 원칙.)
  */
 
 .page {
@@ -13,34 +17,35 @@
   flex-direction: column;
 }
 
-/* ── 좌(상단) 브랜드 패널 ── */
+/* ── 좌(상단) 브랜드 패널 ──
+   상단 여백 하한 56px은 모바일 노치 대응(DESIGN.md 여백 규칙). 그 아래로 내리지 말 것. */
 .brand {
-  padding: 60px 32px 32px;
+  padding: clamp(56px, 8vw, 64px) clamp(24px, 5vw, 72px) clamp(24px, 4vw, 32px);
   color: #fff;
 }
 
 .logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
+  width: clamp(46px, 4vw, 56px);
+  height: clamp(46px, 4vw, 56px);
+  border-radius: clamp(13px, 1.2vw, 16px);
   background: #22c55e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  margin-bottom: 14px;
+  margin-bottom: clamp(14px, 2vw, 24px);
 }
 
 .brandTitle {
-  font-size: 28px;
+  font-size: clamp(28px, 3.4vw, 44px);
   font-weight: 800;
   color: #fff;
   letter-spacing: -0.5px;
-  margin-bottom: 6px;
+  margin-bottom: clamp(6px, 0.8vw, 12px);
 }
 
 .brandTagline {
-  font-size: 14px;
+  font-size: clamp(14px, 1.3vw, 17px);
   color: rgba(255, 255, 255, 0.5);
 }
 
@@ -54,11 +59,36 @@
   flex: 1;
   background: #f8f9fa;
   border-radius: 28px 28px 0 0;
-  padding: 32px 24px;
+  padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 64px);
 }
 
+/* 폼은 어느 폭에서든 400px를 넘지 않는다 — 입력 필드가 길어지면 오히려 읽고 채우기 어렵다.
+   모바일에선 뷰포트가 더 좁으므로 자연히 100%로 동작한다. */
 .formInner {
   width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+/* 계정 찾기/재설정 화면의 이탈 경로 — 잘못 들어온 사용자가 로그인으로 즉시 돌아갈 수 있게.
+   폼 제목 위에 두어 진입 직후 바로 보이게 하고, 좌측은 제목과 라인을 맞춘다.
+   (음수 margin은 44px 터치 타겟용 padding을 상쇄해 시각적 여백만 되돌리는 것) */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -8px 0 4px;
+  padding: 8px 12px 8px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  text-decoration: none;
+  transition: color 150ms;
+}
+
+.backLink:hover {
+  color: #111;
 }
 
 .formTitle {
@@ -98,19 +128,18 @@
   text-decoration: none;
 }
 
-/* ── 태블릿 이상: 좌우 스플릿 ── */
+/* ── 태블릿 이상: 세로 스택 → 좌우 스플릿 (모드 전환이라 미디어쿼리가 맞다) ── */
 @media (min-width: 768px) {
   .page {
     flex-direction: row;
   }
 
   .brand {
-    flex: 1;
+    flex: 1.05;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 56px 48px;
   }
 
   .formPanel {
@@ -120,48 +149,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 48px;
-  }
-
-  .formInner {
-    max-width: 400px;
   }
 }
 
-/* ── 데스크톱: 브랜드 패널 강화 ── */
+/* ── 데스크톱: 브랜드 부가 설명 노출 (요소 표시 전환이라 미디어쿼리 유지) ── */
 @media (min-width: 1024px) {
-  .brand {
-    flex: 1.1;
-    padding: 64px 72px;
-  }
-
-  .logo {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    margin-bottom: 24px;
-  }
-
-  .brandTitle {
-    font-size: 44px;
-    margin-bottom: 12px;
-  }
-
-  .brandTagline {
-    font-size: 17px;
-  }
-
   .brandLede {
     display: block;
-    margin-top: 28px;
+    margin-top: clamp(20px, 2.4vw, 28px);
     max-width: 380px;
     font-size: 15px;
     line-height: 1.7;
     color: rgba(255, 255, 255, 0.4);
-  }
-
-  .formPanel {
-    padding: 48px 64px;
   }
 }
 

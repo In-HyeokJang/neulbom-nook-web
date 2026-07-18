@@ -145,6 +145,11 @@
   margin-inline: auto;
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   -webkit-overflow-scrolling: touch;
+  /* 페이지가 세로 공간을 채울 수 있도록 높이 체인을 열어준다.
+     각 페이지는 기본적으로 콘텐츠 높이(flex-grow 0)라 이 선언만으로는 아무것도 바뀌지 않고,
+     채우길 원하는 페이지만 자기 .page에 flex:1을 주면 된다 (HomePage가 그 예). */
+  display: flex;
+  flex-direction: column;
 }
 
 @media (min-width: 768px) {
@@ -183,7 +188,9 @@
   padding: 9px 0;
   color: rgba(255, 255, 255, 0.4);
   text-decoration: none;
-  font-size: 10px;
+  /* 12px — 어르신 사용자가 매번 누르는 네비 라벨이라 접근성 하한(11px)보다 한 단계 위로.
+     탭 4개(홈/기기/알림/설정)라 12px도 넘치지 않는다. */
+  font-size: 12px;
   font-weight: 500;
   transition: color 150ms;
   min-height: 56px;
@@ -203,13 +210,14 @@
   position: absolute;
   top: -3px;
   right: -6px;
-  min-width: 15px;
-  height: 15px;
+  min-width: 17px;
+  height: 17px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: 9px;
   background: #ef4444;
   color: #fff;
-  font-size: 9px;
+  /* 알림 개수는 어르신도 읽어야 하는 정보 — 11px 하한 준수. 배지도 그만큼 키웠다. */
+  font-size: 11px;
   font-weight: 700;
   display: flex;
   align-items: center;

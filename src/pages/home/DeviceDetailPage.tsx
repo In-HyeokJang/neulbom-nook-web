@@ -11,38 +11,19 @@ import {
 } from 'recharts'
 import { devicesApi } from '@/api/devices'
 import type { Device, DeviceSettings, SensorDataPoint } from '@/types'
-type Resolution = 'raw' | 'hourly'
 import { useToast } from '@/components/ui/Toast'
 import { parseApiError } from '@/utils/apiError'
 import { hoursAgo } from '@/utils/date'
 import Icon from '@/components/ui/Icon'
+// 센서 표시 정의는 홈 대시보드 차트와 공유한다 (색·라벨이 어긋나면 같은 센서가 화면마다 달라 보인다)
+import { METRICS, formatTime, type MetricKey, type Resolution } from './sensorMetrics'
 import s from './DeviceDetailPage.module.css'
-
-type MetricKey = 'temperature' | 'humidity' | 'soilMoisture' | 'light' | 'co2'
-
-const METRICS: { key: MetricKey; label: string; unit: string; color: string }[] = [
-  { key: 'temperature', label: '온도', unit: '°C', color: '#EF4444' },
-  { key: 'humidity', label: '습도', unit: '%', color: '#3B82F6' },
-  { key: 'soilMoisture', label: '토양', unit: '%', color: '#22C55E' },
-  { key: 'light', label: '조도', unit: 'lx', color: '#F59E0B' },
-  { key: 'co2', label: 'CO₂', unit: '', color: '#8B5CF6' },
-]
 
 const TIME_RANGES: { label: string; hours: number }[] = [
   { label: '1시간', hours: 1 },
   { label: '24시간', hours: 24 },
   { label: '7일', hours: 168 },
 ]
-
-function formatTime(iso: string, resolution: Resolution = 'raw') {
-  const d = new Date(iso)
-  if (resolution === 'hourly') {
-    const date = d.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })
-    const time = d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
-    return `${date} ${time}`
-  }
-  return d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
-}
 
 export default function DeviceDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -198,53 +179,60 @@ export default function DeviceDetailPage() {
             })}
           </div>
 
-          {/* recharts AreaChart */}
-          <ResponsiveContainer width="100%" height={160}>
-            <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-              <defs>
-                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={metric.color} stopOpacity={0.2} />
-                  <stop offset="100%" stopColor={metric.color} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-              <XAxis
-                dataKey="time"
-                tickFormatter={(v) => formatTime(String(v), resolution)}
-                tick={{ fontSize: 9, fill: '#999' }}
-                tickLine={false}
-                axisLine={false}
-                interval="preserveStartEnd"
-              />
-              <YAxis
-                tick={{ fontSize: 9, fill: '#999' }}
-                tickLine={false}
-                axisLine={false}
-                width={32}
-              />
-              <Tooltip
-                labelFormatter={(v) => formatTime(String(v), resolution)}
-                formatter={(v) => [
-                  typeof v === 'number' ? `${v.toFixed(1)}${metric.unit}` : '—',
-                  metric.label,
-                ]}
-                contentStyle={{
-                  fontSize: '12px',
-                  borderRadius: '8px',
-                  border: '1px solid #E5E7EB',
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey={activeMetric}
-                stroke={metric.color}
-                strokeWidth={2}
-                fill="url(#areaGrad)"
-                dot={false}
-                activeDot={{ r: 4, fill: metric.color }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+          {/* recharts AreaChart — 높이는 카드가 받은 세로 공간을 채운다(고정 px 아님) */}
+          <div className={s.chartArea}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -8, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={metric.color} stopOpacity={0.2} />
+                    <stop offset="100%" stopColor={metric.color} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+                <XAxis
+                  dataKey="time"
+                  tickFormatter={(v) => formatTime(String(v), resolution)}
+                  tick={{ fontSize: 11, fill: '#9CA3AF' }}
+                  tickLine={false}
+                  axisLine={false}
+                  interval="preserveStartEnd"
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#9CA3AF' }}
+                  tickLine={false}
+                  axisLine={false}
+                  /* width는 눈금 라벨이 잘리지 않을 만큼 확보해야 한다.
+                     예전엔 width:32 + margin.left:-20 이라 "24"가 "4"로 잘려 보였다. */
+                  width={44}
+                  /* recharts 기본 domain은 [0, auto]라 온도(18~24) 같은 값이 상단에 눌려 붙는다.
+                     실제 값 범위에 맞춰야 추이가 읽힌다. */
+                  domain={['auto', 'auto']}
+                />
+                <Tooltip
+                  labelFormatter={(v) => formatTime(String(v), resolution)}
+                  formatter={(v) => [
+                    typeof v === 'number' ? `${v.toFixed(1)}${metric.unit}` : '—',
+                    metric.label,
+                  ]}
+                  contentStyle={{
+                    fontSize: '12px',
+                    borderRadius: '8px',
+                    border: '1px solid #E5E7EB',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey={activeMetric}
+                  stroke={metric.color}
+                  strokeWidth={2}
+                  fill="url(#areaGrad)"
+                  dot={false}
+                  activeDot={{ r: 4, fill: metric.color }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
 
           {/* 시간 범위 + resolution 뱃지 */}
           <div className={s.chartFooter}>

@@ -1,52 +1,60 @@
 @import 'tailwindcss';
 
+/* 디자인 토큰의 정본은 루트 DESIGN.md — 값을 바꾸면 그 문서도 같이 고친다.
+   Tailwind v4가 스택에 있지만 스타일링은 CSS Modules로 하므로, @theme은 토큰 정의 용도로만 쓴다. */
 @theme {
+  /* ── 브랜드 (유일한 강조색) ── */
   --color-brand: #22c55e;
-  --color-brand-dark: #15803d;
-  --color-brand-light: #dcfce7;
-  --color-brand-xlight: #f0fdf4;
+  --color-brand-dark: #15803d; /* hover */
+  --color-brand-light: #dcfce7; /* 연배경 */
+  --color-brand-xlight: #f0fdf4; /* 톤 배경 */
+
+  /* ── 표면 ── */
   --color-page-bg: #f8f9fa;
   --color-surface: #ffffff;
-  --color-tabbar: #1c1c1e;
-  --color-text: #111111;
-  --color-text-sub: #666666;
-  --color-text-hint: #999999;
-  --color-border: #e5e7eb;
-  --color-border-strong: #d1d5db;
+  --color-surface2: #f7fef9;
+  --color-tabbar: #1c1c1e; /* 모바일 탭바 / 데스크톱 사이드바 / body 배경 */
+
+  /* ── 텍스트 (3단계 밖으로 나가지 말 것) ── */
+  --color-text: #111827; /* gray-900 */
+  --color-text-sub: #6b7280; /* gray-500 */
+  --color-text-hint: #9ca3af; /* gray-400 */
+
+  /* ── 경계 ── */
+  --color-border: #e5e7eb; /* gray-200 */
+  --color-border-strong: #d1d5db; /* gray-300 */
+  --color-border-green: #bbf7d0;
+  --color-border-focus: #22c55e;
+
+  /* ── 시맨틱 ── */
+  --color-success: #22c55e;
+  --color-danger: #ef4444;
   --color-error: #ef4444;
   --color-error-bg: #fee2e2;
   --color-warning: #f59e0b;
   --color-warning-bg: #fef3c7;
   --color-warning-border: #fed7aa;
   --color-warning-text: #92400e;
-  /* legacy aliases — 기존 코드 호환 */
-  --color-primary: #22c55e;
-  --color-primary-hover: #15803d; /* green-700 — hover */
-  --color-primary-dark: #14532d; /* green-900 — pressed */
-  --color-primary-light: #dcfce7; /* green-100 — 연배경 */
-  --color-primary-xlight: #f0fdf4; /* green-50  — 페이지 배경 */
-
-  --color-bg: #f0fdf4;
-  --color-surface: #ffffff;
-  --color-surface2: #f7fef9;
-
-  --color-text: #111827; /* gray-900 */
-  --color-text-sub: #6b7280; /* gray-500 */
-  --color-text-hint: #9ca3af; /* gray-400 */
-
-  --color-border: #e5e7eb; /* gray-200 */
-  --color-border-green: #bbf7d0;
-  --color-border-focus: #22c55e;
-  --color-success: #22c55e;
-  --color-danger: #ef4444;
   --color-info: #2563eb;
+
+  /* ── 센서 5종 고정색 (데이터 기반 값 — 인라인 style이 허용되는 예외) ── */
   --color-chart-temp: #ef4444;
   --color-chart-humidity: #3b82f6;
   --color-chart-soil: #22c55e;
   --color-chart-light: #f59e0b;
   --color-chart-co2: #8b5cf6;
-  --radius-card: 0.875rem;
-  --radius-btn: 0.625rem;
+
+  /* ── legacy aliases — 기존 코드 호환 ── */
+  --color-primary: #22c55e;
+  --color-primary-hover: #15803d; /* green-700 — hover */
+  --color-primary-dark: #14532d; /* green-900 — pressed */
+  --color-primary-light: #dcfce7; /* green-100 — 연배경 */
+  --color-primary-xlight: #f0fdf4; /* green-50  — 페이지 배경 */
+  --color-bg: #f0fdf4;
+
+  /* ── 모양 ── */
+  --radius-card: 0.875rem; /* 14px */
+  --radius-btn: 0.625rem; /* 10px */
 }
 
 *,

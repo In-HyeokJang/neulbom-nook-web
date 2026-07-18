@@ -5,9 +5,13 @@
 }
 
 /* 좌우 여백은 뷰포트에 따라 연속적으로 — 좁으면 16px, 넓으면 32px까지.
-   상단 여백만 노치 대응으로 모바일/데스크톱이 다르다. */
+   상단 여백만 노치 대응으로 모바일/데스크톱이 다르다.
+   max-width는 아래 .content와 같은 값 — 넓은 화면에서 제목이 카드 컬럼과 좌측 라인을 맞춰야 한다. */
 .header {
   padding: 56px clamp(16px, 3vw, 32px) 12px;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
 }
 @media (min-width: 768px) {
   .header {
@@ -28,18 +32,21 @@
   margin-top: 2px;
 }
 
-/* 카드가 자리 폭에 따라 스스로 열 수를 정한다(auto-fit) — breakpoint 없이 유동적으로
-   1열 → 2열 → 3열이 된다. min(320px, 100%)는 화면이 320px보다 좁아도 넘치지 않게 한다.
-   (기존엔 max-width:480px + margin 없음이라 넓은 화면에서 왼쪽에 치우친 좁은 컬럼이었다.) */
+/* 설정은 "읽고 고치는" 폼 성격의 화면이라 가운데 정렬된 단일 컬럼이 맞다.
+   넓은 화면에서 세로 여백이 남는 건 정상이다 — 설정 화면은 원래 그렇게 생겼고,
+   억지로 채우려고 카드를 옆으로 흩뜨리면 오히려 관계없는 항목들이 나란히 놓여 읽기 어려워진다.
+
+   ⚠️ auto-fit 그리드로 되돌리지 말 것. 2026-07-16에 그렇게 했다가 1440px에서 카드 5개가
+   3열로 흩어지고 행 높이가 어긋나 "부서진 조각들"처럼 보였다. 홈처럼 콘텐츠가 많은 화면이라야
+   다열이 의미가 있다. */
 .content {
   padding: 4px clamp(16px, 3vw, 32px) 24px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  display: flex;
+  flex-direction: column;
   gap: clamp(12px, 1.4vw, 16px);
-  align-content: start;
-  /* 카드가 행 높이에 맞춰 늘어나지 않고 각자 내용만큼만 차지하게 —
-     이게 없으면 내용이 적은 카드(프로필)에 빈 공간이 크게 생긴다. */
-  align-items: start;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
 }
 
 .card {
@@ -191,4 +198,14 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
+}
+
+/* 모바일에선 전체 폭 버튼이 자연스럽지만, 데스크톱에서 720px짜리 로그아웃 버튼은 과하다.
+   내용 크기로 줄이고 좌측 정렬 — 파괴적 동작이라 시선을 끌 필요는 있어도 크기로 압박할 필요는 없다. */
+@media (min-width: 768px) {
+  .logoutBtn {
+    width: auto;
+    align-self: flex-start;
+    padding-inline: 28px;
+  }
 }

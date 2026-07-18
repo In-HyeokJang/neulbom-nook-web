@@ -61,6 +61,13 @@ export default function FindEmailPage() {
 
       <section className={a.formPanel}>
         <div className={a.formInner}>
+          {/* 잘못 눌러 들어온 사용자의 이탈 경로. 이게 없으면 이메일찾기 ↔ 비밀번호재설정
+              하단 링크만 오가게 되어 로그인으로 돌아갈 방법이 없다. */}
+          <Link to="/login" className={a.backLink}>
+            <Icon name="chevronLeft" size={16} />
+            로그인으로 돌아가기
+          </Link>
+
           <h2 className={a.formTitle}>이메일 찾기</h2>
           <p className={a.formSubtitle}>본인 확인 후 가입된 이메일을 알려드려요</p>
 

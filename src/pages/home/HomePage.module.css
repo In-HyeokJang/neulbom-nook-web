@@ -1,8 +1,15 @@
-/* 홈(대시보드) — Hero 카드 + 디바이스 목록.
-   본문은 auto-fit 그리드로 유동 배치, 상태별 색은 variant 클래스로. */
+/* 홈(대시보드)
+   모바일   : Hero 카드 + 디바이스 목록 세로 스택 (기존 구조 유지 — 이미 화면이 꽉 참)
+   데스크톱 : `기기 목록 | 상세(Hero + 24h 차트)` 마스터-디테일
+   상태별 색은 variant 클래스로. */
 .page {
   background: #f8f9fa;
-  min-height: 100%;
+  /* AppLayout .main이 flex column이라 flex:1로 남은 세로 공간을 받는다.
+     데스크톱에서 본문이 화면을 채우게 하는 높이 체인의 시작점. */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* ── 헤더 ── */
@@ -59,19 +66,67 @@
 }
 
 /* ── 본문 컨테이너 ──
-   breakpoint 없이 자리 폭에 따라 1열 ↔ 2열이 된다. 각 열이 340px를 확보하지 못하면
-   자동으로 1열로 떨어진다(기존엔 768px에서 강제로 2열이 되어 좁은 태블릿에서 눌렸다). */
+   모바일/태블릿: 1열 세로 스택 (상세 → 기기 목록). 지금 구조가 이미 잘 동작하므로 유지한다.
+   데스크톱(≥1024): `기기 목록 | 상세` 2단 마스터-디테일.
+
+   DOM 순서는 모바일 기준(상세 → 목록)으로 두고, 데스크톱에서만 그리드 명시 배치로
+   목록을 1열에 놓는다. order 해킹 대신 grid-column을 쓰는 이유는, 주 사용자인 모바일의
+   DOM 순서=시각 순서를 깨지 않기 위해서다. */
 .body {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  grid-template-columns: 1fr;
   gap: clamp(12px, 1.5vw, 20px);
   padding-inline: clamp(16px, 3vw, 32px);
   align-items: start;
 }
 
-/* ── Hero 카드 ── */
-.heroWrap {
-  padding: 0 0 12px;
+/* 태블릿(768~1023): 아직 1열 스택이지만, 남은 세로 공간을 받아 차트가 아래를 채우게 한다.
+   2단으로 쪼개기엔 폭이 모자라다(사이드바를 빼면 ~560px) — 목록 260 + 상세 290은 둘 다 답답해진다. */
+@media (min-width: 768px) {
+  .body {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+    padding-bottom: clamp(16px, 2vw, 28px);
+    /* 상세 행만 남은 높이를 먹고(=차트가 늘어남), 목록은 제 높이만 차지한다.
+       행 크기를 명시하지 않으면 둘 다 auto라 .body의 flex:1이 아래 공백으로 남는다. */
+    grid-template-rows: 1fr auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .body {
+    /* 목록 컬럼은 뷰포트를 따라 유동적으로 — 계단식 점프 없음 */
+    grid-template-columns: clamp(260px, 22vw, 340px) 1fr;
+    /* 2단이 되면 목록·상세가 같은 행에 놓이므로 단일 행으로 되돌린다 */
+    grid-template-rows: 1fr;
+  }
+
+  .listWrap {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .detail {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+  }
+}
+
+/* ── 상세(Hero + 차트) ── */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.5vw, 16px);
+  padding-bottom: 12px;
+}
+
+@media (min-width: 1024px) {
+  .detail {
+    padding-bottom: 0;
+  }
 }
 
 .hero {
@@ -79,6 +134,7 @@
   border-radius: 20px;
   padding: 20px;
   color: #fff;
+  flex-shrink: 0;
 }
 .hero.offline {
   background: linear-gradient(135deg, #9ca3af, #6b7280);
@@ -138,9 +194,10 @@
 }
 
 .sensorLabel {
-  font-size: 9px;
-  opacity: 0.7;
-  margin-top: 2px;
+  /* 습도/토양/조도/CO₂ — 어떤 센서인지 읽어야 하므로 11px 하한 준수 (DESIGN.md) */
+  font-size: 11px;
+  opacity: 0.75;
+  margin-top: 3px;
 }
 
 .heroActions {
@@ -186,6 +243,8 @@
 /* ── 디바이스 목록 ── (좌우 여백은 .body 그리드가 담당) */
 .listWrap {
   padding: 4px 0 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .listTitle {
@@ -194,12 +253,22 @@
   color: #111;
   margin-bottom: 10px;
   padding-left: 2px;
+  flex-shrink: 0;
 }
 
 .list {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* 데스크톱: 목록이 길어져도 상세 컬럼이 밀려 늘어나지 않도록 목록 안에서만 스크롤 */
+@media (min-width: 1024px) {
+  .list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .deviceCard {
@@ -214,9 +283,18 @@
   text-align: left;
   cursor: pointer;
   font-family: inherit;
+  flex-shrink: 0;
+  transition:
+    border-color 150ms,
+    background 150ms;
 }
+.deviceCard:hover {
+  border-color: #d1d5db;
+}
+/* 선택된 기기 — 우측 상세가 이 기기를 보여주고 있다는 표시라 대비를 확실히 준다 */
 .deviceCard.selected {
-  border-color: #bbf7d0;
+  border-color: #22c55e;
+  background: #f0fdf4;
 }
 .deviceCard.cardOffline {
   border-color: #fee2e2;
