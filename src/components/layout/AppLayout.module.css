@@ -1,6 +1,10 @@
 /* 반응형 앱 셸: 모바일=하단 탭바 / 태블릿+=좌측 사이드바.
    레이아웃 분기는 전부 CSS 미디어쿼리로 (JS useBreakpoint 미사용). */
 .shell {
+  /* width:100% 필수 — #root가 justify-content:center 인 flex 컨테이너라,
+     너비를 주지 않으면 셸이 콘텐츠 크기로 줄어들어 다크 배경 한가운데 뜬 "폰 앱" 처럼 보인다.
+     (인증 화면의 .page 가 정상 동작했던 이유가 이 한 줄이다.) */
+  width: 100%;
   min-height: 100dvh;
   display: flex;
   background: #f8f9fa;
@@ -20,16 +24,12 @@
   box-sizing: border-box;
 }
 
+/* 사이드바는 768px에서 등장. 폭은 계단식이 아니라 뷰포트에 따라 유동적으로 —
+   좁은 태블릿에선 208px, 넓은 데스크톱에선 260px까지 자연스럽게 늘어난다. */
 @media (min-width: 768px) {
   .sidebar {
     display: flex;
-    width: 208px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .sidebar {
-    width: 236px;
+    width: clamp(208px, 17vw, 260px);
   }
 }
 
@@ -133,25 +133,28 @@
   flex-direction: column;
 }
 
+/* 콘텐츠 측정 폭.
+   계단식(760 → 1040)으로 점프하지 않고 뷰포트에 따라 연속적으로 늘어난다.
+   상한 1280px는 가독성 한계 — 그 이상 넓어지면 한 줄이 너무 길어져 읽기 어렵다.
+   하단 여백만 모바일(탭바 높이 + 노치)과 데스크톱이 다르므로 그것만 분기한다. */
 .main {
   flex: 1;
   min-width: 0;
   width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   -webkit-overflow-scrolling: touch;
+  /* 페이지가 세로 공간을 채울 수 있도록 높이 체인을 열어준다.
+     각 페이지는 기본적으로 콘텐츠 높이(flex-grow 0)라 이 선언만으로는 아무것도 바뀌지 않고,
+     채우길 원하는 페이지만 자기 .page에 flex:1을 주면 된다 (HomePage가 그 예). */
+  display: flex;
+  flex-direction: column;
 }
 
 @media (min-width: 768px) {
   .main {
-    max-width: 760px;
-    margin: 0 auto;
     padding-bottom: 32px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .main {
-    max-width: 1040px;
   }
 }
 
@@ -185,7 +188,9 @@
   padding: 9px 0;
   color: rgba(255, 255, 255, 0.4);
   text-decoration: none;
-  font-size: 10px;
+  /* 12px — 어르신 사용자가 매번 누르는 네비 라벨이라 접근성 하한(11px)보다 한 단계 위로.
+     탭 4개(홈/기기/알림/설정)라 12px도 넘치지 않는다. */
+  font-size: 12px;
   font-weight: 500;
   transition: color 150ms;
   min-height: 56px;
@@ -205,13 +210,14 @@
   position: absolute;
   top: -3px;
   right: -6px;
-  min-width: 15px;
-  height: 15px;
+  min-width: 17px;
+  height: 17px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: 9px;
   background: #ef4444;
   color: #fff;
-  font-size: 9px;
+  /* 알림 개수는 어르신도 읽어야 하는 정보 — 11px 하한 준수. 배지도 그만큼 키웠다. */
+  font-size: 11px;
   font-weight: 700;
   display: flex;
   align-items: center;

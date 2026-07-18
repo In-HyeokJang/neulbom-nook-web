@@ -1,7 +1,7 @@
 /* 기기 설정 — 식물 기록 + 급수/임계값 설정. ≥1024에서 2단 그리드.
    토글/재배 이력 상태색은 variant 클래스로, 공유 입력 스타일은 .input. */
 .loadingWrap {
-  padding: 56px 16px 24px;
+  padding: 56px clamp(16px, 3vw, 32px) 24px;
 }
 
 .page {
@@ -10,14 +10,14 @@
 }
 
 .header {
-  padding: 56px 24px 12px;
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 @media (min-width: 1024px) {
   .header {
-    padding: 28px 24px 12px;
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
   }
 }
 
@@ -282,13 +282,13 @@
 }
 
 .recordDate {
-  font-size: 10px;
+  font-size: 11px;
   color: #999;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .recordBadge {
-  font-size: 9px;
+  font-size: 11px;
   padding: 2px 8px;
   border-radius: 4px;
   background: #e5e7eb;
@@ -302,7 +302,7 @@
 
 /* 설정 폼(우측) */
 .settingsForm {
-  padding: 8px 16px 24px;
+  padding: 8px clamp(16px, 3vw, 32px) 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -353,8 +353,8 @@
 .sliderScale {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
-  color: #bbb;
+  font-size: 11px;
+  color: #999;
   margin-top: 4px;
 }
 
@@ -418,8 +418,8 @@
 }
 
 .threshFieldNote {
-  font-size: 9px;
-  color: #bbb;
+  font-size: 11px;
+  color: #999;
 }
 
 .saveBtn {

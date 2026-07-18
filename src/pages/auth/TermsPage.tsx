@@ -81,6 +81,12 @@ export default function TermsPage() {
 
       <section className={a.formPanel}>
         <div className={a.formInner}>
+          {/* 약관 목록이 길어 하단 로그인 링크는 스크롤해야 보인다 — 상단에도 이탈 경로를 둔다. */}
+          <Link to="/login" className={a.backLink}>
+            <Icon name="chevronLeft" size={16} />
+            로그인으로 돌아가기
+          </Link>
+
           <h2 className={a.formTitle}>약관 동의</h2>
           <p className={a.formSubtitle}>필수 항목에 동의하시면 가입을 시작할 수 있어요</p>
 

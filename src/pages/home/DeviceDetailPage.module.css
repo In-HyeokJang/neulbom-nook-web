@@ -3,12 +3,17 @@
    단 메트릭 활성 배경은 센서별 색이라 동적값으로 최소 인라인 유지. */
 .page {
   background: #fff;
-  min-height: 100%;
+  /* AppLayout .main이 flex column이라 flex:1로 남은 세로 공간을 받는다.
+     데스크톱에서 차트가 아래 공백을 채우게 하는 높이 체인의 시작점 (HomePage와 동일 패턴). */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* ── 헤더 ── */
 .header {
-  padding: 56px 24px 12px;
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -17,7 +22,7 @@
 }
 @media (min-width: 768px) {
   .header {
-    padding: 28px 24px 12px;
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
   }
 }
 
@@ -76,10 +81,12 @@
 
 /* ── 메트릭 스트립 (5개 센서) ── */
 .metricStrip {
-  padding: 12px 16px;
+  /* 좌우 여백은 페이지 규칙과 동일하게 유동 (DESIGN.md: clamp(16px, 3vw, 32px)) */
+  padding: 12px clamp(16px, 3vw, 32px);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .metricCell {
@@ -103,8 +110,9 @@
 }
 
 .metricLabel {
-  font-size: 9px;
-  margin-top: 1px;
+  /* 센서 이름 — 11px 하한 준수 (어르신 가독성) */
+  font-size: 11px;
+  margin-top: 2px;
   color: #999;
 }
 .metricCell.active .metricLabel {
@@ -112,26 +120,55 @@
 }
 
 /* ── 차트 + 우측 컬럼 ── */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 태블릿+: 남은 세로 공간을 받아 차트가 아래를 채운다(하단 공백 제거) */
+@media (min-width: 768px) {
+  .main {
+    flex: 1;
+    padding-bottom: clamp(12px, 1.5vw, 24px);
+  }
+}
+
 @media (min-width: 1024px) {
   .main {
-    margin: 0 16px 12px;
+    margin: 0 clamp(16px, 3vw, 32px);
     display: grid;
     grid-template-columns: 1.6fr 1fr;
+    grid-template-rows: 1fr;
     gap: 12px;
-    align-items: start;
+    align-items: stretch;
   }
 }
 
 .chartCard {
-  margin: 0 16px 12px;
+  margin: 0 clamp(16px, 3vw, 32px) 12px;
   background: #f8f9fa;
   border-radius: 14px;
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+@media (min-width: 768px) {
+  .chartCard {
+    flex: 1;
+  }
 }
 @media (min-width: 1024px) {
   .chartCard {
     margin: 0;
   }
+}
+
+/* 차트가 카드의 남은 높이를 채운다. 모바일은 하한만 잡아 기존 높이감을 유지. */
+.chartArea {
+  flex: 1;
+  min-height: 160px;
 }
 
 .chartTabs {
@@ -187,9 +224,9 @@
 }
 
 .resBadge {
-  font-size: 9px;
-  color: #999;
-  padding: 3px 7px;
+  font-size: 11px;
+  color: #666;
+  padding: 3px 8px;
   background: #e5e7eb;
   border-radius: 4px;
 }
@@ -200,9 +237,16 @@
   gap: 12px;
 }
 
+/* 데스크톱: 카드들이 행 높이에 맞춰 세로로 늘어나지 않게 — 내용만큼만 차지하고 위에 붙는다 */
+@media (min-width: 1024px) {
+  .rightCol {
+    align-self: start;
+  }
+}
+
 /* ── 급수 스케줄 카드 ── */
 .scheduleCard {
-  margin: 0 16px 12px;
+  margin: 0 clamp(16px, 3vw, 32px) 12px;
   background: #f8f9fa;
   border-radius: 14px;
   padding: 16px;
@@ -261,14 +305,14 @@
 }
 
 .scheduleLabel {
-  font-size: 9px;
+  font-size: 11px;
   color: #999;
   margin-top: 2px;
 }
 
 /* ── 즉시 제어 ── */
 .controlWrap {
-  padding: 0 16px 24px;
+  padding: 0 clamp(16px, 3vw, 32px) 24px;
 }
 @media (min-width: 1024px) {
   .controlWrap {

@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom'
 import Button from '@/components/ui/Button'
 import Icon from '@/components/ui/Icon'
 import { DEFAULT_THRESHOLDS } from '@/utils/alerts'
+import HomeChart from './HomeChart'
 import s from './HomePage.module.css'
 
 /** 사용자가 임계값을 아직 설정하지 않았어도 권장 기본값으로 상태를 판단한다 (초보 사용자 대응) */
@@ -144,9 +145,10 @@ export default function HomePage() {
         />
       ) : (
         <div className={s.body}>
-          {/* ── Hero 카드 ── */}
+          {/* ── 선택된 기기의 상세 ──
+              모바일: 상단 / 데스크톱: 우측 메인 컬럼 (배치 전환은 CSS 그리드) */}
           {selected && (
-            <div className={s.heroWrap}>
+            <div className={s.detail}>
               <div className={`${s.hero} ${isOffline ? s.offline : ''}`}>
                 {/* 상단: 기기명 + 상태 뱃지 */}
                 <div className={s.heroTop}>
@@ -198,6 +200,10 @@ export default function HomePage() {
                   </button>
                 </div>
               </div>
+
+              {/* 24시간 추이 — 데스크톱에서만 표시된다(CSS). 모바일에서는 렌더는 되지만
+                  display:none이라 IntersectionObserver가 안 잡혀 API 호출도 나가지 않는다. */}
+              <HomeChart deviceId={selected.id} deviceName={selected.name} />
             </div>
           )}
 

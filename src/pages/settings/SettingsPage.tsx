@@ -97,7 +97,7 @@ export default function SettingsPage() {
           ))}
         </div>
 
-        {/* 로그아웃 */}
+        {/* 로그아웃 — 모바일은 전체 폭, 데스크톱은 내용 크기(CSS) */}
         <button onClick={() => logout()} className={s.logoutBtn}>
           <Icon name="logout" size={17} />
           로그아웃
