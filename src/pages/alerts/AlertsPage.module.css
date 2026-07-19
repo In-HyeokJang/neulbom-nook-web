@@ -81,16 +81,31 @@
   gap: clamp(8px, 1vw, 12px);
 }
 
-.alertBtn {
+/* 카드 = 본문(클릭→상세) + 확인/되돌리기 버튼. button 중첩을 피하려고 div 컨테이너 안에 둘을 형제로. */
+.alertCard {
   border-radius: 14px;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  overflow: hidden;
+}
+
+.acked {
+  opacity: 0.55; /* 확인된 카드는 색을 죽여 미확인과 구분 */
+}
+
+.alertMain {
+  flex: 1;
+  min-width: 0;
   padding: 14px 16px;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  width: 100%;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
+  background: transparent;
+  border: none;
 }
 
 .alertIcon {
@@ -125,10 +140,86 @@
   margin-top: 3px;
 }
 
-.chevron {
+/* 확인 버튼 — 카드 우측. 어르신 가독성 위해 44px 터치 타겟. */
+.ackBtn {
   flex-shrink: 0;
-  margin-top: 2px;
+  align-self: center;
+  margin-right: 12px;
+  padding: 9px 16px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms;
+}
+.ackBtn:hover {
+  background: #fff;
+}
+
+/* 되돌리기 — 확인한 카드에서 */
+.undoBtn {
+  flex-shrink: 0;
+  align-self: center;
+  margin-right: 12px;
+  padding: 9px 12px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #777;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 확인한 알림 접기 섹션 */
+.ackedSection {
+  margin-top: 16px;
+}
+
+.ackedToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 4px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #777;
+  cursor: pointer;
+}
+
+.ackedChevron {
+  display: flex;
   color: #999;
+}
+
+.ackedSection .list {
+  margin-top: 8px;
+}
+
+/* 미확인은 없고 확인해 둔 것만 있을 때 — 화면이 비지 않게 */
+.calmBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px;
+  color: #16a34a;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* 임계값 설정 안내 */
