@@ -283,6 +283,10 @@
 .summaryHeadline.warn {
   color: #c2410c;
 }
+/* 급수 지연 — 단순 주의보다 위(빨강) */
+.summaryHeadline.alert {
+  color: #dc2626;
+}
 .summaryHeadline.idle {
   color: #6b7280;
 }
@@ -330,6 +334,10 @@
 .summaryBadge.badgeWarn {
   background: #fef3c7;
   color: #c2410c;
+}
+.summaryBadge.badgeStall {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 /* ── 급수 스케줄 카드 ── */

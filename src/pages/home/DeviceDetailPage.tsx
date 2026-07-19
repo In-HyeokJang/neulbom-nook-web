@@ -26,11 +26,12 @@ const TIME_RANGES: { label: string; hours: number }[] = [
   { label: '7일', hours: 168 },
 ]
 
-type EnvTone = 'ok' | 'warn' | 'idle'
+type EnvTone = 'ok' | 'warn' | 'alert' | 'idle'
+type EnvItemState = 'ok' | 'warn' | 'stall'
 interface EnvItem {
   label: string
   value: string
-  ok: boolean
+  state: EnvItemState
 }
 interface EnvSummary {
   tone: EnvTone
@@ -43,10 +44,12 @@ interface EnvSummary {
  * 임계값은 사용자가 설정하지 않았으면 권장 기본값(DEFAULT_THRESHOLDS)을 쓴다(초보 사용자 대응).
  * HomePage의 envStatus와 판단 기준이 겹치지만, 이쪽은 조건 리스트까지 필요해 별도로 둔다.
  * 조도·CO₂는 임계값도 실제 센서도 없어(펌웨어가 필드 자체를 생략) 요약 대상에서 제외한다.
+ * stalled=급수 지연(detectStall)이면 토양 저하를 단순 '주의'가 아니라 '지연(급수 안 됨)'으로 승격한다.
  */
 function buildEnvSummary(
   latest: SensorDataPoint | null,
   settings: DeviceSettings | null,
+  stalled: boolean,
 ): EnvSummary {
   if (!latest) return { tone: 'idle', headline: '센서 데이터를 기다리는 중', items: [] }
 
@@ -59,26 +62,58 @@ function buildEnvSummary(
   const warnings: string[] = []
 
   if (latest.temperature != null) {
-    const high = latest.temperature > tMax
-    const low = latest.temperature < tMin
-    items.push({ label: '온도', value: `${latest.temperature.toFixed(1)}°C`, ok: !high && !low })
-    if (high) warnings.push('온도가 높아요')
-    else if (low) warnings.push('온도가 낮아요')
+    const bad = latest.temperature > tMax || latest.temperature < tMin
+    items.push({
+      label: '온도',
+      value: `${latest.temperature.toFixed(1)}°C`,
+      state: bad ? 'warn' : 'ok',
+    })
+    if (latest.temperature > tMax) warnings.push('온도가 높아요')
+    else if (latest.temperature < tMin) warnings.push('온도가 낮아요')
   }
   if (latest.humidity != null) {
     const low = latest.humidity < hMin
-    items.push({ label: '습도', value: `${Math.round(latest.humidity)}%`, ok: !low })
+    items.push({
+      label: '습도',
+      value: `${Math.round(latest.humidity)}%`,
+      state: low ? 'warn' : 'ok',
+    })
     if (low) warnings.push('공기가 건조해요')
   }
+  const soilLow = latest.soilMoisture != null && latest.soilMoisture < sMin
   if (latest.soilMoisture != null) {
-    const low = latest.soilMoisture < sMin
-    items.push({ label: '토양 수분', value: `${Math.round(latest.soilMoisture)}%`, ok: !low })
-    if (low) warnings.push('물 줄 때가 됐어요')
+    const state: EnvItemState = stalled && soilLow ? 'stall' : soilLow ? 'warn' : 'ok'
+    items.push({ label: '토양 수분', value: `${Math.round(latest.soilMoisture)}%`, state })
+    if (soilLow && !stalled) warnings.push('물 줄 때가 됐어요')
   }
 
   if (items.length === 0) return { tone: 'idle', headline: '센서 데이터를 기다리는 중', items: [] }
+  // 급수 지연이 최우선 — 물이 안 들어오는 상황은 단순 '낮음'보다 위다.
+  if (stalled && soilLow) return { tone: 'alert', headline: '급수가 안 되고 있어요', items }
   if (warnings.length > 0) return { tone: 'warn', headline: warnings[0], items }
   return { tone: 'ok', headline: '지금 최적 환경이에요', items }
+}
+
+/**
+ * 급수 지연(soft-sensor) 판정 — 물이 흙에 안 들어오는 상황을 추가 부품 없이 토양센서로 역추론한다.
+ * 고정 lookback 구간에서 토양이 계속 min 미만이고 회복(상승)이 없으면 지연으로 본다.
+ * 데이터가 구간을 충분히 덮지 못하면(신규 기기 등) 성급히 지연으로 판정하지 않는다.
+ */
+const STALL_MIN_POINTS = 4
+const STALL_RECOVERY_DELTA = 5 // % 이상 상승했으면 급수가 먹힌 것으로 본다
+function detectStall(points: SensorDataPoint[], lookbackHours: number, soilMin: number): boolean {
+  const soils = points
+    .map((p) => ({ t: new Date(p.time).getTime(), v: p.soilMoisture }))
+    .filter((p): p is { t: number; v: number } => p.v != null)
+  if (soils.length < STALL_MIN_POINTS) return false
+  // 구간의 60% 이상을 데이터가 덮어야 판정 — 최근 몇 분치만으로 지연을 단정하지 않는다.
+  const times = soils.map((p) => p.t)
+  const span = Math.max(...times) - Math.min(...times)
+  if (span < lookbackHours * 3600_000 * 0.6) return false
+  const values = soils.map((p) => p.v)
+  const allDry = values.every((v) => v < soilMin)
+  const recovered = Math.max(...values) - Math.min(...values) >= STALL_RECOVERY_DELTA
+  return allDry && !recovered
 }
 
 export default function DeviceDetailPage() {
@@ -95,6 +130,7 @@ export default function DeviceDetailPage() {
   const [timeRange, setTimeRange] = useState(24)
   const [loading, setLoading] = useState(true)
   const [watering, setWatering] = useState(false)
+  const [stalled, setStalled] = useState(false)
 
   const latestTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const chartTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -157,6 +193,30 @@ export default function DeviceDetailPage() {
       .catch(() => {})
   }, [id, timeRange])
 
+  // 급수 지연 판정 — 차트 range와 분리해 고정 lookback으로 별도 조회한다(차트를 바꿔도 판정이 안 흔들리게).
+  // lookback = 급수간격×2(최소 3h, 최대 24h). 5분마다 재평가. 판정 로직은 detectStall 참고.
+  useEffect(() => {
+    if (!id) return
+    const soilMin = settings?.soilMoistureMin ?? DEFAULT_THRESHOLDS.soilMoistureMin
+    const lookbackHours = settings
+      ? Math.min(Math.max((settings.waterIntervalMin * 2) / 60, 3), 24)
+      : 3
+
+    const evalStall = () =>
+      devicesApi
+        .getSensorHistory(id, hoursAgo(lookbackHours), new Date().toISOString())
+        .then((r) => {
+          const hist = r.data.data
+          if (hist) setStalled(detectStall(hist.data, lookbackHours, soilMin))
+        })
+        .catch(() => {})
+
+    evalStall()
+    const t = setInterval(evalStall, 5 * 60_000)
+    return () => clearInterval(t)
+    // settings는 이 화면에서 1회만 로드된다(재조회 폭주 없음) — 로드되면 lookback/임계 재계산.
+  }, [id, settings])
+
   const handleWater = async () => {
     if (!device || watering) return
     setWatering(true)
@@ -186,8 +246,15 @@ export default function DeviceDetailPage() {
   // 환경 요약 — 오프라인이면 최신값이 오래된 것이라 해석하지 않는다.
   const env: EnvSummary = isOffline
     ? { tone: 'idle', headline: '기기가 오프라인이에요', items: [] }
-    : buildEnvSummary(latest, settings)
-  const toneClass = env.tone === 'ok' ? s.ok : env.tone === 'warn' ? s.warn : s.idle
+    : buildEnvSummary(latest, settings, stalled)
+  const toneClass =
+    env.tone === 'ok'
+      ? s.ok
+      : env.tone === 'alert'
+        ? s.alert
+        : env.tone === 'warn'
+          ? s.warn
+          : s.idle
 
   return (
     <div className={s.page}>
@@ -335,7 +402,7 @@ export default function DeviceDetailPage() {
             <div className={`${s.summaryHeadline} ${toneClass}`}>
               <Icon
                 name={
-                  env.tone === 'ok' ? 'checkCircle' : env.tone === 'warn' ? 'alertTriangle' : 'info'
+                  env.tone === 'ok' ? 'checkCircle' : env.tone === 'idle' ? 'info' : 'alertTriangle'
                 }
                 size={20}
                 strokeWidth={2}
@@ -348,8 +415,10 @@ export default function DeviceDetailPage() {
                   <div key={it.label} className={s.summaryRow}>
                     <span className={s.summaryLabel}>{it.label}</span>
                     <span className={s.summaryValue}>{it.value}</span>
-                    <span className={`${s.summaryBadge} ${it.ok ? s.badgeOk : s.badgeWarn}`}>
-                      {it.ok ? '정상' : '주의'}
+                    <span
+                      className={`${s.summaryBadge} ${it.state === 'ok' ? s.badgeOk : it.state === 'warn' ? s.badgeWarn : s.badgeStall}`}
+                    >
+                      {it.state === 'ok' ? '정상' : it.state === 'warn' ? '주의' : '지연'}
                     </span>
                   </div>
                 ))}
