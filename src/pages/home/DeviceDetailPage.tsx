@@ -14,7 +14,7 @@ import type { Device, DeviceSettings, SensorDataPoint } from '@/types'
 import { useToast } from '@/components/ui/Toast'
 import { parseApiError } from '@/utils/apiError'
 import { hoursAgo } from '@/utils/date'
-import { DEFAULT_THRESHOLDS } from '@/utils/alerts'
+import { DEFAULT_THRESHOLDS, detectStall, stallLookbackHours } from '@/utils/alerts'
 import Icon from '@/components/ui/Icon'
 // 센서 표시 정의는 홈 대시보드 차트와 공유한다 (색·라벨이 어긋나면 같은 센서가 화면마다 달라 보인다)
 import { METRICS, formatTime, type MetricKey, type Resolution } from './sensorMetrics'
@@ -92,28 +92,6 @@ function buildEnvSummary(
   if (stalled && soilLow) return { tone: 'alert', headline: '급수가 안 되고 있어요', items }
   if (warnings.length > 0) return { tone: 'warn', headline: warnings[0], items }
   return { tone: 'ok', headline: '지금 최적 환경이에요', items }
-}
-
-/**
- * 급수 지연(soft-sensor) 판정 — 물이 흙에 안 들어오는 상황을 추가 부품 없이 토양센서로 역추론한다.
- * 고정 lookback 구간에서 토양이 계속 min 미만이고 회복(상승)이 없으면 지연으로 본다.
- * 데이터가 구간을 충분히 덮지 못하면(신규 기기 등) 성급히 지연으로 판정하지 않는다.
- */
-const STALL_MIN_POINTS = 4
-const STALL_RECOVERY_DELTA = 5 // % 이상 상승했으면 급수가 먹힌 것으로 본다
-function detectStall(points: SensorDataPoint[], lookbackHours: number, soilMin: number): boolean {
-  const soils = points
-    .map((p) => ({ t: new Date(p.time).getTime(), v: p.soilMoisture }))
-    .filter((p): p is { t: number; v: number } => p.v != null)
-  if (soils.length < STALL_MIN_POINTS) return false
-  // 구간의 60% 이상을 데이터가 덮어야 판정 — 최근 몇 분치만으로 지연을 단정하지 않는다.
-  const times = soils.map((p) => p.t)
-  const span = Math.max(...times) - Math.min(...times)
-  if (span < lookbackHours * 3600_000 * 0.6) return false
-  const values = soils.map((p) => p.v)
-  const allDry = values.every((v) => v < soilMin)
-  const recovered = Math.max(...values) - Math.min(...values) >= STALL_RECOVERY_DELTA
-  return allDry && !recovered
 }
 
 export default function DeviceDetailPage() {
@@ -198,9 +176,7 @@ export default function DeviceDetailPage() {
   useEffect(() => {
     if (!id) return
     const soilMin = settings?.soilMoistureMin ?? DEFAULT_THRESHOLDS.soilMoistureMin
-    const lookbackHours = settings
-      ? Math.min(Math.max((settings.waterIntervalMin * 2) / 60, 3), 24)
-      : 3
+    const lookbackHours = stallLookbackHours(settings)
 
     const evalStall = () =>
       devicesApi

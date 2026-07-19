@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { devicesApi } from '@/api/devices'
+import { hoursAgo } from '@/utils/date'
 import {
   fetchDeviceAlerts,
   reconcileAcknowledged,
@@ -27,6 +28,10 @@ export function useAlertCount() {
           devices,
           (id) => devicesApi.getLatestSensor(id).then((r) => r.data.data ?? null),
           (id) => devicesApi.getSettings(id).then((r) => r.data.data ?? null),
+          (id, lookbackHours) =>
+            devicesApi
+              .getSensorHistory(id, hoursAgo(lookbackHours), new Date().toISOString())
+              .then((r) => r.data.data?.data ?? null),
         )
         if (cancelled) return
         // 해소된 확인은 정리하고, 남은 미확인 알림만 배지로 센다

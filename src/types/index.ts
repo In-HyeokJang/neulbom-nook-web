@@ -69,7 +69,13 @@ export interface CropCycle {
   isCurrentlyCultivating: boolean
 }
 
-export type AlertType = 'OFFLINE' | 'TEMP_HIGH' | 'TEMP_LOW' | 'HUMIDITY_LOW' | 'SOIL_LOW'
+export type AlertType =
+  | 'OFFLINE'
+  | 'TEMP_HIGH'
+  | 'TEMP_LOW'
+  | 'HUMIDITY_LOW'
+  | 'SOIL_LOW'
+  | 'WATER_STALLED'
 
 export interface DeviceAlert {
   deviceId: string
