@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { devicesApi } from '@/api/devices'
+import { hoursAgo } from '@/utils/date'
 import type { DeviceAlert } from '@/types'
 import {
   ALERT_ICON,
@@ -30,6 +31,10 @@ export default function AlertsPage() {
           devices,
           (id) => devicesApi.getLatestSensor(id).then((r) => r.data.data ?? null),
           (id) => devicesApi.getSettings(id).then((r) => r.data.data ?? null),
+          (id, lookbackHours) =>
+            devicesApi
+              .getSensorHistory(id, hoursAgo(lookbackHours), new Date().toISOString())
+              .then((r) => r.data.data?.data ?? null),
         )
         setAlerts(result)
         // 해소된 확인은 정리하고(재발 시 다시 뜨도록), 남은 확인 키를 상태로 반영

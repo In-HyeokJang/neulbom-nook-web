@@ -9,10 +9,47 @@ export const DEFAULT_THRESHOLDS = {
   soilMoistureMin: 25,
 }
 
+// ────────────────────────────────────────────────────────────────────────
+//  급수 지연(soft-sensor) 판정
+//
+//  물통 마름·호스 막힘·펌프 고장 등으로 물이 흙에 안 들어오는 상황을, 추가 부품 없이
+//  토양센서로 역추론한다. 고정 lookback 구간에서 토양이 계속 min 미만이고 회복(상승)이
+//  없으면 지연으로 본다. 데이터가 구간을 충분히 덮지 못하면(신규 기기 등) 성급히 판정하지 않는다.
+//  ★ DeviceDetailPage 요약 카드와 이 알림 파이프라인이 이 한 정의를 공유한다(판정 드리프트 방지).
+// ────────────────────────────────────────────────────────────────────────
+
+const STALL_MIN_POINTS = 4
+const STALL_RECOVERY_DELTA = 5 // % 이상 상승했으면 급수가 먹힌 것으로 본다
+
+/** 급수 지연 판정용 lookback(시간) — 급수간격×2를 3~24h로 클램프. 설정 없으면 3h. */
+export function stallLookbackHours(settings: DeviceSettings | null): number {
+  return settings ? Math.min(Math.max((settings.waterIntervalMin * 2) / 60, 3), 24) : 3
+}
+
+export function detectStall(
+  points: SensorDataPoint[],
+  lookbackHours: number,
+  soilMin: number,
+): boolean {
+  const soils = points
+    .map((p) => ({ t: new Date(p.time).getTime(), v: p.soilMoisture }))
+    .filter((p): p is { t: number; v: number } => p.v != null)
+  if (soils.length < STALL_MIN_POINTS) return false
+  // 구간의 60% 이상을 데이터가 덮어야 판정 — 최근 몇 분치만으로 지연을 단정하지 않는다.
+  const times = soils.map((p) => p.t)
+  const span = Math.max(...times) - Math.min(...times)
+  if (span < lookbackHours * 3600_000 * 0.6) return false
+  const values = soils.map((p) => p.v)
+  const allDry = values.every((v) => v < soilMin)
+  const recovered = Math.max(...values) - Math.min(...values) >= STALL_RECOVERY_DELTA
+  return allDry && !recovered
+}
+
 export function deriveAlerts(
   devices: Device[],
   latestMap: Map<string, SensorDataPoint>,
   settingsMap: Map<string, DeviceSettings>,
+  historyMap: Map<string, SensorDataPoint[]> = new Map(),
 ): DeviceAlert[] {
   const alerts: DeviceAlert[] = []
 
@@ -63,13 +100,6 @@ export function deriveAlerts(
         value: latest.humidity ?? undefined,
         threshold: humidityMin,
       },
-      {
-        condition: (latest.soilMoisture ?? 100) < soilMoistureMin,
-        type: 'SOIL_LOW',
-        message: `토양 수분이 낮습니다 (${latest.soilMoisture?.toFixed(1)}%)`,
-        value: latest.soilMoisture ?? undefined,
-        threshold: soilMoistureMin,
-      },
     ]
 
     for (const { condition, type, message, value, threshold } of checks) {
@@ -84,6 +114,34 @@ export function deriveAlerts(
         })
       }
     }
+
+    // 토양 수분: 낮으면 SOIL_LOW. 단, 이력상 급수 지연(회복 없는 지속 저하)이면 WATER_STALLED로
+    // 승격한다 — 둘 중 하나만(중복 방지). 지연은 SOIL_LOW의 상위 경보다.
+    if ((latest.soilMoisture ?? 100) < soilMoistureMin) {
+      const history = historyMap.get(device.id)
+      const stalled = history
+        ? detectStall(history, stallLookbackHours(settings ?? null), soilMoistureMin)
+        : false
+      alerts.push(
+        stalled
+          ? {
+              deviceId: device.id,
+              deviceName: device.name,
+              type: 'WATER_STALLED',
+              message: `급수가 안 되고 있어요 (토양 ${Math.round(latest.soilMoisture!)}%)`,
+              value: latest.soilMoisture ?? undefined,
+              threshold: soilMoistureMin,
+            }
+          : {
+              deviceId: device.id,
+              deviceName: device.name,
+              type: 'SOIL_LOW',
+              message: `토양 수분이 낮습니다 (${latest.soilMoisture?.toFixed(1)}%)`,
+              value: latest.soilMoisture ?? undefined,
+              threshold: soilMoistureMin,
+            },
+      )
+    }
   }
 
   return alerts
@@ -95,6 +153,7 @@ export const ALERT_ICON: Record<AlertType, IconName> = {
   TEMP_LOW: 'snowflake',
   HUMIDITY_LOW: 'droplet',
   SOIL_LOW: 'leaf',
+  WATER_STALLED: 'alertTriangle',
 }
 
 export const ALERT_COLOR: Record<AlertType, { bg: string; text: string; border: string }> = {
@@ -103,6 +162,8 @@ export const ALERT_COLOR: Record<AlertType, { bg: string; text: string; border: 
   TEMP_LOW: { bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' },
   HUMIDITY_LOW: { bg: '#EFF6FF', text: '#0369A1', border: '#BAE6FD' },
   SOIL_LOW: { bg: '#F0FDF4', text: '#15803D', border: '#BBF7D0' },
+  // 급수 지연은 SOIL_LOW보다 위 — 빨강(위험)으로 구분
+  WATER_STALLED: { bg: '#FEF2F2', text: '#DC2626', border: '#FEE2E2' },
 }
 
 // ────────────────────────────────────────────────────────────────────────
@@ -184,9 +245,11 @@ export async function fetchDeviceAlerts(
   devices: Device[],
   fetchLatest: (id: string) => Promise<SensorDataPoint | null>,
   fetchSettings: (id: string) => Promise<DeviceSettings | null>,
+  fetchHistory?: (id: string, lookbackHours: number) => Promise<SensorDataPoint[] | null>,
 ): Promise<DeviceAlert[]> {
   const latestMap = new Map<string, SensorDataPoint>()
   const settingsMap = new Map<string, DeviceSettings>()
+  const historyMap = new Map<string, SensorDataPoint[]>()
 
   await Promise.allSettled(
     devices.map(async (d) => {
@@ -196,5 +259,22 @@ export async function fetchDeviceAlerts(
     }),
   )
 
-  return deriveAlerts(devices, latestMap, settingsMap)
+  // 급수 지연 판정용 이력은 "지금 토양이 낮은"(=지연 가능) 온라인 기기만 가져온다.
+  // 정상 기기는 스킵 → 배지 60초 폴링에서 전 기기 이력 조회가 나가는 비용을 막는다.
+  if (fetchHistory) {
+    const atRisk = devices.filter((d) => {
+      if (d.status === 'OFFLINE') return false
+      const latest = latestMap.get(d.id)
+      const soilMin = settingsMap.get(d.id)?.soilMoistureMin ?? DEFAULT_THRESHOLDS.soilMoistureMin
+      return latest?.soilMoisture != null && latest.soilMoisture < soilMin
+    })
+    await Promise.allSettled(
+      atRisk.map(async (d) => {
+        const hist = await fetchHistory(d.id, stallLookbackHours(settingsMap.get(d.id) ?? null))
+        if (hist) historyMap.set(d.id, hist)
+      }),
+    )
+  }
+
+  return deriveAlerts(devices, latestMap, settingsMap, historyMap)
 }

@@ -84,9 +84,21 @@
   /* 좌우 여백은 페이지 규칙과 동일하게 유동 (DESIGN.md: clamp(16px, 3vw, 32px)) */
   padding: 12px clamp(16px, 3vw, 32px);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* 센서 수는 실데이터에 따라 달라진다(3~5개) — 개수만큼 균등 분할. 값을 계단식으로 고정하지 않는다. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 4px;
   flex-shrink: 0;
+}
+
+/* 아직 측정 데이터가 없을 때(신규/오프라인) 죽은 --칸 대신 안내 한 줄 */
+.metricEmpty {
+  padding: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+  background: #f8f9fa;
+  border-radius: 8px;
 }
 
 .metricCell {
@@ -242,6 +254,90 @@
   .rightCol {
     align-self: start;
   }
+}
+
+/* ── 환경 요약 카드 ── */
+.summaryCard {
+  margin: 0 clamp(16px, 3vw, 32px) 12px;
+  background: #f8f9fa;
+  border-radius: 14px;
+  padding: 16px;
+}
+@media (min-width: 1024px) {
+  .summaryCard {
+    margin: 0;
+  }
+}
+
+/* 한 줄 상태 해석 — 어르신 가독성 위해 크게(16px) + 톤 색 대비 확실히 */
+.summaryHeadline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.summaryHeadline.ok {
+  color: #15803d;
+}
+.summaryHeadline.warn {
+  color: #c2410c;
+}
+/* 급수 지연 — 단순 주의보다 위(빨강) */
+.summaryHeadline.alert {
+  color: #dc2626;
+}
+.summaryHeadline.idle {
+  color: #6b7280;
+}
+
+.summaryList {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.summaryLabel {
+  flex: 1;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.summaryValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+  font-feature-settings: 'tnum';
+}
+
+.summaryBadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.summaryBadge.badgeOk {
+  background: #dcfce7;
+  color: #15803d;
+}
+.summaryBadge.badgeWarn {
+  background: #fef3c7;
+  color: #c2410c;
+}
+.summaryBadge.badgeStall {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 /* ── 급수 스케줄 카드 ── */
