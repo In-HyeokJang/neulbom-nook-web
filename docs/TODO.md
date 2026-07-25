@@ -64,6 +64,11 @@ git add -A && git commit -m "feat: WiFi+MQTT 서버 연동 + 셋업 가이드"`
 
 ## 🔐 보안 / 제품화 (Provisioning)
 
+> **설계 정본: `docs/provisioning-claim.md`** (2026-07-20 착수 — claim 모델 전체 흐름·API 계약·결정표).
+> 아래 두 항목은 그 문서로 수렴됨.
+
+- [x] deviceKey 노출 **프론트 잠정 완화** (2026-07-20) — 목록 뒤 4자 마스킹 + 등록화면 reveal-once
+      (`src/utils/deviceKey.ts`). 백엔드 하드닝(목록 응답 제거·rotate)은 미완 — 아래 유지.
 - [ ] 🟡 **deviceKey 노출 하드닝** — deviceKey는 기기 인증 비밀(펌웨어↔서버 자격증명)인데 지금
       `GET /devices` 목록 응답에 그대로 실려 오고(프론트는 앞 12자+••• 마스킹) 등록 화면엔 평문 노출.
       URL엔 안 들어감(라우트는 device.id 사용 — 이건 OK). 조치: ①백엔드가 목록 응답에서 deviceKey

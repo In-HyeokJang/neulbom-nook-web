@@ -53,7 +53,7 @@
 }
 
 .brandName {
-  font-size: 19px;
+  font-size: var(--text-wordmark);
   font-weight: 800;
   color: #fff;
   letter-spacing: -0.3px;
@@ -74,7 +74,7 @@
   text-decoration: none;
   color: rgba(255, 255, 255, 0.55);
   background: transparent;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 500;
   transition:
     background 150ms,
@@ -108,7 +108,7 @@
   border-radius: 9px;
   background: #ef4444;
   color: #fff;
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -121,7 +121,7 @@
 
 .version {
   padding: 0 12px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: rgba(255, 255, 255, 0.3);
 }
 
@@ -190,7 +190,7 @@
   text-decoration: none;
   /* 12px — 어르신 사용자가 매번 누르는 네비 라벨이라 접근성 하한(11px)보다 한 단계 위로.
      탭 4개(홈/기기/알림/설정)라 12px도 넘치지 않는다. */
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 500;
   transition: color 150ms;
   min-height: 56px;
@@ -217,7 +217,7 @@
   background: #ef4444;
   color: #fff;
   /* 알림 개수는 어르신도 읽어야 하는 정보 — 11px 하한 준수. 배지도 그만큼 키웠다. */
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 700;
   display: flex;
   align-items: center;

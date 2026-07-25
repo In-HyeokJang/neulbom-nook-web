@@ -31,13 +31,13 @@
 }
 
 .headTitle {
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   color: #111;
 }
 
 .headSub {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -81,7 +81,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   color: #111;
 }
@@ -110,7 +110,7 @@
   color: #fff;
   border: none;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -126,13 +126,13 @@
 }
 
 .currentCropName {
-  font-size: 16px;
+  font-size: var(--text-subhead);
   font-weight: 700;
   color: #16a34a;
 }
 
 .currentCropMeta {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
   margin-top: 2px;
 }
@@ -143,7 +143,7 @@
   color: #fff;
   border: none;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -155,7 +155,7 @@
 }
 
 .emptyCrop {
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #999;
   text-align: center;
   padding: 8px 0;
@@ -178,7 +178,7 @@
 }
 
 .fieldLabel {
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   color: #555;
 }
@@ -189,7 +189,7 @@
   border: 1.5px solid #e5e7eb;
   border-radius: 10px;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   color: #111;
   font-family: inherit;
   outline: none;
@@ -214,7 +214,7 @@
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
 }
 
@@ -230,7 +230,7 @@
   color: #666;
   border: none;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -243,7 +243,7 @@
   color: #fff;
   border: none;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -276,19 +276,19 @@
 }
 
 .recordName {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 600;
   color: #111;
 }
 
 .recordDate {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
   margin-top: 2px;
 }
 
 .recordBadge {
-  font-size: 11px;
+  font-size: var(--text-micro);
   padding: 2px 8px;
   border-radius: 4px;
   background: #e5e7eb;
@@ -314,7 +314,7 @@
 }
 
 .threshNote {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
   margin-bottom: 14px;
 }
@@ -332,13 +332,13 @@
 }
 
 .sliderLabel {
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   color: #555;
 }
 
 .sliderValue {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   color: #22c55e;
   font-feature-settings: 'tnum';
@@ -353,7 +353,7 @@
 .sliderScale {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
   margin-top: 4px;
 }
@@ -368,13 +368,13 @@
 }
 
 .toggleTitle {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   color: #111;
 }
 
 .toggleDesc {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
   margin-top: 2px;
 }
@@ -418,7 +418,7 @@
 }
 
 .threshFieldNote {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
 }
 
@@ -429,7 +429,7 @@
   border: none;
   border-radius: 14px;
   padding: 16px;
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;

@@ -26,13 +26,13 @@
 }
 
 .headTitle {
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   color: #111;
 }
 
 .headSub {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -67,7 +67,7 @@
   border: none;
   border-radius: 14px;
   padding: 16px;
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -90,14 +90,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   color: #15803d;
   margin-bottom: 8px;
 }
 
 .nextNote {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #4b9b6e;
   margin-bottom: 8px;
 }
@@ -111,7 +111,7 @@
 }
 
 .nextItem {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #16a34a;
 }
 
@@ -147,14 +147,14 @@
 }
 
 .successTitle {
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   color: #111;
   margin-bottom: 4px;
 }
 
 .successDesc {
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #999;
 }
 
@@ -173,18 +173,24 @@
 }
 
 .keyLabel {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   color: #111;
 }
 
-.copyBtn {
+.keyActions {
+  display: flex;
+  gap: 8px;
+}
+
+.copyBtn,
+.revealBtn {
   padding: 6px 12px;
   background: #f3f4f6;
   color: #444;
   border: none;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -203,7 +209,7 @@
   border-radius: 10px;
   padding: 12px;
   font-family: monospace;
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #111;
   word-break: break-all;
   line-height: 1.6;
@@ -220,7 +226,7 @@
   border: none;
   border-radius: 14px;
   padding: 16px;
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;

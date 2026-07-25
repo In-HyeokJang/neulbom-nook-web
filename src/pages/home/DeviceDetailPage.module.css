@@ -42,7 +42,7 @@
 }
 
 .title {
-  font-size: 17px;
+  font-size: var(--text-section);
   font-weight: 700;
   color: #111;
 }
@@ -71,7 +71,7 @@
 }
 
 .statusText {
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   color: #16a34a;
 }
@@ -95,7 +95,7 @@
 .metricEmpty {
   padding: 14px;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #6b7280;
   background: #f8f9fa;
   border-radius: 8px;
@@ -112,7 +112,7 @@
 }
 
 .metricValue {
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   color: #111;
   font-feature-settings: 'tnum';
@@ -123,7 +123,7 @@
 
 .metricLabel {
   /* 센서 이름 — 11px 하한 준수 (어르신 가독성) */
-  font-size: 11px;
+  font-size: var(--text-micro);
   margin-top: 2px;
   color: #999;
 }
@@ -194,7 +194,7 @@
   padding: 5px 10px;
   background: #e5e7eb; /* 활성 시 인라인 배경(m.color) */
   border-radius: 6px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 500;
   color: #666;
   border: none;
@@ -222,7 +222,7 @@
   padding: 5px 14px;
   background: #e5e7eb;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 500;
   color: #666;
   border: none;
@@ -236,7 +236,7 @@
 }
 
 .resBadge {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #666;
   padding: 3px 8px;
   background: #e5e7eb;
@@ -274,7 +274,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: var(--text-subhead);
   font-weight: 700;
 }
 .summaryHeadline.ok {
@@ -310,19 +310,19 @@
 
 .summaryLabel {
   flex: 1;
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #6b7280;
 }
 
 .summaryValue {
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   color: #111;
   font-feature-settings: 'tnum';
 }
 
 .summaryBadge {
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -361,7 +361,7 @@
 }
 
 .scheduleTitle {
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   color: #111;
 }
@@ -369,7 +369,7 @@
 .editBtn {
   background: none;
   border: none;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #22c55e;
   font-weight: 600;
   cursor: pointer;
@@ -391,7 +391,7 @@
 }
 
 .scheduleValue {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   color: #111;
   font-feature-settings: 'tnum';
@@ -401,7 +401,7 @@
 }
 
 .scheduleLabel {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
   margin-top: 2px;
 }
@@ -423,7 +423,7 @@
   border: none;
   border-radius: 14px;
   padding: 16px;
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;

@@ -8,19 +8,19 @@
 }
 
 .resultLead {
-  font-size: 17px;
+  font-size: var(--text-section);
   font-weight: 600;
   color: var(--color-text);
 }
 
 .emptyLead {
-  font-size: 17px;
+  font-size: var(--text-section);
   font-weight: 600;
   color: var(--color-text-sub);
 }
 
 .resultNote {
-  font-size: 13px;
+  font-size: var(--text-label);
   line-height: 1.6;
   color: var(--color-text-sub);
 }
@@ -44,7 +44,7 @@
   background: var(--color-brand-xlight);
   border: 1.5px solid var(--color-border-green);
   border-radius: var(--radius-card);
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 600;
   color: var(--color-text);
   word-break: break-all;
@@ -62,7 +62,7 @@
   border: none;
   border-radius: 14px;
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -79,7 +79,7 @@
   background: none;
   border: none;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-label);
   color: var(--color-text-sub);
   text-decoration: underline;
   cursor: pointer;

@@ -48,29 +48,51 @@ typography:
   base:
     fontSize: 15px
     lineHeight: 1.5
-  # 실제 코드에서 쓰이는 빈도순 스케일. 신규 화면은 이 안에서 고를 것.
+  # 실제 코드에서 쓰이는 스케일. 신규 화면은 이 안에서 고르고, CSS는 값이 아니라
+  # 토큰(var(--text-*))을 참조한다. 정의는 src/index.css @theme (rem 기반 — 어르신 글씨확대 대응,
+  # "전체 키우기"는 토큰 값만 수정). 2026-07-20 전 module.css를 토큰으로 수렴함.
   display: # NotFound 404 등 대형 숫자
+    token: --text-display
     fontSize: 52px
     fontWeight: 700
+  hero: # 홈 인사말 / 인증 강조 헤딩
+    token: --text-hero
+    fontSize: 22px
+    fontWeight: 700
   title:
+    token: --text-title
     fontSize: 20px
     fontWeight: 700
+  wordmark: # 데스크톱 사이드바 Nook 워드마크
+    token: --text-wordmark
+    fontSize: 19px
+    fontWeight: 700
   section:
+    token: --text-section
     fontSize: 17px
     fontWeight: 600
+  subhead: # 카드 소제목
+    token: --text-subhead
+    fontSize: 16px
+    fontWeight: 600
   body:
+    token: --text-body
     fontSize: 15px
     fontWeight: 400
   body-sm:
+    token: --text-body-sm
     fontSize: 14px
     fontWeight: 400
   label: # 가장 많이 쓰이는 크기
+    token: --text-label
     fontSize: 13px
     fontWeight: 500
-  caption:
+  caption: # 캡션 · 탭바 네비
+    token: --text-caption
     fontSize: 12px
     fontWeight: 400
-  micro: # 배지·단위 표기
+  micro: # 배지·단위 표기 (하한)
+    token: --text-micro
     fontSize: 11px
     fontWeight: 500
 
@@ -335,7 +357,8 @@ disabled는 `opacity: 0.45`. 전환은 `opacity 150ms, transform 100ms`.
 
 1. 새 화면은 **처음부터** `*.module.css`로 작성한다. 인라인으로 만들고 나중에 옮기지 않는다.
 2. 색은 위 팔레트 밖으로 나가지 않는다. 새 색이 필요하다고 느끼면 대부분 기존 시맨틱 색으로 충분하다.
-3. radius/font-size는 위 스케일에서 고른다. 새 값을 추가하지 않는다.
+3. font-size는 위 스케일의 **토큰(`var(--text-*)`)을 참조**한다. px 하드코딩·새 값 추가 금지.
+   radius도 위 스케일에서 고른다(`--radius-*` 토큰화는 아직, Known Gaps 참조).
 4. 배치 작업 후 `npx tsc --noEmit` + `npm run lint` + `npm run build` 3종을 통과시킨 뒤 `dev`에 커밋한다.
    **push는 타스님이 직접 한다.**
 5. 시각 검증은 playwright `channel:'msedge'` + `localStorage` 토큰 주입 +
@@ -345,8 +368,8 @@ disabled는 `opacity: 0.45`. 전환은 `opacity 150ms, transform 100ms`.
 
 현재 코드와 이 문서 사이의 알려진 불일치. 정리 대상이지 따라할 대상이 아니다.
 
-1. **radius 값이 12종, font-size가 12종으로 흩어져 있다.** 토큰(`--radius-btn`/`--radius-card`)이
-   있는데도 하드코딩이 많다.
+1. **radius 값이 12종으로 흩어져 있다.** 토큰(`--radius-btn`/`--radius-card`)이 있는데도
+   하드코딩이 많다. (font-size는 2026-07-20에 `--text-*` 토큰으로 수렴 완료 — 아래 "해소됨" 참조.)
 2. **`src/App.css`는 import되지 않는 죽은 파일**이다. 정의되지 않은 `--shadow`/`--social-bg`를
    참조하고 Vite 템플릿 잔재로 보인다. (삭제 대기 — 타스님 컨펌 필요)
 3. Tailwind v4가 스택에 있으나 실제 스타일링은 CSS Modules로 하고 있다. `@theme` 토큰 정의 용도로만
@@ -358,3 +381,5 @@ disabled는 `opacity: 0.45`. 전환은 `opacity 150ms, transform 100ms`.
   → 2026-07-17 현행화. 4장은 이제 이 문서를 가리킨다.
 - ~~`src/index.css` `@theme` 중복 키 5개(`--color-text` 등이 두 번 선언)~~
   → 2026-07-17 앞 블록(죽은 값) 제거. 적용값은 그대로 `#111827`/`#6b7280`/`#9ca3af`.
+- ~~font-size 12종이 module.css에 하드코딩~~ → 2026-07-20 `--text-*` 토큰(rem 기반) 정의 후 전
+  module.css를 `var(--text-*)`로 1:1 치환(값 무변경). Auth 히어로의 `clamp()` 유동 타이포는 의도적으로 유지.
