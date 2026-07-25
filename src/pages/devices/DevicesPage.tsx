@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui/Toast'
 import EmptyState from '@/components/ui/EmptyState'
 import Icon from '@/components/ui/Icon'
 import { formatDateTime } from '@/utils/date'
+import { maskDeviceKey } from '@/utils/deviceKey'
 import s from './DevicesPage.module.css'
 
 export default function DevicesPage() {
@@ -79,7 +80,7 @@ export default function DevicesPage() {
 
                   {/* Device Key + 마지막 접속 */}
                   <div className={s.keyBlock}>
-                    <div className={s.key}>{device.deviceKey.slice(0, 12)}•••</div>
+                    <div className={s.key}>{maskDeviceKey(device.deviceKey)}</div>
                     {device.lastSeenAt && (
                       <div className={s.lastSeen}>
                         마지막 접속: {formatDateTime(device.lastSeenAt)}

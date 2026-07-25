@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { devicesApi } from '@/api/devices'
 import { parseApiError } from '@/utils/apiError'
+import { maskDeviceKey } from '@/utils/deviceKey'
 import Input from '@/components/ui/Input'
 import Alert from '@/components/ui/Alert'
 import Icon from '@/components/ui/Icon'
@@ -13,6 +14,7 @@ export default function RegisterDevicePage() {
   const [zone, setZone] = useState('')
   const [result, setResult] = useState<{ deviceKey: string; name: string } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [revealed, setRevealed] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -53,16 +55,28 @@ export default function RegisterDevicePage() {
         <div className={s.keyCard}>
           <div className={s.keyCardHead}>
             <div className={s.keyLabel}>Device Key</div>
-            <button onClick={handleCopy} className={`${s.copyBtn} ${copied ? s.copied : ''}`}>
-              {copied && <Icon name="check" size={13} strokeWidth={2.4} />}
-              {copied ? '복사됨' : '복사하기'}
-            </button>
+            <div className={s.keyActions}>
+              <button
+                onClick={() => setRevealed((v) => !v)}
+                className={s.revealBtn}
+                aria-pressed={revealed}
+              >
+                {revealed ? '숨기기' : '표시'}
+              </button>
+              <button onClick={handleCopy} className={`${s.copyBtn} ${copied ? s.copied : ''}`}>
+                {copied && <Icon name="check" size={13} strokeWidth={2.4} />}
+                {copied ? '복사됨' : '복사하기'}
+              </button>
+            </div>
           </div>
-          <div className={s.keyValue}>{result.deviceKey}</div>
+          <div className={s.keyValue}>
+            {revealed ? result.deviceKey : maskDeviceKey(result.deviceKey)}
+          </div>
         </div>
 
         <Alert variant="warning">
-          이 화면에서만 전체 키가 표시됩니다. 반드시 복사 후 저장해두세요.
+          전체 키는 이 화면에서만 확인할 수 있어요. '표시'를 눌러 확인하고, 반드시 복사해
+          저장해두세요.
         </Alert>
 
         <div className={s.gap12} />
