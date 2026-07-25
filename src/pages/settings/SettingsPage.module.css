@@ -183,6 +183,30 @@
   cursor: not-allowed;
 }
 
+.adminBtn {
+  width: 100%;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+@media (min-width: 768px) {
+  .adminBtn {
+    width: auto;
+    align-self: flex-start;
+    padding-inline: 28px;
+  }
+}
+
 .logoutBtn {
   width: 100%;
   background: #fef2f2;

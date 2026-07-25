@@ -1,0 +1,158 @@
+/* 관리자 기기 사전 발급. 관리자 전용 화면(디자인은 소비자 화면과 동일 톤). */
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+.header {
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .header {
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
+  }
+}
+
+.backBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #666;
+  display: flex;
+}
+
+.headTitle {
+  font-size: var(--text-title);
+  font-weight: 800;
+  color: #111;
+}
+
+.headSub {
+  font-size: var(--text-caption);
+  color: #999;
+  margin-top: 2px;
+}
+
+.wrap {
+  padding: 8px clamp(16px, 3vw, 32px) 24px;
+}
+@media (min-width: 768px) {
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.submitBtn {
+  width: 100%;
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: var(--text-body);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.submitBtn:disabled {
+  background: #e5e7eb;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.resultCard {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resultHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.resultTitle {
+  font-size: var(--text-section);
+  font-weight: 800;
+  color: #111;
+}
+
+.copyBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: #f3f4f6;
+  color: #444;
+  border: none;
+  border-radius: 8px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.itemRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.itemLabel {
+  font-size: var(--text-badge);
+  color: #777;
+  min-width: 72px;
+  flex-shrink: 0;
+}
+
+.claimCode {
+  font-size: var(--text-body);
+  font-weight: 700;
+  font-family: monospace;
+  letter-spacing: 1px;
+  color: #111;
+}
+
+.deviceKey {
+  font-size: var(--text-caption);
+  font-family: monospace;
+  color: #6b7280;
+  word-break: break-all;
+}

@@ -13,7 +13,9 @@ import HomePage from '@/pages/home/HomePage'
 import DeviceDetailPage from '@/pages/home/DeviceDetailPage'
 import DevicesPage from '@/pages/devices/DevicesPage'
 import RegisterDevicePage from '@/pages/devices/RegisterDevicePage'
+import ClaimDevicePage from '@/pages/devices/ClaimDevicePage'
 import DeviceSettingsPage from '@/pages/devices/DeviceSettingsPage'
+import AdminDevicesPage from '@/pages/admin/AdminDevicesPage'
 import AlertsPage from '@/pages/alerts/AlertsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -42,6 +44,12 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />
 }
 
+/** ADMIN 롤 전용 가드. 인증은 상위 ProtectedRoute가 보장하므로 여기선 role만 본다. */
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth()
+  return user?.role === 'ADMIN' ? <>{children}</> : <Navigate to="/home" replace />
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -63,8 +71,18 @@ function AppRoutes() {
         <Route path="home" element={<HomePage />} />
         <Route path="home/:id" element={<DeviceDetailPage />} />
         <Route path="devices" element={<DevicesPage />} />
+        <Route path="devices/claim" element={<ClaimDevicePage />} />
+        {/* 소비자 네비에서 제거됨 — 관리자/개발용 직접 접근만(claim이 정식 등록 경로) */}
         <Route path="devices/register" element={<RegisterDevicePage />} />
         <Route path="devices/:id/settings" element={<DeviceSettingsPage />} />
+        <Route
+          path="admin/devices"
+          element={
+            <AdminRoute>
+              <AdminDevicesPage />
+            </AdminRoute>
+          }
+        />
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>

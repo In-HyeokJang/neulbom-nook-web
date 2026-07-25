@@ -21,6 +21,13 @@ export interface Device {
   createdAt: string
 }
 
+/** 관리자 기기 사전 발급 응답 항목 (POST /admin/devices). */
+export interface AdminProvisioning {
+  provisioningId: string
+  deviceKey: string
+  claimCode: string
+}
+
 export interface SensorDataPoint {
   time: string
   temperature: number | null

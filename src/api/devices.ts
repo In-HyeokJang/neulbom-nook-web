@@ -15,6 +15,10 @@ export const devicesApi = {
   register: (name: string, zone?: string) =>
     client.post<{ success: boolean; data: Device }>('/devices', { name, zone }),
 
+  /** 등록 코드(claim code)로 사전 발급된 기기를 내 계정에 연결한다. */
+  claim: (code: string, name?: string) =>
+    client.post<{ success: boolean; data: Device }>('/devices/claim', { code, name }),
+
   delete: (id: string) => client.delete(`/devices/${id}`),
 
   sendCommand: (id: string, action: string, duration?: number) =>

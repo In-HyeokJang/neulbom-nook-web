@@ -44,7 +44,7 @@ export default function DevicesPage() {
             {devices.length}개 등록됨 · {devices.filter((d) => d.status === 'ONLINE').length} 온라인
           </div>
         </div>
-        <button onClick={() => navigate('/devices/register')} className={s.addBtn}>
+        <button onClick={() => navigate('/devices/claim')} className={s.addBtn}>
           <Icon name="plus" size={16} strokeWidth={2.4} />
           추가
         </button>
