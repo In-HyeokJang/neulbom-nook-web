@@ -22,14 +22,14 @@
 }
 
 .title {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 600;
   color: #111;
   margin-bottom: 8px;
 }
 
 .desc {
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #999;
   margin-bottom: 20px;
 }
@@ -40,7 +40,7 @@
   border: none;
   border-radius: 10px;
   padding: 10px 20px;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 600;
   cursor: pointer;
 }

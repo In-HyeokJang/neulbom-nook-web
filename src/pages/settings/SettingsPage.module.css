@@ -20,14 +20,14 @@
 }
 
 .title {
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   color: #111;
   letter-spacing: -0.3px;
 }
 
 .subtitle {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -71,19 +71,19 @@
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   flex-shrink: 0;
 }
 
 .profileName {
-  font-size: 16px;
+  font-size: var(--text-subhead);
   font-weight: 700;
   color: #111;
 }
 
 .profileEmail {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -106,19 +106,19 @@
 }
 
 .rowLabel {
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #999;
 }
 
 .rowValue {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 600;
   color: #111;
 }
 
 /* 프로필 수정 */
 .editTitle {
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   color: #111;
   margin-bottom: 14px;
@@ -137,7 +137,7 @@
 }
 
 .label {
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   color: #555;
 }
@@ -148,7 +148,7 @@
   border: 1.5px solid #e5e7eb;
   border-radius: 10px;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   color: #111;
   font-family: inherit;
   outline: none;
@@ -162,7 +162,7 @@
 }
 
 .hint {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #bbb;
 }
 
@@ -172,7 +172,7 @@
   border: none;
   border-radius: 10px;
   padding: 9px 18px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -190,7 +190,7 @@
   border: none;
   border-radius: 14px;
   padding: 16px;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;

@@ -21,14 +21,14 @@
 }
 
 .title {
-  font-size: 16px;
+  font-size: var(--text-subhead);
   font-weight: 700;
   color: #111;
   margin-bottom: 8px;
 }
 
 .desc {
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #999;
   line-height: 1.6;
   max-width: 260px;

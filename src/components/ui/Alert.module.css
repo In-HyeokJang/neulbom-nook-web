@@ -6,7 +6,7 @@
   border: 1px solid;
   border-radius: 12px;
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: var(--text-label);
   line-height: 1.5;
 }
 

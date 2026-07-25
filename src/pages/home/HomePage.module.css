@@ -27,7 +27,7 @@
 }
 
 .greeting {
-  font-size: 22px;
+  font-size: var(--text-hero);
   font-weight: 800;
   color: #111;
   letter-spacing: -0.3px;
@@ -47,7 +47,7 @@
 }
 
 .subtitle {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -61,7 +61,7 @@
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 700;
 }
 
@@ -148,13 +148,13 @@
 }
 
 .heroName {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 500;
   opacity: 0.85;
 }
 
 .heroBadge {
-  font-size: 11px;
+  font-size: var(--text-micro);
   background: rgba(255, 255, 255, 0.25);
   padding: 4px 10px;
   border-radius: 12px;
@@ -165,7 +165,7 @@
 }
 
 .heroTemp {
-  font-size: 52px;
+  font-size: var(--text-display);
   font-weight: 800;
   letter-spacing: -2px;
   line-height: 1;
@@ -188,14 +188,14 @@
 }
 
 .sensorValue {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   font-feature-settings: 'tnum';
 }
 
 .sensorLabel {
   /* 습도/토양/조도/CO₂ — 어떤 센서인지 읽어야 하므로 11px 하한 준수 (DESIGN.md) */
-  font-size: 11px;
+  font-size: var(--text-micro);
   opacity: 0.75;
   margin-top: 3px;
 }
@@ -212,7 +212,7 @@
   border: none;
   border-radius: 12px;
   padding: 12px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -234,7 +234,7 @@
   border: none;
   border-radius: 12px;
   padding: 12px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -248,7 +248,7 @@
 }
 
 .listTitle {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   color: #111;
   margin-bottom: 10px;
@@ -306,7 +306,7 @@
 }
 
 .deviceName {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   color: #111;
   margin-bottom: 2px;
@@ -316,7 +316,7 @@
 }
 
 .deviceMeta {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
 }
 .deviceMeta.metaOffline {
@@ -348,7 +348,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   flex-shrink: 0;
 }

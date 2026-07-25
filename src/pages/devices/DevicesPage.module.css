@@ -17,14 +17,14 @@
 }
 
 .title {
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   color: #111;
   letter-spacing: -0.3px;
 }
 
 .subtitle {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -35,7 +35,7 @@
   border: none;
   border-radius: 12px;
   padding: 9px 16px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -79,7 +79,7 @@
 }
 
 .name {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 700;
   color: #111;
   overflow: hidden;
@@ -88,7 +88,7 @@
 }
 
 .zone {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -119,7 +119,7 @@
 }
 
 .statusText {
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   color: #16a34a;
 }
@@ -132,14 +132,14 @@
 }
 
 .key {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #bbb;
   font-family: monospace;
   margin-bottom: 2px;
 }
 
 .lastSeen {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #999;
 }
 
@@ -157,7 +157,7 @@
   border: none;
   border-radius: 10px;
   padding: 9px;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
@@ -174,7 +174,7 @@
   border: none;
   border-radius: 10px;
   padding: 9px;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;

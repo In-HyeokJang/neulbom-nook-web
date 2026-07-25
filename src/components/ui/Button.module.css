@@ -41,19 +41,19 @@
 
 /* size */
 .sm {
-  font-size: 13px;
+  font-size: var(--text-label);
   padding: 8px 16px;
   border-radius: 10px;
   min-height: 36px;
 }
 .md {
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   padding: 10px 20px;
   border-radius: 12px;
   min-height: 44px;
 }
 .lg {
-  font-size: 15px;
+  font-size: var(--text-body);
   padding: 14px 24px;
   border-radius: 14px;
   min-height: 52px;

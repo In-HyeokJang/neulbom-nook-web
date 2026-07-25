@@ -15,14 +15,14 @@
 }
 
 .title {
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   color: #111;
   letter-spacing: -0.3px;
 }
 
 .subtitle {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   margin-top: 2px;
 }
@@ -63,14 +63,14 @@
 }
 
 .emptyTitle {
-  font-size: 17px;
+  font-size: var(--text-section);
   font-weight: 700;
   color: #111;
   margin-bottom: 6px;
 }
 
 .emptyDesc {
-  font-size: 13px;
+  font-size: var(--text-label);
   color: #999;
 }
 
@@ -124,18 +124,18 @@
 }
 
 .alertName {
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   margin-bottom: 2px;
 }
 
 .alertMsg {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #555;
 }
 
 .alertThreshold {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: #777;
   margin-top: 3px;
 }
@@ -151,7 +151,7 @@
   border: 1.5px solid rgba(0, 0, 0, 0.08);
   border-radius: 10px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   color: #333;
   cursor: pointer;
@@ -172,7 +172,7 @@
   background: transparent;
   border: none;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   color: #777;
   text-decoration: underline;
@@ -195,7 +195,7 @@
   background: none;
   border: none;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 600;
   color: #777;
   cursor: pointer;
@@ -218,7 +218,7 @@
   gap: 8px;
   padding: 28px 16px;
   color: #16a34a;
-  font-size: 14px;
+  font-size: var(--text-body-sm);
   font-weight: 600;
 }
 
@@ -235,7 +235,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 700;
   color: #111;
   margin-bottom: 6px;
@@ -247,7 +247,7 @@
 }
 
 .infoText {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: #999;
   line-height: 1.6;
 }
