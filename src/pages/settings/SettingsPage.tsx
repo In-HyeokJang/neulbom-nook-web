@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/stores/authStore'
 import { authApi } from '@/api/auth'
 import { useToast } from '@/components/ui/Toast'
@@ -9,6 +10,7 @@ import s from './SettingsPage.module.css'
 export default function SettingsPage() {
   const { user, refreshUser, logout } = useAuth()
   const { showToast } = useToast()
+  const navigate = useNavigate()
   const [nickname, setNickname] = useState(user?.nickname ?? '')
   const [saving, setSaving] = useState(false)
 
@@ -96,6 +98,14 @@ export default function SettingsPage() {
             </div>
           ))}
         </div>
+
+        {/* 관리자 전용 — 기기 사전 발급 진입점 (role=ADMIN에게만 노출) */}
+        {user?.role === 'ADMIN' && (
+          <button onClick={() => navigate('/admin/devices')} className={s.adminBtn}>
+            <Icon name="device" size={17} />
+            기기 사전 발급 (관리자)
+          </button>
+        )}
 
         {/* 로그아웃 — 모바일은 전체 폭, 데스크톱은 내용 크기(CSS) */}
         <button onClick={() => logout()} className={s.logoutBtn}>

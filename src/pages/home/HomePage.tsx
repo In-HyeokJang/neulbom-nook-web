@@ -138,7 +138,7 @@ export default function HomePage() {
           title="등록된 식물이 없습니다"
           description="기기를 등록하면 식물 상태를 실시간으로 확인할 수 있습니다"
           action={
-            <Link to="/devices/register">
+            <Link to="/devices/claim">
               <Button size="lg">첫 식물 등록하기</Button>
             </Link>
           }
