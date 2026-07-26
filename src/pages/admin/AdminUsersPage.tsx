@@ -113,8 +113,12 @@ export default function AdminUsersPage() {
 
   const handleCopyTempPassword = async () => {
     if (!tempPassword) return
-    await navigator.clipboard.writeText(tempPassword)
-    showToast('클립보드에 복사했습니다.', 'success')
+    try {
+      await navigator.clipboard.writeText(tempPassword)
+      showToast('클립보드에 복사했습니다.', 'success')
+    } catch {
+      showToast('복사에 실패했어요. 직접 선택해 복사해 주세요.', 'error')
+    }
   }
 
   const handleVerified = async () => {
