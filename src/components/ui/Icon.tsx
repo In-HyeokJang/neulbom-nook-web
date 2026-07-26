@@ -35,6 +35,12 @@ export type IconName =
   | 'device'
   | 'logout'
   | 'sun'
+  | 'users'
+  | 'search'
+  | 'shield'
+  | 'ban'
+  | 'key'
+  | 'trash'
 
 /** 아이콘별 path 데이터 (단일 색, stroke 렌더) */
 const PATHS: Record<IconName, string> = {
@@ -47,7 +53,8 @@ const PATHS: Record<IconName, string> = {
   thermometer: 'M14 14.76V5a2 2 0 00-4 0v9.76a4 4 0 104 0z',
   snowflake: 'M12 2v20M4.5 7.5l15 9M19.5 7.5l-15 9M12 6l3-2M12 6L9 4M12 18l3 2M12 18l-3 2',
   leaf: 'M4 20c0-9 7-16 16-16 0 9-7 16-16 16zM4 20C9 15 13 11 17 9',
-  wifiOff: 'M2 8.8a15 15 0 015-3M18 8.8a15 15 0 00-3.6-2.1M5 12.9a10 10 0 015-2.8M8.5 16.4a5 5 0 017 0M12 20h.01M2 2l20 20',
+  wifiOff:
+    'M2 8.8a15 15 0 015-3M18 8.8a15 15 0 00-3.6-2.1M5 12.9a10 10 0 015-2.8M8.5 16.4a5 5 0 017 0M12 20h.01M2 2l20 20',
   check: 'M5 13l4 4L19 7',
   checkCircle: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8.5 12.5l2.5 2.5 4.5-5',
   alertTriangle: 'M12 3.5l9 16H3zM12 10v4M12 17h.01',
@@ -58,11 +65,19 @@ const PATHS: Record<IconName, string> = {
   chevronDown: 'M6 9l6 6 6-6',
   plus: 'M12 5v14M5 12h14',
   copy: 'M9 9h11v11H9zM5 15V5a2 2 0 012-2h8',
-  clipboard: 'M9 4h6v3H9zM9 5.5H7a2 2 0 00-2 2V19a2 2 0 002 2h10a2 2 0 002-2V7.5a2 2 0 00-2-2h-2M9 12h6M9 16h4',
+  clipboard:
+    'M9 4h6v3H9zM9 5.5H7a2 2 0 00-2 2V19a2 2 0 002 2h10a2 2 0 002-2V7.5a2 2 0 00-2-2h-2M9 12h6M9 16h4',
   inbox: 'M4 13h4l1.5 3h5L16 13h4M4 13l2.5-8h11L20 13v5a2 2 0 01-2 2H6a2 2 0 01-2-2z',
   device: 'M7 7h10v10H7zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
   logout: 'M15 12H4M11 8l-4 4 4 4M13 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5',
   sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  users:
+    'M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.35-4.35',
+  shield: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z',
+  ban: 'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
+  key: 'M14 7a4 4 0 11-3.8 5.2L4 18.4V21h2.6l.9-.9H10v-2h1.9l.9-.9A4 4 0 0014 7z',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
 }
 
 interface IconProps {

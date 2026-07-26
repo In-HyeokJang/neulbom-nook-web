@@ -1,0 +1,59 @@
+/*
+ * 관리자 전용 로그인. 소비자 LoginPage(좌우 브랜드/폼 스플릿)와 달리
+ * 단일 중앙 카드 구조로 "백오피스" 톤을 분리한다 — 다크 풀스크린 배경 위에
+ * 흰 카드 하나만 떠 있는 형태(관제/콘솔 느낌).
+ */
+.page {
+  width: 100%;
+  min-height: 100dvh;
+  background: #1c1c1e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  width: min(400px, 92vw);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: clamp(28px, 4vw, 40px) clamp(24px, 4vw, 32px);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+}
+
+.badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #1c1c1e;
+  color: var(--color-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: 800;
+  color: var(--color-text);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: var(--text-body-sm);
+  color: var(--color-text-sub);
+  margin-bottom: 28px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 4px;
+}

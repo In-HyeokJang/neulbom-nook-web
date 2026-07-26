@@ -16,6 +16,8 @@ import RegisterDevicePage from '@/pages/devices/RegisterDevicePage'
 import ClaimDevicePage from '@/pages/devices/ClaimDevicePage'
 import DeviceSettingsPage from '@/pages/devices/DeviceSettingsPage'
 import AdminDevicesPage from '@/pages/admin/AdminDevicesPage'
+import AdminLoginPage from '@/pages/admin/AdminLoginPage'
+import { ADMIN_BASE } from '@/config/adminRoutes'
 import AlertsPage from '@/pages/alerts/AlertsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -59,6 +61,7 @@ function AppRoutes() {
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/find-email" element={<FindEmailPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path={`${ADMIN_BASE}/login`} element={<AdminLoginPage />} />
       <Route
         path="/"
         element={
