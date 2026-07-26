@@ -13,6 +13,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: '사용자를 찾을 수 없습니다.',
   MQTT_DISABLED: '현재 기기 제어 서비스를 이용할 수 없습니다.',
   INTERNAL_ERROR: '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+  PASSWORD_MISMATCH: '비밀번호가 일치하지 않습니다.',
+  SELF_FORBIDDEN: '본인 계정에는 이 작업을 할 수 없습니다.',
+  ADMIN_CANNOT_WITHDRAW: '관리자 계정은 탈퇴할 수 없습니다.',
+  LAST_ADMIN: '마지막 관리자 계정은 이 작업을 할 수 없습니다.',
 }
 
 export function parseApiError(err: unknown, fallback = '오류가 발생했습니다.'): string {
