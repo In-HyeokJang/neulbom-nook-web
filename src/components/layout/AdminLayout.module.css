@@ -1,0 +1,134 @@
+/* 관리자 셸: 데스크톱 전용 좌측 다크 사이드바 + 우측 콘텐츠.
+   소비자 AppLayout(반응형 사이드바/탭바)과 달리 관리 업무는 데스크톱 전제라
+   모바일 분기 없이 고정 사이드바로 간다. */
+.shell {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  background: #f8f9fa;
+}
+
+.sidebar {
+  width: clamp(208px, 17vw, 260px);
+  flex-shrink: 0;
+  min-height: 100dvh;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  background: #1c1c1e;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 14px;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 24px;
+}
+
+.brandMark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--color-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-size: var(--text-wordmark);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav,
+.navActive {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  text-decoration: none;
+  background: transparent;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.nav {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.nav .navIcon {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.navActive {
+  color: #fff;
+  background: rgba(34, 197, 94, 0.16);
+  font-weight: 700;
+}
+
+.navActive .navIcon {
+  color: var(--color-brand);
+}
+
+.navIcon {
+  display: flex;
+}
+
+.navLabel {
+  flex: 1;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.logoutButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.logoutButton:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── 콘텐츠 컬럼 ────────────────────────────────────────── */
+.content {
+  flex: 1;
+  min-width: 0;
+  background: #f8f9fa;
+  padding: clamp(16px, 3vw, 32px);
+  overflow: auto;
+}

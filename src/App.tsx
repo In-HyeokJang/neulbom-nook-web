@@ -3,6 +3,7 @@ import { AuthContext, useAuthState, useAuth } from '@/stores/authStore'
 import { ToastProvider } from '@/components/ui/Toast'
 import PWAInstallPrompt from '@/components/ui/PWAInstallPrompt'
 import AppLayout from '@/components/layout/AppLayout'
+import AdminLayout from '@/components/layout/AdminLayout'
 import Icon from '@/components/ui/Icon'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignupPage from '@/pages/auth/SignupPage'
@@ -17,7 +18,8 @@ import ClaimDevicePage from '@/pages/devices/ClaimDevicePage'
 import DeviceSettingsPage from '@/pages/devices/DeviceSettingsPage'
 import AdminDevicesPage from '@/pages/admin/AdminDevicesPage'
 import AdminLoginPage from '@/pages/admin/AdminLoginPage'
-import { ADMIN_BASE } from '@/config/adminRoutes'
+import AdminUsersPage from '@/pages/admin/AdminUsersPage'
+import { ADMIN_BASE, adminPath } from '@/config/adminRoutes'
 import AlertsPage from '@/pages/alerts/AlertsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -49,7 +51,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 /** ADMIN 롤 전용 가드. 인증은 상위 ProtectedRoute가 보장하므로 여기선 role만 본다. */
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
-  return user?.role === 'ADMIN' ? <>{children}</> : <Navigate to="/home" replace />
+  return user?.role === 'ADMIN' ? <>{children}</> : <Navigate to={`${ADMIN_BASE}/login`} replace />
 }
 
 function AppRoutes() {
@@ -78,16 +80,22 @@ function AppRoutes() {
         {/* 소비자 네비에서 제거됨 — 관리자/개발용 직접 접근만(claim이 정식 등록 경로) */}
         <Route path="devices/register" element={<RegisterDevicePage />} />
         <Route path="devices/:id/settings" element={<DeviceSettingsPage />} />
-        <Route
-          path="admin/devices"
-          element={
-            <AdminRoute>
-              <AdminDevicesPage />
-            </AdminRoute>
-          }
-        />
         <Route path="alerts" element={<AlertsPage />} />
         <Route path="settings" element={<SettingsPage />} />
+      </Route>
+      <Route
+        path={ADMIN_BASE}
+        element={
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminLayout />
+            </AdminRoute>
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to={adminPath('users')} replace />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="devices" element={<AdminDevicesPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
