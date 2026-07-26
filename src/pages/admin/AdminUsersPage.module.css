@@ -1,0 +1,221 @@
+/* 관리자 사용자 관리 — 목록/검색 + 표 + 행 액션 */
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+.header {
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .header {
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
+  }
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  font-size: var(--text-caption);
+  color: #999;
+  margin-top: 2px;
+}
+
+.wrap {
+  padding: 4px clamp(16px, 3vw, 32px) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 검색 */
+.searchForm {
+  display: flex;
+  gap: 8px;
+}
+
+.searchField {
+  position: relative;
+  flex: 1;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 42px;
+}
+
+/* 표 */
+.tableWrap {
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+  white-space: nowrap;
+}
+
+.table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: #6b7280;
+  border-bottom: 1.5px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.table td {
+  padding: 12px 16px;
+  font-size: var(--text-body-sm);
+  color: #111827;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+/* 배지 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.roleAdmin {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.roleUser {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.statusActive {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.statusSuspended {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* 행 액션 */
+.actionsCell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 페이지네이션 */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.pageInfo {
+  font-size: var(--text-label);
+  color: #6b7280;
+  font-weight: 600;
+  min-width: 64px;
+  text-align: center;
+}
+
+/* 임시 비밀번호 결과 오버레이 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.tempCard {
+  background: #fff;
+  border-radius: var(--radius-card);
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tempTitle {
+  font-size: var(--text-subhead);
+  font-weight: 700;
+  color: #111827;
+}
+
+.tempPasswordRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f9fafb;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.tempPasswordValue {
+  flex: 1;
+  font-family: monospace;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.5px;
+  word-break: break-all;
+}
+
+.copyBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: #444;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tempCloseBtn {
+  width: 100%;
+}

@@ -98,3 +98,30 @@ export interface ApiResponse<T> {
   data?: T
   error?: { code: string; message: string }
 }
+
+/** 관리자용 사용자 표현 (GET /admin/users). 소비자 UserProfile보다 필드가 많다. */
+export interface AdminUser {
+  id: string
+  email: string
+  nickname: string
+  role: string
+  isActive: boolean
+  isDeleted: boolean
+  name: string | null
+  phone: string | null
+  createdAt: string
+}
+
+/** Spring Data Page 응답의 필요한 필드만. */
+export interface Page<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+}
+
+/** 비밀번호 강제 초기화 결과 (POST /admin/users/{id}/password-reset). */
+export interface TempPassword {
+  temporaryPassword: string
+}

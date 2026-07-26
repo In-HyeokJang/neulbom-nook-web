@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/stores/authStore'
 import { authApi } from '@/api/auth'
+import { adminPath } from '@/config/adminRoutes'
 import { useToast } from '@/components/ui/Toast'
 import { formatDate } from '@/utils/date'
 import Icon from '@/components/ui/Icon'
@@ -101,7 +102,7 @@ export default function SettingsPage() {
 
         {/* 관리자 전용 — 기기 사전 발급 진입점 (role=ADMIN에게만 노출) */}
         {user?.role === 'ADMIN' && (
-          <button onClick={() => navigate('/admin/devices')} className={s.adminBtn}>
+          <button onClick={() => navigate(adminPath('devices'))} className={s.adminBtn}>
             <Icon name="device" size={17} />
             기기 사전 발급 (관리자)
           </button>
