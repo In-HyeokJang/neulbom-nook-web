@@ -1,5 +1,5 @@
 import client from './client'
-import type { AdminProvisioning } from '@/types'
+import type { AdminProvisioning, AdminUser, Page, TempPassword } from '@/types'
 
 export const adminApi = {
   /**
@@ -11,4 +11,28 @@ export const adminApi = {
       count,
       batchLabel,
     }),
+
+  /** 사용자 목록/검색 (소프트삭제 제외, 최신순). */
+  listUsers: (query: string, page = 0, size = 20) =>
+    client.get<{ success: boolean; data: Page<AdminUser> }>('/admin/users', {
+      params: { query: query || undefined, page, size },
+    }),
+
+  /** 사용자 상세. */
+  getUser: (id: string) => client.get<{ success: boolean; data: AdminUser }>(`/admin/users/${id}`),
+
+  /** role 변경 (USER|ADMIN). 민감작업 — 호출 전 verify-password 권장. */
+  changeRole: (id: string, role: 'USER' | 'ADMIN') =>
+    client.patch<{ success: boolean; data: AdminUser }>(`/admin/users/${id}/role`, { role }),
+
+  /** 정지/활성. */
+  setStatus: (id: string, active: boolean) =>
+    client.patch<{ success: boolean; data: AdminUser }>(`/admin/users/${id}/status`, { active }),
+
+  /** 소프트 삭제. 민감작업. */
+  deleteUser: (id: string) => client.delete(`/admin/users/${id}`),
+
+  /** 비밀번호 강제 초기화 → 임시비번 1회 반환. */
+  resetPassword: (id: string) =>
+    client.post<{ success: boolean; data: TempPassword }>(`/admin/users/${id}/password-reset`),
 }

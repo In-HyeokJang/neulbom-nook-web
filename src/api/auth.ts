@@ -66,4 +66,7 @@ export const authApi = {
   /** 비밀번호 재설정 수행 (메일로 받은 토큰 + 새 비밀번호). */
   resetPassword: (token: string, newPassword: string) =>
     client.post('/auth/password/reset', { token, newPassword }),
+
+  /** 민감작업 전 현재 비밀번호 재확인. 일치 200 / 불일치 401(PASSWORD_MISMATCH). */
+  verifyPassword: (password: string) => client.post('/auth/verify-password', { password }),
 }
