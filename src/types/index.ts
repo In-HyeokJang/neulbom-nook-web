@@ -24,6 +24,7 @@ export interface Device {
 /** 관리자 기기 사전 발급 응답 항목 (POST /admin/devices). */
 export interface AdminProvisioning {
   provisioningId: string
+  deviceId: string
   deviceKey: string
   claimCode: string
 }
