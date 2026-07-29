@@ -38,8 +38,8 @@ export default function AdminDevicesPage() {
 
   const copyAll = async () => {
     if (!result) return
-    // claim_code[TAB]device_key 한 줄씩 — 스프레드시트 붙여넣기용
-    const text = result.map((r) => `${r.claimCode}\t${r.deviceKey}`).join('\n')
+    // claim_code[TAB]device_id[TAB]device_key 한 줄씩 — 스프레드시트/플래시용
+    const text = result.map((r) => `${r.claimCode}\t${r.deviceId}\t${r.deviceKey}`).join('\n')
     await navigator.clipboard.writeText(text)
     showToast('전체 목록을 복사했어요.', 'success')
   }
@@ -94,8 +94,8 @@ export default function AdminDevicesPage() {
               </button>
             </div>
             <Alert variant="warning">
-              전체 값은 이 화면에서만 볼 수 있어요. device key는 펌웨어에 넣고, 등록 코드는 포장에
-              인쇄하세요.
+              전체 값은 이 화면에서만 볼 수 있어요. device id와 device key를 펌웨어(secrets.h)에
+              넣고, 등록 코드는 포장에 인쇄하세요.
             </Alert>
             <div className={s.list}>
               {result.map((r) => (
@@ -103,6 +103,10 @@ export default function AdminDevicesPage() {
                   <div className={s.itemRow}>
                     <span className={s.itemLabel}>등록 코드</span>
                     <span className={s.claimCode}>{r.claimCode}</span>
+                  </div>
+                  <div className={s.itemRow}>
+                    <span className={s.itemLabel}>device id</span>
+                    <span className={s.deviceKey}>{r.deviceId}</span>
                   </div>
                   <div className={s.itemRow}>
                     <span className={s.itemLabel}>device key</span>

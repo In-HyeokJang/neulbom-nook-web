@@ -164,6 +164,10 @@ POST /devices/claim            (인증 필요 — 현재 로그인 사용자에 
 claim 모델은 "누가 어느 기기를 소유하는가"만 푼다. "사용자가 사서 → 바로 쓴다"까지 가려면
 아래 두 가지가 **별도로** 필요하다. 지금 미설계·미구현.
 
+> **2026-07-26: 아래 §9-1·§9-2를 이어받은 end-to-end 설계 정본 →
+> [`docs/superpowers/specs/2026-07-26-device-end-to-end-design.md`](superpowers/specs/2026-07-26-device-end-to-end-design.md).**
+> (제조 때 Device 선생성으로 신원 타이밍 해결 + device_key를 MQTT 자격증명으로 + SoftAP WiFi 프로비저닝.)
+
 ### 9-1. 기기 인증 하드닝 (URL 노출 문제의 진짜 뿌리)
 
 현재 펌웨어(`nook-node.ino`)는 **MQTT에 빈 아이디/비번(익명)으로 접속**하고, `DEVICE_ID`(= 앱 URL에
