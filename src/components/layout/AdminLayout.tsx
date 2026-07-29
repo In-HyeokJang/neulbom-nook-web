@@ -5,9 +5,11 @@ import { ADMIN_BASE, adminPath } from '@/config/adminRoutes'
 import s from './AdminLayout.module.css'
 
 /** 관리자 사이드바 네비게이션 항목 */
-const NAV: { to: string; label: string; icon: IconName }[] = [
+const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: adminPath(''), label: '대시보드', icon: 'chart', end: true },
   { to: adminPath('users'), label: '사용자 관리', icon: 'users' },
   { to: adminPath('devices'), label: '기기 발급', icon: 'device' },
+  { to: adminPath('audit'), label: '감사 로그', icon: 'list' },
 ]
 
 /** 관리자 섹션 셸. 소비자 AppLayout과 분리된 데스크톱 사이드바 레이아웃. */
@@ -35,6 +37,7 @@ export default function AdminLayout() {
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.end}
               className={({ isActive }) => (isActive ? s.navActive : s.nav)}
             >
               <span className={s.navIcon}>
