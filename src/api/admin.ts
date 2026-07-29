@@ -1,7 +1,9 @@
 import client from './client'
 import type {
+  AdminAuditLog,
   AdminProvisioning,
   AdminProvisioningListItem,
+  AdminStats,
   AdminUser,
   Page,
   ReissueResult,
@@ -57,4 +59,13 @@ export const adminApi = {
     client.post<{ success: boolean; data: ReissueResult }>(
       `/admin/provisionings/${provisioningId}/reissue`,
     ),
+
+  /** 대시보드 통계. */
+  getStats: () => client.get<{ success: boolean; data: AdminStats }>('/admin/stats'),
+
+  /** 감사로그 조회(액션 필터 선택). */
+  listAuditLogs: (action: string, page = 0, size = 20) =>
+    client.get<{ success: boolean; data: Page<AdminAuditLog> }>('/admin/audit-logs', {
+      params: { action: action || undefined, page, size },
+    }),
 }
