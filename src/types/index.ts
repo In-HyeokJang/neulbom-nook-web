@@ -126,3 +126,26 @@ export interface Page<T> {
 export interface TempPassword {
   temporaryPassword: string
 }
+
+export type ProvisioningStatus = 'UNCLAIMED' | 'WAITING' | 'ONLINE' | 'INACTIVE'
+
+/** 관리자 기기 관리 목록 1행 (GET /admin/provisionings). device_key는 마스킹만. */
+export interface AdminProvisioningListItem {
+  provisioningId: string
+  deviceId: string | null
+  claimCode: string
+  deviceKeyMasked: string
+  batchLabel: string | null
+  status: ProvisioningStatus
+  ownerEmail: string | null
+  ownerNickname: string | null
+  lastSeenAt: string | null
+  createdAt: string
+}
+
+/** device_key 재발급 결과 (raw key 1회 노출). */
+export interface ReissueResult {
+  deviceId: string | null
+  deviceKey: string
+  claimCode: string
+}

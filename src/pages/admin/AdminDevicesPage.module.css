@@ -37,6 +37,34 @@
   margin-top: 2px;
 }
 
+/* 발급/목록 탭 전환 */
+.tabBar {
+  display: flex;
+  gap: 8px;
+  padding: 0 clamp(16px, 3vw, 32px) 12px;
+}
+
+.tabBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--color-border);
+  background: #fff;
+  border-radius: var(--radius-btn);
+  font-family: inherit;
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  color: var(--color-text-sub);
+  cursor: pointer;
+}
+
+.tabBtnActive {
+  border-color: var(--color-brand);
+  background: var(--color-brand-light);
+  color: var(--color-brand-dark);
+}
+
 .wrap {
   padding: 8px clamp(16px, 3vw, 32px) 24px;
 }
@@ -45,6 +73,137 @@
     max-width: 640px;
     margin: 0 auto;
   }
+}
+
+/* 목록 탭 — 표는 데스크톱 우선, 폭 제한 없음(AdminUsersPage와 동일 톤) */
+.listWrap {
+  padding: 4px clamp(16px, 3vw, 32px) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.searchForm {
+  display: flex;
+  gap: 8px;
+}
+
+.searchField {
+  position: relative;
+  flex: 1;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 42px;
+}
+
+.statusSelect {
+  padding: 0 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  background: #fff;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 표 */
+.tableWrap {
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+  white-space: nowrap;
+}
+
+.table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: #6b7280;
+  border-bottom: 1.5px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.table td {
+  padding: 12px 16px;
+  font-size: var(--text-body-sm);
+  color: #111827;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.mono {
+  font-family: monospace;
+}
+
+/* 상태 배지 — 상태별 variant 클래스(인라인 style 금지). 회색/주황/초록(브랜드)/빨강 계열. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badgeUnclaimed {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.badgeWaiting {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.badgeOnline {
+  background: var(--color-brand-light);
+  color: var(--color-brand-dark);
+}
+
+.badgeInactive {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+/* 페이지네이션 */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.pageInfo {
+  font-size: var(--text-label);
+  color: #6b7280;
+  font-weight: 600;
+  min-width: 64px;
+  text-align: center;
 }
 
 .card {
@@ -155,4 +314,57 @@
   font-family: monospace;
   color: #6b7280;
   word-break: break-all;
+}
+
+/* 재발급 결과(reveal-once) 오버레이 — AdminUsersPage 임시비밀번호 오버레이와 동일 톤 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.revealCard {
+  background: #fff;
+  border-radius: var(--radius-card);
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.revealTitle {
+  font-size: var(--text-subhead);
+  font-weight: 700;
+  color: #111827;
+}
+
+.revealKeyRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f9fafb;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.revealKeyValue {
+  flex: 1;
+  font-family: monospace;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: #111827;
+  word-break: break-all;
+}
+
+.revealCloseBtn {
+  width: 100%;
 }
