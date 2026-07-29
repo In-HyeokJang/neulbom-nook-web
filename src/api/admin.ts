@@ -1,5 +1,12 @@
 import client from './client'
-import type { AdminProvisioning, AdminUser, Page, TempPassword } from '@/types'
+import type {
+  AdminProvisioning,
+  AdminProvisioningListItem,
+  AdminUser,
+  Page,
+  ReissueResult,
+  TempPassword,
+} from '@/types'
 
 export const adminApi = {
   /**
@@ -35,4 +42,19 @@ export const adminApi = {
   /** 비밀번호 강제 초기화 → 임시비번 1회 반환. */
   resetPassword: (id: string) =>
     client.post<{ success: boolean; data: TempPassword }>(`/admin/users/${id}/password-reset`),
+
+  /** 기기 관리 목록(상태·소유자 포함, device_key 마스킹). */
+  listProvisionings: (query: string, status: string, page = 0, size = 20) =>
+    client.get<{ success: boolean; data: Page<AdminProvisioningListItem> }>(
+      '/admin/provisionings',
+      {
+        params: { query: query || undefined, status: status || undefined, page, size },
+      },
+    ),
+
+  /** device_key 재발급 → 새 key 1회 반환. 민감작업(호출 전 verify-password). */
+  reissueDeviceKey: (provisioningId: string) =>
+    client.post<{ success: boolean; data: ReissueResult }>(
+      `/admin/provisionings/${provisioningId}/reissue`,
+    ),
 }
