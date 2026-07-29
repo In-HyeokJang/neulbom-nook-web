@@ -4,13 +4,19 @@ import { adminApi } from '@/api/admin'
 import { parseApiError } from '@/utils/apiError'
 import { formatDate } from '@/utils/date'
 import { useToast } from '@/components/ui/Toast'
-import type { AdminProvisioning, AdminProvisioningListItem, ProvisioningStatus } from '@/types'
+import type {
+  AdminProvisioning,
+  AdminProvisioningListItem,
+  ProvisioningStatus,
+  ReissueResult,
+} from '@/types'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
 import Icon from '@/components/ui/Icon'
 import EmptyState from '@/components/ui/EmptyState'
 import { CardSkeleton } from '@/components/ui/Skeleton'
+import VerifyPasswordModal from './VerifyPasswordModal'
 import s from './AdminDevicesPage.module.css'
 
 const STATUS_LABEL: Record<ProvisioningStatus, string> = {
@@ -69,6 +75,10 @@ export default function AdminDevicesPage() {
   const [activeQuery, setActiveQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [listLoading, setListLoading] = useState(false)
+
+  // 재발급 흐름: 재인증 대상 → 성공 시 새 key 1회 노출
+  const [reissueTarget, setReissueTarget] = useState<AdminProvisioningListItem | null>(null)
+  const [reissued, setReissued] = useState<ReissueResult | null>(null)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -152,6 +162,34 @@ export default function AdminDevicesPage() {
   const goToPage = (next: number) => {
     setPage(next)
     runQuery(activeQuery, statusFilter, next)
+  }
+
+  /**
+   * 재인증(VerifyPasswordModal) 통과 후 실제 재발급 호출. 성공하면 새 device_key를
+   * reveal-once로 노출하고 목록을 새로고침해 마스킹 값을 갱신한다.
+   */
+  const doReissue = async () => {
+    const target = reissueTarget
+    setReissueTarget(null)
+    if (!target) return
+    try {
+      const res = await adminApi.reissueDeviceKey(target.provisioningId)
+      setReissued(res.data.data!)
+      showToast('새 device key를 발급했어요.', 'success')
+      runQuery(activeQuery, statusFilter, page)
+    } catch (err) {
+      showToast(parseApiError(err, '재발급에 실패했어요.'), 'error')
+    }
+  }
+
+  const handleCopyReissuedKey = async () => {
+    if (!reissued) return
+    try {
+      await navigator.clipboard.writeText(reissued.deviceKey)
+      showToast('클립보드에 복사했어요.', 'success')
+    } catch {
+      showToast('복사에 실패했어요. 직접 선택해 복사해 주세요.', 'error')
+    }
   }
 
   const isLastPage = totalPages === 0 || page >= totalPages - 1
@@ -302,6 +340,7 @@ export default function AdminDevicesPage() {
                       <th>소유자</th>
                       <th>마지막 통신</th>
                       <th>발급일</th>
+                      <th>관리</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -318,6 +357,16 @@ export default function AdminDevicesPage() {
                         <td>{ownerLabel(item)}</td>
                         <td>{item.lastSeenAt ? formatDate(item.lastSeenAt) : '—'}</td>
                         <td>{formatDate(item.createdAt)}</td>
+                        <td>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setReissueTarget(item)}
+                          >
+                            <Icon name="key" size={14} />
+                            재발급
+                          </Button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -349,6 +398,40 @@ export default function AdminDevicesPage() {
               </div>
             </>
           )}
+        </div>
+      )}
+
+      {reissueTarget && (
+        <VerifyPasswordModal
+          title="device key 재발급 확인"
+          onConfirm={doReissue}
+          onClose={() => setReissueTarget(null)}
+        />
+      )}
+
+      {reissued && (
+        <div className={s.overlay} onClick={() => setReissued(null)}>
+          <div className={s.revealCard} onClick={(e) => e.stopPropagation()}>
+            <h2 className={s.revealTitle}>새 device key 발급됨</h2>
+            <Alert variant="warning">
+              이 값을 펌웨어(secrets.h)에 다시 넣어 플래시하세요. 이 창을 닫으면 다시 볼 수 없어요.
+            </Alert>
+            <div className={s.revealKeyRow}>
+              <span className={s.revealKeyValue}>{reissued.deviceKey}</span>
+              <button type="button" onClick={handleCopyReissuedKey} className={s.copyBtn}>
+                <Icon name="clipboard" size={14} />
+                복사
+              </button>
+            </div>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => setReissued(null)}
+              className={s.revealCloseBtn}
+            >
+              닫기
+            </Button>
+          </div>
         </div>
       )}
     </div>
