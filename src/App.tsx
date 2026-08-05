@@ -19,7 +19,9 @@ import DeviceSettingsPage from '@/pages/devices/DeviceSettingsPage'
 import AdminDevicesPage from '@/pages/admin/AdminDevicesPage'
 import AdminLoginPage from '@/pages/admin/AdminLoginPage'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
-import { ADMIN_BASE, adminPath } from '@/config/adminRoutes'
+import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
+import AdminAuditPage from '@/pages/admin/AdminAuditPage'
+import { ADMIN_BASE } from '@/config/adminRoutes'
 import AlertsPage from '@/pages/alerts/AlertsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -93,9 +95,10 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to={adminPath('users')} replace />} />
+        <Route index element={<AdminDashboardPage />} />
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="devices" element={<AdminDevicesPage />} />
+        <Route path="audit" element={<AdminAuditPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

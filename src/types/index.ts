@@ -149,3 +149,25 @@ export interface ReissueResult {
   deviceKey: string
   claimCode: string
 }
+
+export interface AdminStats {
+  totalUsers: number
+  activeUsers: number
+  suspendedUsers: number
+  activeDevices: number
+  provisioningIssued: number
+  provisioningClaimed: number
+  provisioningUnclaimed: number
+  recentSignups7d: number
+}
+
+export interface AdminAuditLog {
+  id: string
+  adminEmail: string
+  action: string
+  targetType: string | null
+  targetId: string | null
+  detail: string | null
+  ip: string | null
+  createdAt: string
+}

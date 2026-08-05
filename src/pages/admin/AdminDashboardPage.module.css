@@ -1,0 +1,94 @@
+/* 관리자 대시보드 — 그룹별 스탯 타일 */
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+.header {
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
+}
+@media (min-width: 768px) {
+  .header {
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
+  }
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  font-size: var(--text-caption);
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.wrap {
+  padding: 4px clamp(16px, 3vw, 32px) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* 그룹(사용자/기기/프로비저닝/최근가입) */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.groupTitle {
+  font-size: var(--text-section);
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+
+/* 타일 — 기본은 중립, accent는 그룹당 "정상/활성" 신호 하나에만 */
+.tile {
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tileAccent {
+  border-color: var(--color-border-green);
+  background: var(--color-brand-xlight);
+}
+
+.value {
+  font-size: var(--text-hero);
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileAccent .value {
+  color: var(--color-brand-dark);
+}
+
+.label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}

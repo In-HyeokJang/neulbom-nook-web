@@ -41,6 +41,8 @@ export type IconName =
   | 'ban'
   | 'key'
   | 'trash'
+  | 'chart'
+  | 'list'
 
 /** 아이콘별 path 데이터 (단일 색, stroke 렌더) */
 const PATHS: Record<IconName, string> = {
@@ -78,6 +80,8 @@ const PATHS: Record<IconName, string> = {
   ban: 'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
   key: 'M14 7a4 4 0 11-3.8 5.2L4 18.4V21h2.6l.9-.9H10v-2h1.9l.9-.9A4 4 0 0014 7z',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  chart: 'M4 19V10M9 19V5M14 19v-7M19 19V8',
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
 }
 
 interface IconProps {

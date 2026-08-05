@@ -1,0 +1,109 @@
+/* 관리자 감사로그 조회 — 액션 필터 + 표 + 페이지네이션 */
+.page {
+  background: #f8f9fa;
+  min-height: 100%;
+}
+
+.header {
+  padding: 56px clamp(16px, 3vw, 32px) 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .header {
+    padding: 28px clamp(16px, 3vw, 32px) 12px;
+  }
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  font-size: var(--text-caption);
+  color: #999;
+  margin-top: 2px;
+}
+
+.wrap {
+  padding: 4px clamp(16px, 3vw, 32px) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 필터 */
+.filterRow {
+  display: flex;
+  gap: 8px;
+}
+
+.actionSelect {
+  padding: 0 14px;
+  height: 40px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  background: #fff;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 표 */
+.tableWrap {
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+  white-space: nowrap;
+}
+
+.table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: #6b7280;
+  border-bottom: 1.5px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.table td {
+  padding: 12px 16px;
+  font-size: var(--text-body-sm);
+  color: #111827;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+/* 페이지네이션 */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.pageInfo {
+  font-size: var(--text-label);
+  color: #6b7280;
+  font-weight: 600;
+  min-width: 64px;
+  text-align: center;
+}
