@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom'
 import Button from '@/components/ui/Button'
 import Icon from '@/components/ui/Icon'
 import { DEFAULT_THRESHOLDS } from '@/utils/alerts'
+import { manualWaterDurationSec, isSoilAlreadyWet } from '@/utils/watering'
 import HomeChart from './HomeChart'
 import s from './HomePage.module.css'
 
@@ -91,16 +92,30 @@ export default function HomePage() {
     }
   }, [selected])
 
+  // 설정의 급수 지속 시간을 그대로 쓴다(예전엔 5초 고정이라 설정을 바꿔도 반영되지 않았다).
+  const waterSec = manualWaterDurationSec(settings?.waterDurationSec)
+
   const handleWater = async () => {
     if (!selected || watering) return
+    // 젖은 흙에 또 주려 할 때만 한 번 되묻는다. 막지는 않는다 — 판단은 사람이 한다.
+    if (
+      isSoilAlreadyWet(latest?.soilMoisture) &&
+      !window.confirm(
+        `흙이 이미 충분히 젖어 있어요 (토양 ${Math.round(latest!.soilMoisture!)}%).\n그래도 물을 주시겠어요?`,
+      )
+    ) {
+      return
+    }
     setWatering(true)
     try {
-      await devicesApi.sendCommand(selected.id, 'water', 5)
-      showToast('물주기 명령을 전송했습니다.', 'success')
+      await devicesApi.sendCommand(selected.id, 'water', waterSec)
+      // 200은 "MQTT로 보냈다"까지만 뜻한다. 기기가 실행했는지는 아직 알 수 없으므로
+      // 확정형("물을 줬습니다")으로 쓰지 않는다.
+      showToast('명령을 보냈습니다. 기기가 실행하면 토양 수분이 올라갑니다.', 'success')
     } catch (err) {
       showToast(parseApiError(err, '물주기 명령 전송에 실패했습니다.'), 'error')
     } finally {
-      setTimeout(() => setWatering(false), 5000)
+      setTimeout(() => setWatering(false), waterSec * 1000)
     }
   }
 
@@ -193,7 +208,7 @@ export default function HomePage() {
                     className={s.waterBtn}
                   >
                     <Icon name="droplet" size={16} strokeWidth={2} />
-                    {watering ? '급수 중...' : '급수 시작'}
+                    {watering ? '급수 중...' : `${waterSec}초 급수`}
                   </button>
                   <button onClick={() => navigate(`/home/${selected.id}`)} className={s.detailBtn}>
                     상세 보기
