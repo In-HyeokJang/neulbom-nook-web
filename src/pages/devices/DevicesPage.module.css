@@ -131,12 +131,8 @@
   margin-bottom: 12px;
 }
 
-.key {
-  font-size: var(--text-micro);
-  color: #bbb;
-  font-family: monospace;
-  margin-bottom: 2px;
-}
+/* .key 는 마스킹한 device key 표시용이었다. 서버가 조회 응답에서 그 필드를 빼면서(API-4)
+   소비처가 사라져 함께 제거했다. */
 
 .lastSeen {
   font-size: var(--text-micro);

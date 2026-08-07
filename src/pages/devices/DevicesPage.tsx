@@ -7,7 +7,6 @@ import { useToast } from '@/components/ui/Toast'
 import EmptyState from '@/components/ui/EmptyState'
 import Icon from '@/components/ui/Icon'
 import { formatDateTime } from '@/utils/date'
-import { maskDeviceKey } from '@/utils/deviceKey'
 import s from './DevicesPage.module.css'
 
 export default function DevicesPage() {
@@ -78,15 +77,17 @@ export default function DevicesPage() {
                     </div>
                   </div>
 
-                  {/* Device Key + 마지막 접속 */}
-                  <div className={s.keyBlock}>
-                    <div className={s.key}>{maskDeviceKey(device.deviceKey)}</div>
-                    {device.lastSeenAt && (
+                  {/* 마지막 접속.
+                      예전에는 여기 마스킹한 device key 도 같이 찍었는데, 서버가 조회
+                      응답에서 그 필드를 뺐다(API-4). 애초에 이 화면에서 쓸 일이 없는
+                      값이었다 — 기기 식별은 이름과 구역으로 한다. */}
+                  {device.lastSeenAt && (
+                    <div className={s.keyBlock}>
                       <div className={s.lastSeen}>
                         마지막 접속: {formatDateTime(device.lastSeenAt)}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* 액션 버튼 */}
                   <div className={s.actions}>
