@@ -122,9 +122,17 @@ export interface Page<T> {
   size: number
 }
 
-/** 비밀번호 강제 초기화 결과 (POST /admin/users/{id}/password-reset). */
-export interface TempPassword {
-  temporaryPassword: string
+/**
+ * 비밀번호 강제 초기화 결과 (POST /admin/users/{id}/password-reset).
+ *
+ * 서버는 재설정 **메일만 보내고** 비밀번호나 토큰은 응답에 담지 않는다.
+ * 관리자가 새 로그인 수단을 알게 되는 경로를 만들지 않기 위해서다.
+ */
+export interface PasswordResetTrigger {
+  /** 재설정 메일을 보낸 주소 */
+  email: string
+  /** 링크 유효 시간(분) */
+  expiresInMinutes: number
 }
 
 export type ProvisioningStatus = 'UNCLAIMED' | 'WAITING' | 'ONLINE' | 'INACTIVE'

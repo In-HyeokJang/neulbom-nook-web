@@ -6,8 +6,8 @@ import type {
   AdminStats,
   AdminUser,
   Page,
+  PasswordResetTrigger,
   ReissueResult,
-  TempPassword,
 } from '@/types'
 
 export const adminApi = {
@@ -41,9 +41,11 @@ export const adminApi = {
   /** 소프트 삭제. 민감작업. */
   deleteUser: (id: string) => client.delete(`/admin/users/${id}`),
 
-  /** 비밀번호 강제 초기화 → 임시비번 1회 반환. */
+  /** 비밀번호 강제 초기화 → 대상에게 재설정 메일 발송. 민감작업(호출 전 verify-password). */
   resetPassword: (id: string) =>
-    client.post<{ success: boolean; data: TempPassword }>(`/admin/users/${id}/password-reset`),
+    client.post<{ success: boolean; data: PasswordResetTrigger }>(
+      `/admin/users/${id}/password-reset`,
+    ),
 
   /** 기기 관리 목록(상태·소유자 포함, device_key 마스킹). */
   listProvisionings: (query: string, status: string, page = 0, size = 20) =>

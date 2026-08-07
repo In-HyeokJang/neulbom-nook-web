@@ -4,7 +4,7 @@ import { useAuth } from '@/stores/authStore'
 import { parseApiError } from '@/utils/apiError'
 import { formatDate } from '@/utils/date'
 import { useToast } from '@/components/ui/Toast'
-import type { AdminUser } from '@/types'
+import type { AdminUser, PasswordResetTrigger } from '@/types'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
@@ -16,8 +16,14 @@ import s from './AdminUsersPage.module.css'
 
 /** 재인증 후 실행할 대기 액션. */
 interface PendingAction {
-  type: 'role' | 'delete'
+  type: 'role' | 'delete' | 'password'
   targetUser: AdminUser
+}
+
+const VERIFY_TITLE: Record<PendingAction['type'], string> = {
+  role: '권한 변경 확인',
+  delete: '계정 삭제 확인',
+  password: '비밀번호 초기화 확인',
 }
 
 /** 관리자 사용자 관리 화면 — 목록/검색, 정지·강등·삭제·비번초기화. */
@@ -34,7 +40,10 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true)
 
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
-  const [tempPassword, setTempPassword] = useState<string | null>(null)
+  const [resetSent, setResetSent] = useState<PasswordResetTrigger | null>(null)
+  // 재인증 통과 후 실제 요청이 나가는 동안의 중복 실행 가드.
+  // 모달은 onConfirm 시점에 닫히므로 모달 자체의 loading만으로는 막을 수 없다.
+  const [actionInFlight, setActionInFlight] = useState(false)
 
   /**
    * 실제 조회 로직. 검색/페이지 변경은 "그 상태를 바꾼 이벤트 핸들러"에서 직접 호출하고,
@@ -102,29 +111,11 @@ export default function AdminUsersPage() {
     }
   }
 
-  const handleResetPassword = async (target: AdminUser) => {
-    try {
-      const res = await adminApi.resetPassword(target.id)
-      setTempPassword(res.data.data!.temporaryPassword)
-    } catch (err) {
-      showToast(parseApiError(err), 'error')
-    }
-  }
-
-  const handleCopyTempPassword = async () => {
-    if (!tempPassword) return
-    try {
-      await navigator.clipboard.writeText(tempPassword)
-      showToast('클립보드에 복사했습니다.', 'success')
-    } catch {
-      showToast('복사에 실패했어요. 직접 선택해 복사해 주세요.', 'error')
-    }
-  }
-
   const handleVerified = async () => {
-    if (!pendingAction) return
+    if (!pendingAction || actionInFlight) return
     const { type, targetUser } = pendingAction
     setPendingAction(null)
+    setActionInFlight(true)
     try {
       if (type === 'role') {
         const next = targetUser.role === 'ADMIN' ? 'USER' : 'ADMIN'
@@ -133,13 +124,20 @@ export default function AdminUsersPage() {
           next === 'ADMIN' ? '관리자로 승격했습니다.' : '일반 사용자로 강등했습니다.',
           'success',
         )
-      } else {
+      } else if (type === 'delete') {
         await adminApi.deleteUser(targetUser.id)
         showToast('계정을 삭제했습니다.', 'success')
+      } else {
+        // 비번초기화는 목록에 보이는 값(권한·상태)을 바꾸지 않으므로 재조회 없이 결과만 띄운다.
+        const res = await adminApi.resetPassword(targetUser.id)
+        setResetSent(res.data.data!)
+        return
       }
       await fetchUsers(activeQuery, page)
     } catch (err) {
       showToast(parseApiError(err), 'error')
+    } finally {
+      setActionInFlight(false)
     }
   }
 
@@ -234,7 +232,10 @@ export default function AdminUsersPage() {
                             <Button
                               size="sm"
                               variant="secondary"
-                              onClick={() => handleResetPassword(u)}
+                              // 본인 초기화는 막는다 — 서버가 기존 세션을 끊으므로
+                              // 지금 쓰고 있는 관리자 세션이 그대로 날아간다.
+                              disabled={isSelf || actionInFlight}
+                              onClick={() => setPendingAction({ type: 'password', targetUser: u })}
                             >
                               <Icon name="key" size={14} />
                               비번초기화
@@ -286,31 +287,34 @@ export default function AdminUsersPage() {
 
       {pendingAction && (
         <VerifyPasswordModal
-          title={pendingAction.type === 'role' ? '권한 변경 확인' : '계정 삭제 확인'}
+          title={VERIFY_TITLE[pendingAction.type]}
           onConfirm={handleVerified}
           onClose={() => setPendingAction(null)}
         />
       )}
 
-      {tempPassword && (
-        <div className={s.overlay} onClick={() => setTempPassword(null)}>
-          <div className={s.tempCard} onClick={(e) => e.stopPropagation()}>
-            <h2 className={s.tempTitle}>임시 비밀번호 발급</h2>
-            <Alert variant="warning">
-              이 임시 비밀번호를 사용자에게 전달하세요. 다시 볼 수 없습니다.
+      {resetSent && (
+        <div className={s.overlay} onClick={() => setResetSent(null)}>
+          <div className={s.resultCard} onClick={(e) => e.stopPropagation()}>
+            <h2 className={s.resultTitle}>재설정 메일을 보냈습니다</h2>
+            <Alert variant="success">
+              사용자가 메일의 링크로 직접 새 비밀번호를 정합니다. 관리자는 새 비밀번호를 알 수
+              없습니다.
             </Alert>
-            <div className={s.tempPasswordRow}>
-              <span className={s.tempPasswordValue}>{tempPassword}</span>
-              <button type="button" onClick={handleCopyTempPassword} className={s.copyBtn}>
-                <Icon name="clipboard" size={14} />
-                복사
-              </button>
+            <div className={s.resultRow}>
+              <Icon name="mail" size={16} />
+              <span className={s.resultEmail}>{resetSent.email}</span>
             </div>
+            <p className={s.resultNote}>
+              링크는 {resetSent.expiresInMinutes}분 후 만료됩니다. 메일이 오지 않으면 스팸함을
+              확인하고, 그래도 없으면 다시 눌러 새 링크를 보내세요. 해당 사용자의 기존 로그인은 모두
+              해제됐습니다.
+            </p>
             <Button
               variant="primary"
               size="md"
-              onClick={() => setTempPassword(null)}
-              className={s.tempCloseBtn}
+              onClick={() => setResetSent(null)}
+              className={s.resultCloseBtn}
             >
               닫기
             </Button>
