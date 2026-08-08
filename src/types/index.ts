@@ -11,13 +11,30 @@ export interface UserProfile {
   createdAt: string
 }
 
+/**
+ * 기기 조회 응답 (GET /devices, GET /devices/{id}, POST /devices/claim).
+ *
+ * `deviceKey`가 없다. 서버가 조회 응답에서 아예 뺐다(API-4) — 마스킹된 값도 오지 않는다.
+ * 이 값은 MQTT 인증 자격증명이라 알고 있는 쪽이 그 기기 행세를 할 수 있고, 화면은 기기를
+ * `id`로 다루므로 알 필요가 없다. raw key 는 등록 직후([DeviceRegistered])와 관리자
+ * 재발급 응답에만 온다.
+ */
 export interface Device {
+  id: string
+  name: string
+  zone: string | null
+  status: 'ONLINE' | 'OFFLINE'
+  lastSeenAt: string | null
+  createdAt: string
+}
+
+/** 기기 등록 응답 (POST /devices). deviceKey 원본이 오는 유일한 사용자 경로다. */
+export interface DeviceRegistered {
   id: string
   name: string
   zone: string | null
   deviceKey: string
   status: 'ONLINE' | 'OFFLINE'
-  lastSeenAt: string | null
   createdAt: string
 }
 
@@ -122,9 +139,17 @@ export interface Page<T> {
   size: number
 }
 
-/** 비밀번호 강제 초기화 결과 (POST /admin/users/{id}/password-reset). */
-export interface TempPassword {
-  temporaryPassword: string
+/**
+ * 비밀번호 강제 초기화 결과 (POST /admin/users/{id}/password-reset).
+ *
+ * 서버는 재설정 **메일만 보내고** 비밀번호나 토큰은 응답에 담지 않는다.
+ * 관리자가 새 로그인 수단을 알게 되는 경로를 만들지 않기 위해서다.
+ */
+export interface PasswordResetTrigger {
+  /** 재설정 메일을 보낸 주소 */
+  email: string
+  /** 링크 유효 시간(분) */
+  expiresInMinutes: number
 }
 
 export type ProvisioningStatus = 'UNCLAIMED' | 'WAITING' | 'ONLINE' | 'INACTIVE'

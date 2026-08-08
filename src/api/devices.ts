@@ -1,6 +1,7 @@
 import client from './client'
 import type {
   Device,
+  DeviceRegistered,
   SensorDataPoint,
   SensorHistoryResponse,
   DeviceSettings,
@@ -12,8 +13,9 @@ export const devicesApi = {
 
   get: (id: string) => client.get<{ success: boolean; data: Device }>(`/devices/${id}`),
 
+  /** 등록 응답에만 deviceKey 원본이 실린다 — 그래서 반환 타입이 Device 가 아니다. */
   register: (name: string, zone?: string) =>
-    client.post<{ success: boolean; data: Device }>('/devices', { name, zone }),
+    client.post<{ success: boolean; data: DeviceRegistered }>('/devices', { name, zone }),
 
   /** 등록 코드(claim code)로 사전 발급된 기기를 내 계정에 연결한다. */
   claim: (code: string, name?: string) =>

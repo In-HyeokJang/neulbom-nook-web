@@ -6,6 +6,15 @@ import { useToast } from '@/components/ui/Toast'
 import { SensorCardSkeleton } from '@/components/ui/Skeleton'
 import Icon from '@/components/ui/Icon'
 import { DEFAULT_THRESHOLDS } from '@/utils/alerts'
+import {
+  MIN_DURATION_SEC,
+  MAX_DURATION_SEC,
+  MIN_INTERVAL_MIN,
+  MAX_INTERVAL_MIN,
+  clampDurationSec,
+  clampIntervalMin,
+  formatInterval,
+} from '@/utils/watering'
 import s from './DeviceSettingsPage.module.css'
 
 export default function DeviceSettingsPage() {
@@ -39,8 +48,18 @@ export default function DeviceSettingsPage() {
         const cfg = res.data.data
         if (cfg) {
           setCropType(cfg.cropType)
-          setIntervalMin(cfg.waterIntervalMin)
-          setDurationSec(cfg.waterDurationSec)
+          // 예전에는 상한이 없어서 범위 밖 값이 저장돼 있을 수 있다. 그대로 띄우면 슬라이더가
+          // 끝에 붙어 실제 값과 달라 보이고, 저장하려 하면 서버 검증에 막혀 빠져나갈 수 없다.
+          const iv = clampIntervalMin(cfg.waterIntervalMin)
+          const du = clampDurationSec(cfg.waterDurationSec)
+          setIntervalMin(iv)
+          setDurationSec(du)
+          if (iv !== cfg.waterIntervalMin || du !== cfg.waterDurationSec) {
+            showToast(
+              `저장된 급수 설정이 허용 범위를 벗어나 ${formatInterval(iv)}마다 ${du}초로 조정했습니다. 저장을 눌러 반영하세요.`,
+              'info',
+            )
+          }
           setIsActive(cfg.isActive)
           setTempMax(cfg.temperatureMax != null ? String(cfg.temperatureMax) : '')
           setTempMin(cfg.temperatureMin != null ? String(cfg.temperatureMin) : '')
@@ -52,7 +71,8 @@ export default function DeviceSettingsPage() {
         setCropHistory(res.data.data ?? [])
       }),
     ]).finally(() => setLoading(false))
-  }, [id])
+    // showToast 는 useCallback 으로 고정돼 있어 재실행을 유발하지 않는다(범위 초과 안내용).
+  }, [id, showToast])
 
   const currentCrop = cropHistory.find((c) => c.isCurrentlyCultivating) ?? null
 
@@ -63,9 +83,11 @@ export default function DeviceSettingsPage() {
     try {
       const res = await devicesApi.startCrop(id, {
         cropType: newCropType.trim(),
-        waterIntervalMin: newIntervalMin,
-        waterDurationSec: newDurationSec,
-        isActive: true,
+        waterIntervalMin: clampIntervalMin(newIntervalMin),
+        waterDurationSec: clampDurationSec(newDurationSec),
+        // 식물을 등록한다고 시간표 급수가 켜지면 안 된다 — 사용자가 꺼둔 토글을
+        // 이름 입력만으로 되켜는 건 통제권을 뺏는 것이다. 현재 토글 상태를 그대로 따른다.
+        isActive,
       })
       const updated = res.data.data
       if (updated) {
@@ -213,7 +235,8 @@ export default function DeviceSettingsPage() {
                     <div className={s.inputWrap}>
                       <input
                         type="number"
-                        min={1}
+                        min={MIN_INTERVAL_MIN}
+                        max={MAX_INTERVAL_MIN}
                         value={newIntervalMin}
                         onChange={(e) => setNewIntervalMin(Number(e.target.value))}
                         className={s.input}
@@ -226,7 +249,8 @@ export default function DeviceSettingsPage() {
                     <div className={s.inputWrap}>
                       <input
                         type="number"
-                        min={1}
+                        min={MIN_DURATION_SEC}
+                        max={MAX_DURATION_SEC}
                         value={newDurationSec}
                         onChange={(e) => setNewDurationSec(Number(e.target.value))}
                         className={s.input}
@@ -315,27 +339,27 @@ export default function DeviceSettingsPage() {
               <span className={s.cardTitleIcon}>
                 <Icon name="droplet" size={16} />
               </span>
-              자동 급수 설정
+              시간표 급수 설정
             </div>
 
             {/* 급수 간격 슬라이더 */}
             <div className={s.sliderBlock}>
               <div className={s.sliderHead}>
                 <span className={s.sliderLabel}>급수 간격</span>
-                <span className={s.sliderValue}>{intervalMin}분</span>
+                <span className={s.sliderValue}>{formatInterval(intervalMin)}</span>
               </div>
               <input
                 type="range"
-                min={10}
-                max={480}
-                step={10}
+                min={MIN_INTERVAL_MIN}
+                max={MAX_INTERVAL_MIN}
+                step={30}
                 value={intervalMin}
                 onChange={(e) => setIntervalMin(Number(e.target.value))}
                 className={s.slider}
               />
               <div className={s.sliderScale}>
-                <span>10분</span>
-                <span>8시간</span>
+                <span>1시간</span>
+                <span>24시간</span>
               </div>
             </div>
 
@@ -347,8 +371,8 @@ export default function DeviceSettingsPage() {
               </div>
               <input
                 type="range"
-                min={1}
-                max={60}
+                min={MIN_DURATION_SEC}
+                max={MAX_DURATION_SEC}
                 step={1}
                 value={durationSec}
                 onChange={(e) => setDurationSec(Number(e.target.value))}
@@ -356,15 +380,19 @@ export default function DeviceSettingsPage() {
               />
               <div className={s.sliderScale}>
                 <span>1초</span>
-                <span>60초</span>
+                <span>{MAX_DURATION_SEC}초</span>
               </div>
             </div>
 
-            {/* 자동 급수 토글 */}
+            {/* 시간표 급수 토글 */}
             <div className={s.toggleRow}>
               <div>
-                <div className={s.toggleTitle}>자동 급수</div>
-                <div className={s.toggleDesc}>스케줄에 따라 자동으로 물을 줍니다</div>
+                <div className={s.toggleTitle}>시간표대로 물주기</div>
+                <div className={s.toggleDesc}>
+                  {isActive
+                    ? `${formatInterval(intervalMin)}마다 ${durationSec}초씩 물을 줍니다. 기기가 흙이 충분히 젖었다고 판단하면 건너뜁니다.`
+                    : '시간표 급수만 멈춥니다. 기기는 흙이 마르면 스스로 물을 줍니다.'}
+                </div>
               </div>
               <button
                 type="button"

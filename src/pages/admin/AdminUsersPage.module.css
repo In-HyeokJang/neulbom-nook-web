@@ -150,7 +150,7 @@
   text-align: center;
 }
 
-/* 임시 비밀번호 결과 오버레이 */
+/* 비밀번호 초기화 결과(재설정 메일 발송) 오버레이 */
 .overlay {
   position: fixed;
   inset: 0;
@@ -162,7 +162,7 @@
   z-index: 1000;
 }
 
-.tempCard {
+.resultCard {
   background: #fff;
   border-radius: var(--radius-card);
   padding: 24px;
@@ -174,13 +174,13 @@
   gap: 14px;
 }
 
-.tempTitle {
+.resultTitle {
   font-size: var(--text-subhead);
   font-weight: 700;
   color: #111827;
 }
 
-.tempPasswordRow {
+.resultRow {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -188,34 +188,23 @@
   border: 1.5px solid #e5e7eb;
   border-radius: 10px;
   padding: 12px 14px;
+  color: #6b7280;
 }
 
-.tempPasswordValue {
+.resultEmail {
   flex: 1;
-  font-family: monospace;
   font-size: var(--text-body);
   font-weight: 700;
   color: #111827;
-  letter-spacing: 0.5px;
   word-break: break-all;
 }
 
-.copyBtn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  padding: 6px 12px;
-  background: #fff;
-  border: 1.5px solid #e5e7eb;
-  border-radius: 8px;
+.resultNote {
   font-size: var(--text-caption);
-  font-weight: 600;
-  color: #444;
-  cursor: pointer;
-  font-family: inherit;
+  color: #6b7280;
+  line-height: 1.6;
 }
 
-.tempCloseBtn {
+.resultCloseBtn {
   width: 100%;
 }
