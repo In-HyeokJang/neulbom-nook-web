@@ -18,6 +18,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   // "명령을 보냈습니다"가 떴다 — 물은 안 나오는데.
   MQTT_PUBLISH_FAILED: '명령을 기기로 보내지 못했습니다. 잠시 후 다시 시도해 주세요.',
   INTERNAL_ERROR: '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+  // 센서 조회 범위 상한(API-13). 화면은 최대 7일까지만 요청하므로 정상 사용에서는 안 뜬다.
+  INVALID_TIME_RANGE: '조회 기간이 올바르지 않습니다.',
+  TIME_RANGE_TOO_WIDE: '조회 기간이 너무 깁니다. 기간을 줄여서 다시 시도해 주세요.',
   PASSWORD_MISMATCH: '비밀번호가 일치하지 않습니다.',
   SELF_FORBIDDEN: '본인 계정에는 이 작업을 할 수 없습니다.',
   ADMIN_CANNOT_WITHDRAW: '관리자 계정은 탈퇴할 수 없습니다.',
